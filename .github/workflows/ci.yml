@@ -60,6 +60,14 @@ jobs:
           test ! -L bootstrap/cache/config.php
           cp .env.example .env
           php artisan key:generate --force
+      - name: Resolve PostgreSQL service address
+        env:
+          POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$POSTGRES_CONTAINER_ID"
+          networks=$(docker inspect --format '{{json .NetworkSettings.Networks}}' "$POSTGRES_CONTAINER_ID")
+          address=$(python3 -c 'import ipaddress,json,sys; n=json.loads(sys.argv[1]); assert len(n)==1; print(ipaddress.IPv4Address(next(iter(n.values()))["IPAddress"]))' "$networks")
+          printf 'SEHATI_CI_DB_SERVER_ADDR=%s\n' "$address" >> "$GITHUB_ENV"
       - name: Verify isolated PostgreSQL target
         run: |
           php <<'PHP'
@@ -67,7 +75,9 @@ jobs:
           require 'vendor/autoload.php';
           $app = require 'bootstrap/app.php';
           $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-          $valid = app()->environment('testing')
+          $expectedAddress = getenv('SEHATI_CI_DB_SERVER_ADDR');
+          $valid = filter_var($expectedAddress, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
+              && app()->environment('testing')
               && config('app.debug') === false
               && config('database.default') === 'pgsql'
               && config('database.connections.pgsql.host') === '127.0.0.1'
@@ -85,13 +95,13 @@ jobs:
           }
           try {
               $row = \Illuminate\Support\Facades\DB::selectOne(
-                  'SELECT current_database() AS db, current_user AS db_user, inet_server_port() AS port'
+                  'SELECT current_database() AS db, current_user AS db_user, inet_server_port() AS port, host(inet_server_addr()) AS server_address'
               );
           } catch (\Throwable $e) {
               fwrite(STDERR, "CI database connection failed.\n");
               exit(1);
           }
-          if ($row->db !== 'sehati_test' || $row->db_user !== 'postgres' || (int) $row->port !== 5432) {
+          if ($row->db !== 'sehati_test' || $row->db_user !== 'postgres' || (int) $row->port !== 5432 || $row->server_address !== $expectedAddress) {
               fwrite(STDERR, "CI database identity mismatch.\n");
               exit(1);
           }

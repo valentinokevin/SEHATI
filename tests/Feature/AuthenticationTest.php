@@ -39,7 +39,16 @@ class AuthenticationTest extends TestCase
         );
 
         $this->assertSame('sehati_test', $identity->db_name);
-        $this->assertSame('127.0.0.1', $identity->server_address);
+        // Local PostgreSQL listens on loopback. In GitHub Actions, the
+        // runner connects through a port mapped to the PostgreSQL service.
+        $expectedAddress = '127.0.0.1';
+        if (getenv('GITHUB_ACTIONS') === 'true') {
+            $expectedAddress = getenv('SEHATI_CI_DB_SERVER_ADDR');
+            if (filter_var($expectedAddress, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+                throw new \RuntimeException('Missing or invalid CI PostgreSQL service address.');
+            }
+        }
+        $this->assertSame($expectedAddress, $identity->server_address);
 
         DB::beginTransaction();
         $this->transactionStarted = true;
