@@ -3105,3 +3105,294 @@ Register ini memperbarui status §47 tanpa mengubah requirement, RTM, PD-01–PD
 - Target inventory setelah CI dan dokumentasi: 179 source files, 162 unchanged, 14 approved modified (termasuk lima dokumen operasional dan CI), tiga approved added, nol deleted terhadap baseline 176 file. Ini target, bukan hasil C.2.4. Dua belas folder backup/arsip telah dipertahankan sebelum freeze; backup baru dibuat saat pemasangan.
 - Final staging audit wajib terhadap isi index aktual, termasuk dokumen yang berubah sesudah B.8.4. Nama anggota yang disetujui boleh dipublikasikan; persetujuan nama bukan izin memublikasikan informasi pribadi lainnya.
 - Baseline Preview tetap diterima untuk demonstrasi akademik, bukan Production atau klinis. Tidak ada perubahan Vercel/Neon pada C.1–C.2.2. Seluruh residual limitations pada §46–47 tetap berlaku; CI aktual, end-to-end business workflows, P01–P09, concurrency/load, validasi EWS/klinis belum selesai.
+
+---
+
+<a id="sec-49"></a>
+
+## 49. Team Onboarding & Development Handoff — 11 Desember 2026
+
+**Mulai dari bagian ini jika Anda baru bergabung.** Bagian 49 adalah panduan operasional terbaru; status historis pada metadata awal, §43–48, README dan dokumen testing dibaca berdasarkan tanggalnya. Keputusan desain §41, kebutuhan, RTM, kontrak API, EWS, screen mapping dan pembagian kerja tetap berlaku. Addendum ini tidak mengganti spesifikasi atau mengubah source code aplikasi.
+
+### 49.1 Status baseline aktual dan batasan
+
+| Milestone | Status / evidence |
+| --- | --- |
+| Fase B | Accepted 100% (§48) |
+| C.1–C.2 | Selesai; freeze 25/25, source integrity 20/20, staging 40/40; 181 staged files; staged audit 15/15, empat nilai secret dibandingkan, nol temuan dalam cakupan pemeriksaan; owner menyetujui publikasi 5/5 |
+| C.3 | Initial root commit `ef9d92dedc9a6b6cb56f295a24749d5fad4c874c`; 181 file; tree `991a1a1315f60db7e88c9ca8a72c2d59f8aa8953`; push dan author privacy terverifikasi |
+| C.4 | CI pertama gagal pada guard alamat PostgreSQL container, bukan hasil uji login; recovery commit `71065307762d8e134ec12195c4a2e57d99c2fd35` mengubah CI dan AuthenticationTest saja; local regression 12/90 PASS; [CI Run #2](https://github.com/valentinokevin/SEHATI/actions/runs/48728020239) success, 12 tests / 90 assertions, 2 migrations, database isolation PASS |
+| C.5 | Ruleset awal SEHATI Main Protection Active diterima berdasarkan validasi owner; screenshot branch menunjukkan ikon protection. Owner kemudian mengonfirmasi pembentukan konfigurasi dua ruleset (lihat §49.7). Enforcement PR aktual dan detail konfigurasi revisi belum diverifikasi independen |
+| C.6 | Tiga feature branch dibuat dari `7106530`; keempat branch identik saat verifikasi, check status 1/1 pada screenshot owner |
+| C.7.1 | Dua invitation dikirim; keduanya masih Pending Invite pada screenshot terakhir |
+| C.7.2–C.7.5 | Pending: penerimaan invitation, akses tulis, setup perangkat, runtime, collaboration acceptance |
+| C.8 / F0 | Pending; Fase C 6/8 (75%) saat addendum disusun |
+
+Repository public: https://github.com/valentinokevin/SEHATI. Tidak perlu menerima undangan untuk sekadar clone public, tetapi wajib menerima undangan sebelum kolaborasi write/PR sesuai workflow tim. Saat ini fondasi teruji, bukan aplikasi medis selesai. API stub 501, UI shell, EWS executable, integrasi, booking, P01–P09, concurrency/load dan validasi klinis tetap mengikuti gate fase implementasi. Preview akademik tetap terproteksi; Production tidak diaktifkan. Warning Node.js 20 pada dua action pins tercatat sebagai maintenance, bukan kegagalan CI. Tidak ada perubahan Neon/Vercel melalui addendum ini. Audit secret terbatas cakupannya.
+
+Addendum ini disiapkan sebagai dokumen distribusi tim berdasarkan file master pada commit recovery. Sebelum addendum masuk `main` melalui PR, salinan di repository masih berakhir pada §48. Setelah merge, gunakan versi terbaru di repository; jangan menimpa pekerjaan anggota dengan ZIP boilerplate lama. Catat acceptance baru berdasarkan bukti, bukan berdasarkan instruksi ini.
+
+### 49.2 Akun, branch, dan batas tanggung jawab
+
+| Anggota | GitHub | Branch | Kepemilikan utama |
+| --- | --- | --- | --- |
+| Valentino Kevin Iversen (BE, koordinator) | `valentinokevin` | `feature/backend` | `app/`, `database/`, `routes/`, `config/`, `tests/`, `docs/`, shared layout, dependency, CI/deployment; seluruh backend dan integrasi |
+| Rahmadevi Shetyaning Utamy (FE-A) | `rhmaadevii` | `feature/frontend-warga` | `resources/views/warga/`, `resources/css/warga/`, `resources/js/warga/`; 30 frame unik Warga W01–W31 |
+| Isyana Azhara Fajrizqi (FE-B) | `isyanafajrzqi-hue` | `feature/frontend-dokter-kader` | `resources/views/dokter/`, `resources/views/kader/`, CSS/JS role terkait; 13 frame Dokter D01–D13 dan 4 frame Kader K01/K03/K04/K05 |
+
+Total 47 frame, 41 route/view unik. Lihat §7, §31, §45.1 dan `docs/SCREEN_MAP.json`. Folder CSS/JS role yang belum ada boleh ditambahkan dalam scope sendiri. Aset publik harus role-scoped dan disepakati bila shared. Batas ownership adalah kesepakatan tim, bukan pembatasan akses tulis per folder/branch yang otomatis diberlakukan oleh GitHub. Perubahan shared layout, komponen bersama, route, dependency, API/schema, CI, atau konfigurasi lintas role memerlukan koordinasi Valentino. Jangan mengubah file anggota lain untuk mengatasi masalah integrasi secara sepihak.
+
+### 49.3 Langkah 1 — Akun dan tools
+
+1. Login GitHub dengan akun masing-masing, aktifkan email privacy dan salin alamat noreply milik sendiri dari https://github.com/settings/emails. Jangan gunakan identitas Valentino untuk commit anggota. Aktifkan opsi block command line pushes exposing private email.
+2. Terima undangan pada https://github.com/valentinokevin/SEHATI/invitations atau notification/email GitHub. Laporkan ke owner jika akun salah atau undangan tidak terlihat. Owner memverifikasi dua collaborator aktif, bukan sekadar invitation terkirim.
+3. Instal Git, VS Code, PHP **8.4.x** CLI, Composer 2, Node **22.x minimal 22.12.0**, npm, dan PostgreSQL 16 lokal. Versi lockfile tidak diubah. PHP harus memiliki `pdo_pgsql`, `pgsql` bila tersedia, mbstring, dom, xml, curl, zip serta ekstensi yang disyaratkan Composer/Laravel (antara lain ctype, fileinfo, filter, hash, openssl, pcre, PDO, session, tokenizer). Periksa PHP CLI yang benar, bukan hanya versi PHP pada web server.
+
+| Platform | Cara setup tools |
+| --- | --- |
+| macOS | Gunakan Homebrew atau installer resmi yang kompatibel. Jika memakai Homebrew, formula versi `php@8.4`, `node@22`, `postgresql@16`, `composer`, dan `git`; tambahkan bin formula versi ke PATH sesuai petunjuk instalasi. Jalankan service PostgreSQL 16 milik sendiri. Jangan mengubah service/cluster PostgreSQL yang telah dipakai proyek lain. |
+| Windows | Gunakan Git for Windows, PHP 8.4 CLI Windows (aktifkan ekstensi pada `php.ini` yang ditunjukkan `php --ini`), Composer installer yang menunjuk PHP tersebut, Node.js 22, dan PostgreSQL 16 installer. Tambahkan direktori bin yang diperlukan ke PATH; buka ulang terminal PowerShell atau Git Bash. Untuk PowerShell yang membatasi npm.ps1 gunakan `npm.cmd` sebagai pengganti `npm`, tanpa melonggarkan kebijakan sistem secara global. |
+
+Verifikasi (berlaku untuk kedua OS):
+
+```bash
+git --version
+php -v
+php --ini
+php -m
+composer --version
+node --version
+npm --version
+psql --version
+```
+
+Gunakan dokumentasi resmi bila perlu: https://git-scm.com/ ; https://www.php.net/downloads.php ; https://getcomposer.org/download/ ; https://nodejs.org/ ; https://www.postgresql.org/download/ ; https://code.visualstudio.com/ . Jika versi atau extension belum sesuai, hentikan setup dan perbaiki; jangan bypass platform requirements atau meng-upgrade lockfile agar install lolos. Versi baseline owner tercatat pada §47.1.
+
+### 49.4 Langkah 2 — Clone, branch, dan dependency
+
+Jalankan hanya di lokasi yang belum berisi folder SEHATI. Mac: `cd ~/Documents`; Windows PowerShell: `Set-Location (Join-Path $HOME 'Documents')` (atau folder kerja pilihan jika Documents berbeda). Jalankan **salah satu** blok sesuai anggota, bukan semuanya.
+
+**Rahmadevi:**
+
+```bash
+git clone --branch feature/frontend-warga https://github.com/valentinokevin/SEHATI.git
+cd SEHATI
+```
+
+**Isyana:**
+
+```bash
+git clone --branch feature/frontend-dokter-kader https://github.com/valentinokevin/SEHATI.git
+cd SEHATI
+```
+
+**Valentino:** workspace sudah tersedia; jangan clone/overwrite ulang. Dari root yang bersih, `git fetch origin`, lalu `git switch --track origin/feature/backend` jika branch lokal belum ada; jika sudah ada, `git switch feature/backend`. Pastikan worktree bersih dan sinkron sebelum mulai.
+
+Setiap anggota mengatur Git khusus repository dengan nama dan noreply sendiri (ganti placeholder sebelum menjalankan):
+
+```bash
+git config --local user.name "NAMA LENGKAP SENDIRI"
+git config --local user.email "ALAMAT NOREPLY SENDIRI"
+git remote -v
+git branch -vv
+git status --short --branch
+git rev-parse HEAD
+composer install --no-interaction --prefer-dist
+composer check-platform-reqs
+npm ci --include=dev
+```
+
+Stop jika salah branch, remote berbeda, dependency gagal, atau ada perubahan yang tidak diketahui. Jangan memakai `composer update`, `npm update`, `npm audit fix --force`, `--ignore-platform-reqs`, atau memodifikasi lockfiles tanpa koordinasi. Clone setelah ada commit onboarding baru boleh memiliki HEAD yang lebih baru dari `7106530`; verifikasi baseline tetap ancestor dengan `git merge-base --is-ancestor 71065307762d8e134ec12195c4a2e57d99c2fd35 HEAD` (exit code 0 berarti ancestor). Jika sudah memiliki clone, gunakan `git fetch origin` dan cek branch/working tree, jangan clone ulang atau force reset.
+
+### 49.5 Langkah 3 — Database development independen dan .env
+
+**Default onboarding FE:** PostgreSQL 16 native lokal pada laptop masing-masing, database `sehati_dev`, role khusus `sehati_dev_app`, tanpa Neon/Vercel credentials. Nama ini dapat sama di laptop berbeda karena server terpisah. Jangan memakai database owner, Preview, Production, atau server bersama. Jika diperlukan Neon development, minta backend owner menyiapkan branch/role yang terisolasi dan mengirim credential lewat kanal privat yang disetujui; TLS minimal `require`, gunakan direct connection untuk migration. Instruksi lokal berikut tidak berlaku otomatis untuk Neon.
+
+Pada cluster PostgreSQL lokal yang baru, masuk `psql` sebagai administrator **lokal** milik sendiri (mis. `psql -h 127.0.0.1 -p 5432 -U postgres -d postgres`; pada Homebrew role admin awal bisa berupa nama user macOS). Pastikan cluster memang lokal dan tidak dipakai proyek lain. Buat role/database berikut hanya jika belum ada; jika sudah ada, verifikasi ownership dan data, jangan drop/reset.
+
+```sql
+CREATE ROLE sehati_dev_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+\password sehati_dev_app
+CREATE DATABASE sehati_dev OWNER sehati_dev_app;
+\q
+```
+
+`\password` adalah perintah interaktif psql, bukan SQL biasa; pilih password unik, jangan tampilkan ke chat. Jika role/database sudah ada, gunakan database dedicated yang disetujui dan cocokkan preflight, bukan membuat ulang atau mengambil alih. Pada Windows bisa memakai SQL Shell (psql) atau pgAdmin dengan langkah ekuivalen. Tidak ada keharusan membagikan password admin kepada anggota lain.
+
+Salin template **hanya jika .env belum ada**.
+
+macOS / Git Bash:
+
+```bash
+test ! -e .env && test ! -L .env && cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+```
+
+Edit `.env` melalui editor lokal. Pertahankan konfigurasi template lainnya, isi berikut dengan nilai pribadi, jangan menyalin placeholder literal sebagai password:
+
+```dotenv
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://127.0.0.1:8000
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sehati_dev
+DB_USERNAME=sehati_dev_app
+DB_PASSWORD="<password role lokal milik sendiri>"
+DB_SSLMODE=prefer
+DB_SSLROOTCERT=null
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+FILESYSTEM_DISK=local
+SEHATI_DEMO_PASSWORD="<password demo sintetis unik minimal 12 karakter>"
+```
+
+`DB_URL` harus tidak terisi, `.env.local`, `.env.testing` dan config cache tidak boleh menimpa target. Jangan menyalin `.env` owner atau menjalankan `vercel env pull`. Jangan gunakan password testing pada development. Pada macOS/Git Bash `chmod 600 .env`; Windows gunakan ACL user lokal yang sesuai. Hanya pada `.env` baru dengan APP_KEY kosong jalankan `php artisan key:generate`. Jangan regenerasi key environment yang telah berjalan. Verifikasi `git check-ignore .env` menampilkan `.env`; `git ls-files -- .env` harus kosong. `php artisan sehati:check` memeriksa runtime, **bukan** identitas database.
+
+**Preflight wajib sebelum migration dan seeding:** simpan helper PHP berikut di luar repository (mis. `../sehati-db-check.php`), jalankan dari root SEHATI. Ini bukan bagian source project dan tidak boleh di-commit. Helper membaca konfigurasi Laravel efektif, hanya menjalankan SELECT, tidak mencetak password. Argumen `dev` dipakai untuk setup lokal; argumen `test` memakai environment test yang dipaksa sesuai PHPUnit. Apabila gagal, jangan lanjut ke migration/seed/test. Pastikan `.env` ada dan tidak mengandung nilai yang berasal dari server deployment.
+
+```php
+<?php
+$mode = $argv[1] ?? '';
+if (!in_array($mode, ['dev', 'test'], true) || !is_file('.env')
+    || is_link('.env') || file_exists('.env.local') || is_link('.env.local')
+    || file_exists('.env.testing') || is_link('.env.testing')
+    || file_exists('bootstrap/cache/config.php') || is_link('bootstrap/cache/config.php')) {
+    fwrite(STDERR, "STOP: mode atau environment override tidak aman.\n"); exit(1);
+}
+if ($mode === 'test') {
+    // Ambil nilai sintetis dari konfigurasi test yang sudah di-review.
+    $xml = simplexml_load_file('phpunit.xml');
+    if (!$xml) { exit(1); }
+    $expected = ['APP_ENV'=>'testing','APP_DEBUG'=>'false','DB_CONNECTION'=>'pgsql',
+        'DB_HOST'=>'127.0.0.1','DB_PORT'=>'5432','DB_DATABASE'=>'sehati_test',
+        'DB_USERNAME'=>'postgres','DB_PASSWORD'=>'sehati_ci_only','DB_URL'=>'',
+        'DB_SSLMODE'=>'disable','SESSION_DRIVER'=>'array','CACHE_STORE'=>'array',
+        'QUEUE_CONNECTION'=>'sync'];
+    $actual = [];
+    foreach ($xml->php->env as $e) {
+        if ((string)$e['force'] === 'true') { $actual[(string)$e['name']] = (string)$e['value']; }
+    }
+    foreach ($expected as $k => $v) {
+        if (!array_key_exists($k, $actual) || $actual[$k] !== $v) { exit(1); }
+        putenv("$k=$v"); $_ENV[$k] = $v; $_SERVER[$k] = $v;
+    }
+    if (getenv('GITHUB_ACTIONS') === 'true' || getenv('SEHATI_CI_DB_SERVER_ADDR')) { exit(1); }
+}
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+try {
+    $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $db = $mode === 'dev' ? 'sehati_dev' : 'sehati_test';
+    $role = $mode === 'dev' ? 'sehati_dev_app' : 'postgres';
+    $c = config('database.connections.pgsql');
+    if (!app()->environment($mode === 'dev' ? 'local' : 'testing')
+        || config('app.debug') !== false || config('database.default') !== 'pgsql'
+        || $c['host'] !== '127.0.0.1' || (string)$c['port'] !== '5432'
+        || $c['database'] !== $db || $c['username'] !== $role || !empty($c['url'])) { exit(1); }
+    if ($mode === 'test' && ($c['sslmode'] !== 'disable' || config('session.driver') !== 'array'
+        || config('cache.default') !== 'array' || config('queue.default') !== 'sync')) { exit(1); }
+    $r = \Illuminate\Support\Facades\DB::selectOne('SELECT current_database() AS db, current_user AS role, host(inet_server_addr()) AS addr, inet_server_port() AS port');
+    if ($r->db !== $db || $r->role !== $role || $r->addr !== '127.0.0.1' || (int)$r->port !== 5432) { exit(1); }
+    if ($mode === 'test' && \Illuminate\Support\Facades\Schema::hasTable('users')
+        && \Illuminate\Support\Facades\DB::table('users')->count() !== 0) { exit(1); }
+    echo "PASS: $mode, $db, $role, 127.0.0.1:5432\n";
+} catch (\Throwable $e) { fwrite(STDERR, "STOP: database preflight gagal; periksa konfigurasi secara privat.\n"); exit(1); }
+```
+
+Catatan: **wajib melihat teks PASS yang tepat**, bukan hanya exit code. Jangan menjalankan perintah mutasi jika pesan PASS tidak muncul. Jalankan `php ../sehati-db-check.php dev`. Untuk fresh workspace pastikan database dev memang kosong/dedicated sebelum migration. Jangan mengubah environment di sela preflight dan migration.
+
+### 49.6 Langkah 4 — Jalankan aplikasi dan validasi lokal
+
+Setelah preflight dev benar dan database dedicated disetujui:
+
+```bash
+php artisan migrate
+php artisan db:seed
+npm run build
+php artisan sehati:check
+php artisan route:list
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Jalankan berurutan; berhenti jika ada error. Jangan menjalankan `migrate:fresh`, `migrate:reset`, `db:wipe`, truncate, atau seeding terhadap database bersama. Seeder hanya local/testing, membuat tiga user sintetis baru jika belum ada, tidak mengganti password user lama. Buka http://127.0.0.1:8000 dan login menggunakan password demo milik sendiri: `warga@example.test`, `kader@example.test`, `dokter@example.test`. Periksa halaman masing-masing role, guest redirect, dan aset tanpa error browser. Untuk hot reload, gunakan terminal kedua `npm run dev` (lokal saja); gunakan `npm run build` lagi sebelum review. Jangan expose dev server ke internet. Tampilan shell dan respons 501 pada API yang belum diimplementasikan masih wajar; jangan memalsukan data sukses.
+
+**Isolated regression (jika menjalankan PHPUnit lokal):** gunakan PostgreSQL 16 lokal disposable `sehati_test` pada 127.0.0.1:5432, role `postgres`, password test-only yang ditetapkan `phpunit.xml`. Jangan reset password administrator yang sudah digunakan; apabila role/port/password berbenturan, koordinasikan instance test terisolasi yang sesuai baseline dengan backend owner. Jangan mengubah `phpunit.xml` untuk menunjuk development, shared DB, Neon atau Preview. Jangan menjalankan seeder demo pada test DB. Buat database test kosong pada instance yang disetujui, ownership `postgres`; migration test harus menggunakan 13 environment testing dari `phpunit.xml`, bukan sekadar `php artisan migrate --env=testing` (PHPUnit overrides hanya berlaku dalam proses test). Owner dapat membantu provisioning sesuai `docs/TESTING_GUIDE.md`. Sebelum PHPUnit pastikan dua migration test tersedia, `php ../sehati-db-check.php test` menampilkan PASS dan user kosong. Jalankan:
+
+```bash
+php vendor/bin/phpunit --testdox
+php ../sehati-db-check.php test
+```
+
+Target baseline 12 tests / 90 assertions; users test tetap 0, `.env` dan `phpunit.xml` tidak berubah. Jika belum memiliki test DB sesuai baseline, tandai local regression pending, gunakan CI pada branch/PR untuk verifikasi dan minta BE membantu; jangan mematikan guard. CI memverifikasi alamat internal PostgreSQL container secara dinamis (tidak mengasumsikan 172.18.0.2 selalu sama). Local guard tetap loopback. Test coverage fondasi tidak berarti seluruh business flow telah tervalidasi.
+
+### 49.7 Langkah 5 — Workflow pengembangan dan Pull Request
+
+- Mulai sesi dengan membaca §49, §41, §42, task fase dan screen IDs terkait, `docs/FRONTEND_GUIDELINES.md`, `docs/SCREEN_MAP.json`, `docs/API_CONTRACT.md`, dan `docs/SCHEMA_BASELINE.md`. Figma gunakan tautan resmi pada §3. UI Blade/Bootstrap 5.3/Vanilla JS mengikuti teal tokens, bahasa Indonesia, escaping Blade, CSRF, dan data scoped dari backend. Jangan mengganti warna EWS berdasarkan pilihan frontend; jangan menyisipkan fake API success, NIK atau data kesehatan asli.
+- Pada branch sendiri yang bersih, `git fetch origin`, `git pull --ff-only`, lalu `git merge origin/main` bila perlu; selesaikan konflik bersama owner file, jangan force push. Selalu periksa branch sebelum mengedit. Jika merge gagal atau worktree tidak bersih, berhenti dan koordinasi.
+- Ubah file yang sesuai ownership, uji lokal, lihat diff dan stage hanya file yang telah diperiksa. Contoh FE-A (sesuaikan file yang benar-benar diubah):
+
+```bash
+git status --short --branch
+git diff
+git add -- resources/views/warga/home.blade.php
+git diff --cached --check
+git diff --cached --stat
+git diff --cached
+git commit -m "feat(warga): refine kiosk home layout"
+git push origin feature/frontend-warga
+```
+
+FE-B dan BE gunakan branch serta file milik masing-masing. Jangan `git add .` tanpa review. Jangan kirim output yang mengandung credential. Gunakan Conventional Commits sesuai §8. Setelah push, buka Pull Request base `main`, compare branch sendiri, masukkan task ID, screen IDs, ringkasan perubahan, file/shared contract yang terdampak, bukti testing, screenshot UI bila relevan, dan keterbatasan. Semua anggota termasuk owner wajib menggunakan PR, menyelesaikan diskusi, memastikan status check `test` lulus dan branch up to date. Berdasarkan konfigurasi dua ruleset yang dikonfirmasi owner: `SEHATI Main Protection` aktif pada default branch, tanpa bypass, required approvals 0, tetap mewajibkan PR dan CI serta melarang penghapusan dan force push main. `SEHATI Peer Review` aktif pada default branch, mewajibkan satu approval dari reviewer lain dan dismiss stale approvals; bypass `Repository admin` hanya untuk Pull Requests. Owner dapat merge PR sendiri melalui bypass khusus peer review, bukan self-approval, dan tetap tunduk pada ruleset utama. Anggota frontend tetap membutuhkan minimal satu approval dari anggota lain yang berwenang. Detail pengaturan revisi dan enforcement harus dibuktikan melalui PR aktual; jangan bypass CI, mengubah ruleset untuk meloloskan PR, atau push langsung ke main. Jangan mencoba menguji enforcement dengan push destruktif ke main. Setelah merge, sinkronkan branch sendiri; jangan hapus tiga branch kerja permanen. Owner mengoordinasikan merge dan deployment; jangan mengaktifkan auto-deployment production atau menghubungkan credential pribadi.
+
+### 49.8 Master prompt untuk AI coding assistant (copy-paste)
+
+Gunakan teks berikut **bersama file master ini** pada awal setiap sesi; ganti placeholder, berikan akses source repo/hasil inspeksi sesuai kebutuhan. Jangan upload `.env`, dump database, backup, token, screenshot credential, atau data nyata. AI yang tidak dapat mengakses repo harus meminta file relevan, bukan mengarang source code.
+
+```text
+Anda membantu pengembangan SEHATI, demonstrasi akademik Smart Telehealth Kiosk.
+Baca SEHATI_MASTER.md secara utuh; §49 adalah onboarding/status terbaru,
+§41 register keputusan final, §42 aturan AI, dan §7/§45 ownership.
+Nama saya: [nama sendiri]. Role: [FE-A / FE-B / BE].
+Branch kerja: [branch yang ditetapkan]. Fase/task ID: [isi].
+Screen ID / requirement ID / target pekerjaan: [isi].
+Periksa branch, git status dan source code aktual sebelum mengusulkan perubahan.
+Pertahankan PHP 8.4/Laravel 13, PostgreSQL, Blade, Bootstrap, Vanilla JS, Vite;
+ikuti lockfile, Figma, SCREEN_MAP, API contract, schema baseline, EWS dan RTM.
+Kerjakan hanya scope milik saya, koordinasikan shared file atau perubahan kontrak.
+Jangan buat fake success pada stub 501, diagnosis/keputusan medis nyata,
+credential aktif palsu, atau gunakan data pasien asli. Jangan baca atau cetak secret.
+Jangan overwrite project, ubah .env owner, reset shared DB, force push, push main,
+merge PR, mengubah Neon/Vercel, atau menambah dependency tanpa persetujuan.
+Berikan rencana pendek, file yang diubah, implementasi fokus, dan perintah
+validasi yang dapat dijalankan. Jangan klaim PASS tanpa output nyata.
+Tunjukkan perubahan yang belum disetujui, blocker, dan bukti untuk review PR.
+Gabungkan langkah yang aman, tetapi hentikan proses pada kegagalan checkpoint.
+```
+
+### 49.9 Checklist C.7 dan bukti yang dikirim ke owner
+
+Setiap anggota mengirimkan ringkasan berikut (teks atau screenshot terpotong, tanpa email pribadi, password, connection string, APP_KEY, token, NIK, catatan medis). Tidak diperlukan mengirim `.env` atau seluruh log terminal. GitHub public clone saja bukan bukti akses tulis. Owner memverifikasi permission collaborator setelah undangan diterima, dan PR aktual akan menguji enforcement. Bukti runtime dari satu laptop tidak menggantikan bukti laptop lainnya.
+
+| Bukti | Rahmadevi | Isyana |
+| --- | --- | --- |
+| C.7.2 Invite accepted / write permission terverifikasi | Pending | Pending |
+| OS dan versi PHP/Composer/Node/npm/PostgreSQL/Git | Pending | Pending |
+| C.7.3 Clone + composer install + npm ci + local env/key | Pending | Pending |
+| Dedicated DB preflight, migrations, synthetic seeder | Pending | Pending |
+| C.7.4 Branch tracking + build + runtime/role smoke test | Pending | Pending |
+| Local regression (jika tersedia) / CI evidence | Pending | Pending |
+| C.7.5 Pemahaman scope, Git/PR, keamanan, AI prompt; acceptance owner | Pending | Pending |
+
+Minimal ringkasan: nama, OS, username GitHub, invitation accepted, branch, commit SHA, hasil `git status --short --branch`, versi tools, hasil build, PASS preflight DB (tanpa credentials), migration/seed, halaman role dapat dibuka, hasil test/CI atau blocker. Setelah C.7 diterima, C.8 menguji collaboration workflow dan gate F0 berdasarkan bukti aktual; jangan mengklaim selesai sebelum review owner.
+
+### 49.10 Pengendalian dokumen
+
+Owner menyimpan addendum ini pada `SEHATI_MASTER.md` melalui branch `feature/backend` dan PR ke `main`. Owner dapat menggunakan bypass khusus peer review sesuai §49.7 tanpa menunggu collaborator reviewer, tetapi wajib lulus CI dan seluruh aturan utama. Verifikasi diff hanya menambah §49 terhadap blob master yang terverifikasi pada `7106530`; cek secret/privacy sebelum commit dan pastikan tidak ada pekerjaan lain yang tertimpa. Gunakan salinan ini untuk onboarding segera; setelah merge, anggota sync `main` ke branch kerja melalui workflow §49.7 dan gunakan master di repository sebagai acuan terbaru. Isi §1–48 dipertahankan byte-for-byte; addendum ini tidak mengesahkan perubahan requirement atau menutup gate. Change record: tambahan panduan onboarding dan pembaruan status C.2–C.7.1 (11 Desember 2026); pemasangan pada repo, C.7.2–C.8 dan F0 masih pending.
