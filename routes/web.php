@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\AuthController;
+Route::redirect('/', '/warga/home');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class,'show'])->name('login');
+    Route::get('/dokter/login', [AuthController::class,'doctor'])->name('dokter.login');
+    Route::post('/login', [AuthController::class,'login'])->middleware('throttle:5,1')->name('login.store');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [AuthController::class,'dashboard'])->name('dashboard');
+    Route::post('/logout', [AuthController::class,'logout'])->name('logout');
+});
+Route::get('/warga/home', [App\Http\Controllers\Web\HomeController::class,'show'])->name('warga.home');
+Route::get('/warga/identity/choose', [App\Http\Controllers\Web\IdentityController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.identity.choose');
+Route::get('/warga/identity/identify', [App\Http\Controllers\Web\IdentityController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.identity.identify');
+Route::get('/warga/identity/register', [App\Http\Controllers\Web\IdentityController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.identity.register');
+Route::get('/warga/profile/confirm', [App\Http\Controllers\Web\PatientController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.profile.confirm');
+Route::get('/warga/screening/symptoms', [App\Http\Controllers\Web\ScreeningController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.symptoms');
+Route::get('/warga/screening/consent', [App\Http\Controllers\Web\ScreeningController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.consent');
+Route::get('/warga/screening/plan', [App\Http\Controllers\Web\ScreeningController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.plan');
+Route::get('/warga/screening/measurement', [App\Http\Controllers\Web\MeasurementController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.measurement');
+Route::get('/warga/screening/validate', [App\Http\Controllers\Web\MeasurementController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.validate');
+Route::get('/warga/screening/error', [App\Http\Controllers\Web\MeasurementController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.error');
+Route::get('/warga/ews/processing', [App\Http\Controllers\Web\EwsController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.ews.processing');
+Route::get('/warga/ews/result', [App\Http\Controllers\Web\EwsController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.ews.result');
+Route::get('/warga/emergency/help', [App\Http\Controllers\Web\EmergencyController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.emergency.help');
+Route::get('/warga/sync/status', [App\Http\Controllers\Web\SyncController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.sync.status');
+Route::get('/warga/review/status', [App\Http\Controllers\Web\ReviewController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.review.status');
+Route::get('/warga/telemedicine/choose', [App\Http\Controllers\Web\AppointmentController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.telemedicine.choose');
+Route::get('/warga/appointment/slots', [App\Http\Controllers\Web\AppointmentController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.appointment.slots');
+Route::get('/warga/telemedicine/session', [App\Http\Controllers\Web\ConsultationController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.telemedicine.session');
+Route::get('/warga/review/instructions', [App\Http\Controllers\Web\ReviewController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.review.instructions');
+Route::get('/warga/screening/finish', [App\Http\Controllers\Web\ScreeningController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.screening.finish');
+Route::get('/warga/history/verify', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.history.verify');
+Route::get('/warga/history/index', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.history.index');
+Route::get('/warga/history/show', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.history.show');
+Route::get('/warga/profile/edit', [App\Http\Controllers\Web\PatientController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.profile.edit');
+Route::get('/kader/kiosk/activate', [App\Http\Controllers\Web\KioskController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.kiosk.activate');
+Route::get('/kader/assistance/show', [App\Http\Controllers\Web\AssistanceController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.assistance.show');
+Route::get('/kader/kiosk/close', [App\Http\Controllers\Web\KioskController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.kiosk.close');
+Route::get('/kader/measurement/manual', [App\Http\Controllers\Web\MeasurementController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.measurement.manual');
+Route::get('/dokter/dashboard', [App\Http\Controllers\Web\DashboardController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.dashboard');
+Route::get('/dokter/queue/index', [App\Http\Controllers\Web\ReviewController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.queue.index');
+Route::get('/dokter/queue/show', [App\Http\Controllers\Web\ReviewController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.queue.show');
+Route::get('/dokter/review/edit', [App\Http\Controllers\Web\ReviewController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.review.edit');
+Route::get('/dokter/prescription/edit', [App\Http\Controllers\Web\PrescriptionController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.prescription.edit');
+Route::get('/dokter/appointment/index', [App\Http\Controllers\Web\AppointmentController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.appointment.index');
+Route::get('/dokter/telemedicine/session', [App\Http\Controllers\Web\ConsultationController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.telemedicine.session');
+Route::get('/dokter/referral/edit', [App\Http\Controllers\Web\ReferralController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.referral.edit');
+Route::get('/dokter/history/index', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.history.index');
+Route::get('/dokter/history/show', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.history.show');
+Route::get('/dokter/profile/edit', [App\Http\Controllers\Web\DoctorProfileController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.profile.edit');
+
+// JSON endpoints for same-origin Blade/Fetch. Session + CSRF from web middleware.
+Route::prefix('api/v1')->middleware('auth')->group(function () {
+    Route::post('identity/verifications', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('patients', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('visits', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('visits/{visit}/symptoms', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::get('visits/{visit}/measurements', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER');
+    Route::get('visits/{visit}/validation', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('visits/{visit}/manual-measurements', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:KADER');
+    Route::get('visits/{visit}/ews', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER');
+    Route::post('visits/{visit}/assistance', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::get('visits/{visit}/review', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER');
+    Route::get('kiosks/{kiosk}/assistance', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:KADER');
+    Route::get('slots', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('appointments', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::get('appointments/{appointment}/session', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,DOKTER');
+    Route::get('doctor/queue', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
+    Route::get('doctor/appointments', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
+    Route::post('doctor/visits/{visit}/reviews', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
+    Route::post('doctor/visits/{visit}/prescriptions', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
+    Route::get('visits/{visit}/sync', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER');
+});

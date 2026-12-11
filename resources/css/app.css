@@ -1,0 +1,8 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+:root { --sehati-primary:#0e766e; --sehati-dark:#164e4a; --sehati-bg:#f2f8f7; }
+body { background:var(--sehati-bg); color:#173c39; min-height:100vh; }
+.navbar { background:var(--sehati-dark); }
+.btn-primary { --bs-btn-bg:var(--sehati-primary); --bs-btn-border-color:var(--sehati-primary); --bs-btn-hover-bg:#115e59; --bs-btn-hover-border-color:#115e59; }
+.sehati-card { border:1px solid #dce9e6; border-radius:1rem; background:white; }
+.btn, .form-control { min-height:44px; }
+:focus-visible { outline:3px solid #126a9e; outline-offset:3px; }

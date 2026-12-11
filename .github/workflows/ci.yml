@@ -1,0 +1,103 @@
+name: SEHATI checks
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: '127.0.0.1'
+      DB_PORT: '5432'
+      DB_DATABASE: sehati_test
+      DB_USERNAME: postgres
+      # Disposable CI database credential only; never use for Neon.
+      DB_PASSWORD: sehati_ci_only
+      DB_URL: ''
+      DB_SSLMODE: disable
+      DB_SSLROOTCERT: 'null'
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sehati_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: sehati_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sehati_test"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring, dom, xml, curl, zip
+          tools: composer:v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci --include=dev
+      - run: npm run build
+      - name: Prepare disposable CI environment
+        run: |
+          test ! -e .env
+          test ! -L .env
+          test ! -e .env.local
+          test ! -L .env.local
+          test ! -e .env.testing
+          test ! -L .env.testing
+          test ! -e bootstrap/cache/config.php
+          test ! -L bootstrap/cache/config.php
+          cp .env.example .env
+          php artisan key:generate --force
+      - name: Verify isolated PostgreSQL target
+        run: |
+          php <<'PHP'
+          <?php
+          require 'vendor/autoload.php';
+          $app = require 'bootstrap/app.php';
+          $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          $valid = app()->environment('testing')
+              && config('app.debug') === false
+              && config('database.default') === 'pgsql'
+              && config('database.connections.pgsql.host') === '127.0.0.1'
+              && (string) config('database.connections.pgsql.port') === '5432'
+              && config('database.connections.pgsql.database') === 'sehati_test'
+              && config('database.connections.pgsql.username') === 'postgres'
+              && empty(config('database.connections.pgsql.url'))
+              && config('database.connections.pgsql.sslmode') === 'disable'
+              && config('session.driver') === 'array'
+              && config('cache.default') === 'array'
+              && config('queue.default') === 'sync';
+          if (!$valid) {
+              fwrite(STDERR, "CI isolation configuration failed.\n");
+              exit(1);
+          }
+          try {
+              $row = \Illuminate\Support\Facades\DB::selectOne(
+                  'SELECT current_database() AS db, current_user AS db_user, inet_server_port() AS port'
+              );
+          } catch (\Throwable $e) {
+              fwrite(STDERR, "CI database connection failed.\n");
+              exit(1);
+          }
+          if ($row->db !== 'sehati_test' || $row->db_user !== 'postgres' || (int) $row->port !== 5432) {
+              fwrite(STDERR, "CI database identity mismatch.\n");
+              exit(1);
+          }
+          echo "CI database isolation: PASS (sehati_test, postgres, port 5432)\n";
+          PHP
+      - name: Migrate isolated test database
+        run: php artisan migrate --env=testing --force
+      - name: Run automated regression suite
+        run: php vendor/bin/phpunit --testdox

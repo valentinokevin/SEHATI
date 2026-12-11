@@ -1,0 +1,37 @@
+# Environment files and secrets
+.env*
+!/.env.example
+
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/storage/*.key
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/bootstrap/cache/*.php
+/.phpunit.cache/
+/.phpunit.result.cache
+/.vercel/
+/.DS_Store
+
+# Generated Vercel static assets
+/dist-vercel/
+
+# Runtime uploads
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/public/storage
+
+# Private key and certificate files
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local tooling pending review
+/.github/modernize/.runtime/

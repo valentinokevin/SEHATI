@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "SEHATI scaffold",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "visit",
+      "value": "DEMO-VISIT"
+    },
+    {
+      "key": "appointment",
+      "value": "DEMO-APPOINTMENT"
+    },
+    {
+      "key": "kiosk",
+      "value": "DEMO-KIOSK"
+    }
+  ],
+  "item": [
+    {
+      "name": "Bootstrap health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/health",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST identity/verifications",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/identity/verifications",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST patients",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/patients",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST visits",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/visits",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST visits/{{visit}}/symptoms",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/symptoms",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET visits/{{visit}}/measurements",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/measurements",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER,DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET visits/{{visit}}/validation",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/validation",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST visits/{{visit}}/manual-measurements",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/manual-measurements",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET visits/{{visit}}/ews",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/ews",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER,DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST visits/{{visit}}/assistance",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/assistance",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET visits/{{visit}}/review",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/review",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER,DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET kiosks/{{kiosk}}/assistance",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/kiosks/{{kiosk}}/assistance",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET slots",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/slots",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST appointments",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/appointments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET appointments/{{appointment}}/session",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/appointments/{{appointment}}/session",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET doctor/queue",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/doctor/queue",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET doctor/appointments",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/doctor/appointments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST doctor/visits/{{visit}}/reviews",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/doctor/visits/{{visit}}/reviews",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST doctor/visits/{{visit}}/prescriptions",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/doctor/visits/{{visit}}/prescriptions",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "GET visits/{{visit}}/sync",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/visits/{{visit}}/sync",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: WARGA,KADER,DOKTER; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST iot/measurements",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/iot/measurements",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DEVICE; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    },
+    {
+      "name": "POST sync/events",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/sync/events",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Planned: DEVICE; currently 501 after auth. Session endpoints require cookie and CSRF; device endpoints require scoped token after implementation."
+      }
+    }
+  ]
+}

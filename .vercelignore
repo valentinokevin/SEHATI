@@ -1,0 +1,55 @@
+# Environment files and credentials
+.env*
+
+# Local environment and credentials
+
+# Local dependencies
+node_modules/
+vendor/
+
+# Local development files
+.git/
+.vercel/
+.github/
+.DS_Store
+.phpunit.cache/
+.phpunit.result.cache
+public/hot
+
+# Local runtime data
+storage/*.key
+storage/logs/*.log
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/cache/data/*
+storage/app/private/*
+storage/app/public/*
+bootstrap/cache/*.php
+
+# Documentation and testing
+docs/
+tests/
+phpunit.xml
+SEHATI_MASTER.md
+
+# Archives
+*.zip
+
+# Generated Vercel static assets
+dist-vercel/
+public/build/
+
+# Local web server entrypoint
+/public/index.php
+/public/.htaccess
+/public/storage
+
+# Private key and certificate files
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local editor configuration
+.idea/
+.vscode/

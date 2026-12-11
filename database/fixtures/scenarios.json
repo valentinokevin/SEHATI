@@ -1,0 +1,58 @@
+{
+  "simulated": true,
+  "rule_version": "1.0-demo",
+  "fixtures": [
+    {
+      "key": "P01",
+      "name": "Siti Aminah",
+      "birth_date": "1968-05-12",
+      "reference_date": "2026-10-08",
+      "sex": "F",
+      "measurements": {
+        "systolic": 148,
+        "diastolic": 95,
+        "spo2": 96,
+        "pulse": 105,
+        "temperature": 36.8,
+        "weight": 62.4,
+        "height": 156
+      },
+      "expected_level": "YELLOW",
+      "note": "Riwayat hipertensi; obat rutin belum terverifikasi."
+    },
+    {
+      "key": "P02",
+      "name": "Warga Demo Hijau",
+      "age_years": 30,
+      "sex": "F",
+      "measurements": {
+        "systolic": 118,
+        "diastolic": 76,
+        "spo2": 98,
+        "pulse": 78,
+        "temperature": 36.5,
+        "weight": 55,
+        "height": 158
+      },
+      "expected_level": "GREEN",
+      "note": "Hanya jika data wajib lengkap, valid, nonhamil, tanpa tanda bahaya."
+    },
+    {
+      "key": "P03",
+      "name": "Sugeno",
+      "age_years": 64,
+      "sex": "M",
+      "measurements": {
+        "systolic": 185,
+        "diastolic": 115,
+        "spo2": 89,
+        "pulse": 112,
+        "temperature": null,
+        "weight": 40.4,
+        "height": 156
+      },
+      "expected_level": "RED",
+      "note": "Keluhan nyeri dada akut menjalar, keringat dingin, sesak; suhu tidak tersedia."
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+@props(['screen'])
+<section class="sehati-card p-4 p-lg-5"><div class="text-uppercase small text-secondary fw-bold">{{ $screen['role'] }} · {{ $screen['codes'] }}</div><h1 class="h2 mt-2">{{ $screen['title'] }}</h1><p class="text-secondary">Owner frontend: {{ $screen['owner'] }}</p><div class="alert alert-info" role="status">Kerangka halaman siap dikembangkan. Fungsi bisnis, data kunjungan dan interaksi belum terintegrasi.</div>{{ $slot }}</section>
