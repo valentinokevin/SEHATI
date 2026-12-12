@@ -1,0 +1,25 @@
+# F1.2.3 — Factory, Seeder & Fixtures
+
+Status: implementation candidate, runtime acceptance pending. Baseline `39fd87214bd5fc91483d8865463d129edf83dcf8`; F1.2.1 passed up/down/reapply, 32 application tables, 354 columns; F1.2.2 passed 15 tests / 1967 assertions. No schema or model changes here.
+
+## Safety and scope
+
+- Factory classes use explicit parent IDs; no hidden parent generation. Use `XFactory::new()->create([...])` for domain classes without `HasFactory`; existing `User::factory()` remains compatible. Guard checks testing configuration and actual PostgreSQL identity before persistence. Factories are for isolated tests, not HTTP endpoints or production data. No manual connection overrides.
+- Default `DatabaseSeeder` retains the three existing accounts and only permits dedicated local `sehati_dev` with role `sehati_dev_app`, or isolated `sehati_test` with `postgres`. Requires private password 12–72 bytes; existing valid synthetic accounts are not overwritten, password is not reset. Wrong role/name fails closed. Local development seeding is not part of this checkpoint's test instructions.
+- Explicit `ScenarioFixtureSeeder` is testing-only. It adds P02/P03 accounts (P01 uses existing WARGA demo account), deterministic UUIDv5 references, historical input records, and synthetic resources. Run only inside transaction-based tests. No deployment, persistent seeding, real identity or photo, official integrations, device token, prescription, automatic EWS evaluation or emergency dispatch. No destructive cleanup.
+- Original `database/fixtures/scenarios.json` is unchanged (Git blob 607905d3b221e2dead221ebe948c478aaf575d9e). Secondary `scenario_seed_manifest.json` contains stable IDs and explicit synthetic reference timeline; 2026-10-08 is the historical capture date, not a birth date for P02/P03. Three visits are IN_PROGRESS snapshots, with closed HANDOVER sessions, consent expressly synthetic. P02 is a conditional green input: nonpregnant/not postpartum, reported danger signs false. No inferred DOB; fixture ages retained in screening plan, not patient permanent age. P01 routine medication unknown; no unverified allergy attributed. P03 temperature null/UNAVAILABLE. Expected labels remain only in source fixture; no `ews_assessments` or `ews_findings`. Parameter quality VALID describes supplied fixture values, not clinical validation.
+- Fixture device records are DISCONNECTED, unauthorized and simulated; HEIGHT is a supporting simulated source, not a claim that the scale measured height. Calendar is historical 2026-10-08, six 30-minute WIB slots, no appointments seeded; not present-day availability. Seed fingerprint is a fixture-specific deterministic hash, not the future API canonicalization contract. Idempotent only for the unchanged fixture: existing mismatched rows reject; no overwrite. Account password change in config does not reset existing passwords. Bigint surrogate values depend on database sequence, while business keys/UUID remain stable.
+
+## Inventory
+
+15 concrete factories: User, PatientProfile, PatientHealthProfile, Kiosk, Device, KaderAssignment, DoctorProfile, Visit, KioskSession, Consent, PatientGuardian, Measurement, KioskServiceDay, DoctorAvailabilitySlot, Appointment. One abstract FixtureFactory base. Clinical records and EWS beyond input snapshots are not fabricated; use existing F1.2.2 test graph or later domain services. Factories with required parent fields must be provided explicit existing IDs. All factory default dates are historical fixtures only.
+
+Expected seed counts: users 5; doctor_profiles 1; kiosks 1; kader_assignments 1; devices 5; kiosk_service_days 1; doctor_availability_slots 6; patient_profiles 3; patient_health_profiles 3; visits 3; kiosk_sessions 3; consents 3; visit_symptoms 3; measurements 21 (20 VALID, 1 UNAVAILABLE); all other application tables 0. Total 59 rows inside the test transaction, not persisted after rollback.
+
+## Acceptance tests
+
+FS-T01 targeted factory graph: three user roles, all 15 concrete factories, child/wali, measurement missing, calendar/appointment and no EWS/token. FS-T02 exact fixture source values and stable UUID inventory. FS-T03 default account bootstrap, full seeded counts and per-parameter values, second invocation snapshot equality, password preserved, no clinical output. FS-T04 deliberate fixture collision rolls back newly seeded data and preserves sentinel. FS-T05 unsafe configuration and missing password rejected before writes. All tests guarded and rolled back. Expected total 20 tests; assertion count established by actual PHPUnit run. Full migration catalog verification before/after; 32 tables empty after test. Gate F0 remains open under approved controlled backend development. No commit/push/deploy.
+
+## Remaining work
+
+F1.2.4 constraint behavior and final database acceptance, F1.3 authentication/authorization including technical access, F2–F7 domain logic, F8–F9 integration and demo. Fixture tests do not prove EWS results or real clinical accuracy.

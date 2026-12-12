@@ -1,0 +1,5212 @@
+{
+  "tables": {
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "E"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "password",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "role",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "remember_token",
+          "type": "varchar(100)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_users_01"
+      ],
+      "indexes": []
+    },
+    "password_reset_tokens": {
+      "columns": [
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "token",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "email",
+      "constraints": [],
+      "indexes": []
+    },
+    "sessions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "payload",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "last_activity",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [],
+      "indexes": []
+    },
+    "cache": {
+      "columns": [
+        {
+          "name": "key",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "expiration",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "key",
+      "constraints": [],
+      "indexes": []
+    },
+    "cache_locks": {
+      "columns": [
+        {
+          "name": "key",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "owner",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "expiration",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "key",
+      "constraints": [],
+      "indexes": []
+    },
+    "personal_access_tokens": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "E"
+        },
+        {
+          "name": "tokenable_type",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "tokenable_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "token",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "abilities",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [],
+      "indexes": []
+    },
+    "patient_profiles": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "birth_date",
+          "type": "date",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "sex",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "synthetic_identity",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_patient_profiles_01"
+      ],
+      "indexes": []
+    },
+    "identity_verifications": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_session_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "consent_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "fixture_key",
+          "type": "varchar(100)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "method",
+          "type": "varchar(32)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "PENDING",
+          "origin": "N"
+        },
+        {
+          "name": "outcome_code",
+          "type": "varchar(40)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "synthetic_identity",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "consumed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_identity_verifications_01",
+        "ck_identity_verifications_02",
+        "ck_identity_verifications_03",
+        "ck_identity_verifications_04",
+        "ck_identity_verifications_05",
+        "ck_identity_verifications_06",
+        "fk_identity_verifications_01",
+        "fk_identity_verifications_02",
+        "fk_identity_verifications_03",
+        "fk_identity_verifications_04"
+      ],
+      "indexes": [
+        "ix_identity_verifications_01",
+        "ix_identity_verifications_02",
+        "ix_identity_verifications_03",
+        "ix_identity_verifications_04",
+        "ix_identity_verifications_05"
+      ]
+    },
+    "patient_guardians": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "guardian_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "verified_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "consent_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "relationship",
+          "type": "varchar(80)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revocation_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_patient_guardians_01",
+        "fk_patient_guardians_01",
+        "fk_patient_guardians_02",
+        "fk_patient_guardians_03",
+        "fk_patient_guardians_04"
+      ],
+      "indexes": [
+        "uq_patient_guardians_01",
+        "ix_patient_guardians_01",
+        "ix_patient_guardians_02",
+        "ix_patient_guardians_03",
+        "ix_patient_guardians_04"
+      ]
+    },
+    "patient_health_profiles": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "conditions",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "routine_medications",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "allergies",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "special_conditions",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "is_pregnant",
+          "type": "boolean",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "is_postpartum",
+          "type": "boolean",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "oxygen_target_min",
+          "type": "numeric(5,2)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "oxygen_target_max",
+          "type": "numeric(5,2)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "context_notes",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_patient_health_profiles_01",
+        "uq_patient_health_profiles_02",
+        "ck_patient_health_profiles_01",
+        "ck_patient_health_profiles_02",
+        "ck_patient_health_profiles_03",
+        "ck_patient_health_profiles_04",
+        "ck_patient_health_profiles_05",
+        "ck_patient_health_profiles_06",
+        "fk_patient_health_profiles_01",
+        "fk_patient_health_profiles_02"
+      ],
+      "indexes": [
+        "ix_patient_health_profiles_01"
+      ]
+    },
+    "kiosks": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "E"
+        },
+        {
+          "name": "code",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "location",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "status",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "INACTIVE",
+          "origin": "E"
+        },
+        {
+          "name": "connectivity",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "UNKNOWN",
+          "origin": "A"
+        },
+        {
+          "name": "connectivity_observed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "A"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_kiosks_01",
+        "ck_kiosks_02"
+      ],
+      "indexes": [
+        "ix_kiosks_01"
+      ]
+    },
+    "kader_assignments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "E"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "A"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [],
+      "indexes": [
+        "ix_kader_assignments_01"
+      ]
+    },
+    "devices": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "code",
+          "type": "varchar(100)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "device_type",
+          "type": "varchar(32)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "DISCONNECTED",
+          "origin": "N"
+        },
+        {
+          "name": "is_authorized",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "false",
+          "origin": "N"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "simulated",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_devices_01",
+        "ck_devices_01",
+        "ck_devices_02",
+        "ck_devices_03",
+        "fk_devices_01"
+      ],
+      "indexes": [
+        "ix_devices_01"
+      ]
+    },
+    "kiosk_sessions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "opened_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "closed_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kind",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "opened_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "close_reason",
+          "type": "varchar(32)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "handover_note",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_kiosk_sessions_01",
+        "ck_kiosk_sessions_02",
+        "ck_kiosk_sessions_03",
+        "ck_kiosk_sessions_04",
+        "ck_kiosk_sessions_05",
+        "fk_kiosk_sessions_01",
+        "fk_kiosk_sessions_02",
+        "fk_kiosk_sessions_03",
+        "fk_kiosk_sessions_04",
+        "fk_kiosk_sessions_05",
+        "fk_kiosk_sessions_06"
+      ],
+      "indexes": [
+        "uq_kiosk_sessions_01",
+        "ix_kiosk_sessions_01",
+        "ix_kiosk_sessions_02",
+        "ix_kiosk_sessions_03",
+        "ix_kiosk_sessions_04",
+        "ix_kiosk_sessions_05",
+        "ix_kiosk_sessions_06"
+      ]
+    },
+    "visits": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "status",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "PENDING",
+          "origin": "E"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "patient_health_profile_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "A"
+        },
+        {
+          "name": "screening_plan",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "A"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "A"
+        },
+        {
+          "name": "cancellation_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "A"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_visits_01",
+        "ck_visits_01",
+        "ck_visits_02",
+        "ck_visits_03",
+        "ck_visits_04",
+        "ck_visits_05",
+        "ck_visits_06",
+        "fk_visits_04",
+        "fk_visits_05"
+      ],
+      "indexes": [
+        "ix_visits_01",
+        "ix_visits_02",
+        "ix_visits_03",
+        "ix_visits_04"
+      ]
+    },
+    "consents": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_session_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "consenter_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "consenter_capacity",
+          "type": "varchar(24)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "purpose",
+          "type": "varchar(24)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "policy_version",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "accepted",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_consents_01",
+        "ck_consents_02",
+        "ck_consents_03",
+        "ck_consents_04",
+        "ck_consents_05",
+        "fk_consents_01",
+        "fk_consents_02",
+        "fk_consents_03",
+        "fk_consents_04",
+        "fk_consents_05"
+      ],
+      "indexes": [
+        "ix_consents_01",
+        "ix_consents_02",
+        "ix_consents_03",
+        "ix_consents_04",
+        "ix_consents_05"
+      ]
+    },
+    "visit_symptoms": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "chief_complaint",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "onset_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "duration_text",
+          "type": "varchar(120)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "severity",
+          "type": "varchar(40)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "condition_change",
+          "type": "varchar(80)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "symptoms",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "danger_signs",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kader_observations",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "observed_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_visit_symptoms_01",
+        "ck_visit_symptoms_01",
+        "ck_visit_symptoms_02",
+        "ck_visit_symptoms_03",
+        "ck_visit_symptoms_04",
+        "fk_visit_symptoms_01",
+        "fk_visit_symptoms_02"
+      ],
+      "indexes": [
+        "ix_visit_symptoms_01"
+      ]
+    },
+    "measurements": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "device_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "recorded_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "prior_event_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "acquisition_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "parameter",
+          "type": "varchar(32)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "value",
+          "type": "numeric(12,4)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "unit",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "source",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "method",
+          "type": "varchar(80)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "quality",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "RETRY_REQUIRED",
+          "origin": "N"
+        },
+        {
+          "name": "error_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "measured_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "payload_hash",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_measurements_01",
+        "ck_measurements_01",
+        "ck_measurements_02",
+        "ck_measurements_03",
+        "ck_measurements_04",
+        "ck_measurements_05",
+        "ck_measurements_06",
+        "ck_measurements_07",
+        "ck_measurements_08",
+        "ck_measurements_09",
+        "fk_measurements_01",
+        "fk_measurements_02",
+        "fk_measurements_03",
+        "fk_measurements_04"
+      ],
+      "indexes": [
+        "ix_measurements_01",
+        "ix_measurements_02",
+        "ix_measurements_03",
+        "ix_measurements_04",
+        "ix_measurements_05"
+      ]
+    },
+    "ews_assessments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rule_version",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "completeness",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "INCOMPLETE",
+          "origin": "N"
+        },
+        {
+          "name": "evaluation_status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "NOT_EVALUATED",
+          "origin": "N"
+        },
+        {
+          "name": "level",
+          "type": "varchar(8)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "input_snapshot",
+          "type": "jsonb",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "missing_data",
+          "type": "jsonb",
+          "nullable": "N",
+          "default": "[]",
+          "origin": "N"
+        },
+        {
+          "name": "clinical_validation",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "false",
+          "origin": "N"
+        },
+        {
+          "name": "assessed_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_ews_assessments_01",
+        "ck_ews_assessments_01",
+        "ck_ews_assessments_02",
+        "ck_ews_assessments_03",
+        "ck_ews_assessments_04",
+        "ck_ews_assessments_05",
+        "ck_ews_assessments_06",
+        "ck_ews_assessments_07",
+        "ck_ews_assessments_08",
+        "ck_ews_assessments_09",
+        "fk_ews_assessments_01"
+      ],
+      "indexes": []
+    },
+    "ews_findings": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "ews_assessment_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rule_code",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "level",
+          "type": "varchar(8)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "evidence_snapshot",
+          "type": "jsonb",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_ews_findings_01",
+        "ck_ews_findings_01",
+        "ck_ews_findings_02",
+        "fk_ews_findings_01"
+      ],
+      "indexes": []
+    },
+    "assistance_requests": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_session_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "requested_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "acknowledged_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resolved_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "REQUESTED",
+          "origin": "N"
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "acknowledged_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resolution_note",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "payload_hash",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_assistance_requests_01",
+        "ck_assistance_requests_02",
+        "ck_assistance_requests_03",
+        "ck_assistance_requests_04",
+        "ck_assistance_requests_05",
+        "ck_assistance_requests_06",
+        "ck_assistance_requests_07",
+        "fk_assistance_requests_01",
+        "fk_assistance_requests_02",
+        "fk_assistance_requests_03",
+        "fk_assistance_requests_04",
+        "fk_assistance_requests_05",
+        "fk_assistance_requests_06"
+      ],
+      "indexes": [
+        "ix_assistance_requests_01",
+        "ix_assistance_requests_02",
+        "ix_assistance_requests_03",
+        "ix_assistance_requests_04",
+        "ix_assistance_requests_05",
+        "ix_assistance_requests_06"
+      ]
+    },
+    "doctor_profiles": {
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "professional_title",
+          "type": "varchar(80)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "specialization",
+          "type": "varchar(120)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "facility_name",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "user_id",
+      "constraints": [
+        "fk_doctor_profiles_01"
+      ],
+      "indexes": []
+    },
+    "kiosk_service_days": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "service_date",
+          "type": "date",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "screening_enabled",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "false",
+          "origin": "N"
+        },
+        {
+          "name": "consultation_enabled",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "false",
+          "origin": "N"
+        },
+        {
+          "name": "closure_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_kiosk_service_days_01",
+        "fk_kiosk_service_days_01"
+      ],
+      "indexes": []
+    },
+    "doctor_availability_slots": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "start_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "end_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "is_available",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "false",
+          "origin": "N"
+        },
+        {
+          "name": "unavailability_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_doctor_availability_slots_01",
+        "uq_doctor_availability_slots_02",
+        "ck_doctor_availability_slots_01",
+        "ck_doctor_availability_slots_02",
+        "ck_doctor_availability_slots_03",
+        "fk_doctor_availability_slots_01"
+      ],
+      "indexes": []
+    },
+    "appointments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "patient_profile_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "kiosk_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "availability_slot_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "service_date",
+          "type": "date",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "booked_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "cancelled_by_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "start_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "end_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "BOOKED",
+          "origin": "N"
+        },
+        {
+          "name": "booked_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "joined_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "cancellation_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "no_show_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_appointments_01",
+        "ck_appointments_02",
+        "ck_appointments_03",
+        "ck_appointments_04",
+        "ck_appointments_05",
+        "ck_appointments_06",
+        "ck_appointments_07",
+        "ck_appointments_08",
+        "ck_appointments_09",
+        "fk_appointments_01",
+        "fk_appointments_02",
+        "fk_appointments_03",
+        "fk_appointments_04",
+        "fk_appointments_05",
+        "fk_appointments_06",
+        "fk_appointments_07",
+        "fk_appointments_08"
+      ],
+      "indexes": [
+        "uq_appointments_01",
+        "uq_appointments_02",
+        "uq_appointments_03",
+        "ix_appointments_01",
+        "ix_appointments_02",
+        "ix_appointments_03",
+        "ix_appointments_04",
+        "ix_appointments_05",
+        "ix_appointments_06",
+        "ix_appointments_07",
+        "ix_appointments_08"
+      ]
+    },
+    "consultation_records": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "follow_up",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "simulated",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_consultation_records_01",
+        "ck_consultation_records_01",
+        "ck_consultation_records_02",
+        "fk_consultation_records_01",
+        "fk_consultation_records_02"
+      ],
+      "indexes": [
+        "ix_consultation_records_01"
+      ]
+    },
+    "doctor_reviews": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "prior_review_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "PENDING",
+          "origin": "N"
+        },
+        {
+          "name": "instructions",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "follow_up",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_doctor_reviews_01",
+        "uq_doctor_reviews_02",
+        "uq_doctor_reviews_03",
+        "ck_doctor_reviews_01",
+        "ck_doctor_reviews_02",
+        "ck_doctor_reviews_03",
+        "ck_doctor_reviews_04",
+        "ck_doctor_reviews_05",
+        "ck_doctor_reviews_06",
+        "fk_doctor_reviews_01",
+        "fk_doctor_reviews_02",
+        "fk_doctor_reviews_03"
+      ],
+      "indexes": [
+        "ix_doctor_reviews_01",
+        "ix_doctor_reviews_02"
+      ]
+    },
+    "prescriptions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_review_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "prior_prescription_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "DRAFT",
+          "origin": "N"
+        },
+        {
+          "name": "instructions",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "revision_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "cancelled_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "cancellation_reason",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "simulated",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_prescriptions_01",
+        "ck_prescriptions_01",
+        "ck_prescriptions_02",
+        "ck_prescriptions_03",
+        "ck_prescriptions_04",
+        "ck_prescriptions_05",
+        "ck_prescriptions_06",
+        "ck_prescriptions_07",
+        "ck_prescriptions_08",
+        "ck_prescriptions_09",
+        "fk_prescriptions_01",
+        "fk_prescriptions_02",
+        "fk_prescriptions_03",
+        "fk_prescriptions_04"
+      ],
+      "indexes": [
+        "uq_prescriptions_02",
+        "ix_prescriptions_01",
+        "ix_prescriptions_02",
+        "ix_prescriptions_03"
+      ]
+    },
+    "prescription_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "prescription_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "line_number",
+          "type": "integer",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "medication_name",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "dosage_text",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "frequency_text",
+          "type": "varchar(255)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "duration_text",
+          "type": "varchar(120)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "quantity_text",
+          "type": "varchar(120)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "instructions",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "uq_prescription_items_01",
+        "ck_prescription_items_01",
+        "fk_prescription_items_01"
+      ],
+      "indexes": []
+    },
+    "referrals": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "doctor_review_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "facility_name",
+          "type": "varchar(255)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "instructions",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "RECORDED",
+          "origin": "N"
+        },
+        {
+          "name": "referred_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resolution_note",
+          "type": "text",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "simulated",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_referrals_01",
+        "ck_referrals_02",
+        "ck_referrals_03",
+        "ck_referrals_04",
+        "fk_referrals_01",
+        "fk_referrals_02",
+        "fk_referrals_03"
+      ],
+      "indexes": [
+        "ix_referrals_01",
+        "ix_referrals_02",
+        "ix_referrals_03"
+      ]
+    },
+    "synchronization_records": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "device_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "event_type",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "payload_version",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "target_type",
+          "type": "varchar(40)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "target_id",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "payload_hash",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "original_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "received_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "sync_status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "PENDING",
+          "origin": "N"
+        },
+        {
+          "name": "synced_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "nullable": "N",
+          "default": "0",
+          "origin": "N"
+        },
+        {
+          "name": "last_attempt_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "error_code",
+          "type": "varchar(80)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rme_status",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "NOT_SENT",
+          "origin": "N"
+        },
+        {
+          "name": "rme_attempt_count",
+          "type": "integer",
+          "nullable": "N",
+          "default": "0",
+          "origin": "N"
+        },
+        {
+          "name": "rme_last_attempt_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rme_reference",
+          "type": "varchar(100)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rme_accepted_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "rme_error_code",
+          "type": "varchar(80)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_synchronization_records_01",
+        "ck_synchronization_records_02",
+        "ck_synchronization_records_03",
+        "ck_synchronization_records_04",
+        "ck_synchronization_records_05",
+        "ck_synchronization_records_06",
+        "ck_synchronization_records_07",
+        "ck_synchronization_records_08",
+        "ck_synchronization_records_09",
+        "fk_synchronization_records_01",
+        "fk_synchronization_records_02"
+      ],
+      "indexes": [
+        "ix_synchronization_records_01",
+        "ix_synchronization_records_02",
+        "ix_synchronization_records_03",
+        "ix_synchronization_records_04",
+        "ix_synchronization_records_05"
+      ]
+    },
+    "audit_logs": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "identity/sequence",
+          "origin": "N"
+        },
+        {
+          "name": "actor_type",
+          "type": "varchar(16)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "actor_user_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "actor_device_id",
+          "type": "bigint",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "action",
+          "type": "varchar(80)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resource_type",
+          "type": "varchar(50)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "resource_id",
+          "type": "varchar(64)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "correlation_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "N"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "N"
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "N"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "ck_audit_logs_01",
+        "ck_audit_logs_02",
+        "fk_audit_logs_01",
+        "fk_audit_logs_02"
+      ],
+      "indexes": [
+        "ix_audit_logs_01",
+        "ix_audit_logs_02",
+        "ix_audit_logs_03",
+        "ix_audit_logs_04",
+        "ix_audit_logs_05"
+      ]
+    }
+  },
+  "migrations": [
+    "2026_12_10_000001_create_users_and_infrastructure",
+    "2026_12_10_000002_create_core_domain",
+    "2026_12_11_000101_supporting_entities",
+    "2026_12_11_000102_enhance_existing_schema",
+    "2026_12_11_000103_reservation_session_identity",
+    "2026_12_11_000104_screening_ews_assistance",
+    "2026_12_11_000105_clinical_services",
+    "2026_12_11_000106_synchronization_audit"
+  ],
+  "constraints": {
+    "fk_doctor_profiles_01": {
+      "table": "doctor_profiles",
+      "kind": "f",
+      "columns": [
+        "user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_devices_01": {
+      "table": "devices",
+      "kind": "u",
+      "columns": [
+        "code"
+      ]
+    },
+    "ck_devices_01": {
+      "table": "devices",
+      "kind": "c",
+      "predicate": "status IN ('DISCONNECTED','READY','ERROR')"
+    },
+    "ck_devices_02": {
+      "table": "devices",
+      "kind": "c",
+      "predicate": "device_type IN ('BLOOD_PRESSURE','PULSE_OXIMETER','THERMOMETER','SCALE','HEIGHT','GATEWAY')"
+    },
+    "ck_devices_03": {
+      "table": "devices",
+      "kind": "c",
+      "predicate": "simulated = true"
+    },
+    "fk_devices_01": {
+      "table": "devices",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_patient_health_profiles_01": {
+      "table": "patient_health_profiles",
+      "kind": "u",
+      "columns": [
+        "patient_profile_id",
+        "version"
+      ]
+    },
+    "uq_patient_health_profiles_02": {
+      "table": "patient_health_profiles",
+      "kind": "u",
+      "columns": [
+        "id",
+        "patient_profile_id"
+      ]
+    },
+    "ck_patient_health_profiles_01": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "version > 0"
+    },
+    "ck_patient_health_profiles_02": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "conditions IS NULL OR jsonb_typeof(conditions) = 'array'"
+    },
+    "ck_patient_health_profiles_03": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "routine_medications IS NULL OR jsonb_typeof(routine_medications) = 'array'"
+    },
+    "ck_patient_health_profiles_04": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "allergies IS NULL OR jsonb_typeof(allergies) = 'array'"
+    },
+    "ck_patient_health_profiles_05": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "special_conditions IS NULL OR jsonb_typeof(special_conditions) = 'array'"
+    },
+    "ck_patient_health_profiles_06": {
+      "table": "patient_health_profiles",
+      "kind": "c",
+      "predicate": "(oxygen_target_min IS NULL AND oxygen_target_max IS NULL) OR (oxygen_target_min IS NOT NULL AND oxygen_target_max IS NOT NULL AND oxygen_target_min >= 0 AND oxygen_target_max <= 100 AND oxygen_target_min <= oxygen_target_max)"
+    },
+    "fk_patient_health_profiles_01": {
+      "table": "patient_health_profiles",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_patient_health_profiles_02": {
+      "table": "patient_health_profiles",
+      "kind": "f",
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_kiosk_service_days_01": {
+      "table": "kiosk_service_days",
+      "kind": "u",
+      "columns": [
+        "kiosk_id",
+        "service_date"
+      ]
+    },
+    "fk_kiosk_service_days_01": {
+      "table": "kiosk_service_days",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_doctor_availability_slots_01": {
+      "table": "doctor_availability_slots",
+      "kind": "u",
+      "columns": [
+        "doctor_user_id",
+        "start_at"
+      ]
+    },
+    "uq_doctor_availability_slots_02": {
+      "table": "doctor_availability_slots",
+      "kind": "u",
+      "columns": [
+        "id",
+        "doctor_user_id",
+        "start_at"
+      ]
+    },
+    "ck_doctor_availability_slots_01": {
+      "table": "doctor_availability_slots",
+      "kind": "c",
+      "predicate": "end_at = start_at + interval '30 minutes'"
+    },
+    "ck_doctor_availability_slots_02": {
+      "table": "doctor_availability_slots",
+      "kind": "c",
+      "predicate": "(start_at AT TIME ZONE 'Asia/Jakarta')::time IN (TIME '13:00',TIME '13:30',TIME '14:00',TIME '14:30',TIME '15:00',TIME '15:30')"
+    },
+    "ck_doctor_availability_slots_03": {
+      "table": "doctor_availability_slots",
+      "kind": "c",
+      "predicate": "extract(isodow from start_at AT TIME ZONE 'Asia/Jakarta') BETWEEN 1 AND 5"
+    },
+    "fk_doctor_availability_slots_01": {
+      "table": "doctor_availability_slots",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "ck_users_01": {
+      "table": "users",
+      "kind": "c",
+      "predicate": "role IN ('WARGA','KADER','DOKTER')"
+    },
+    "ck_patient_profiles_01": {
+      "table": "patient_profiles",
+      "kind": "c",
+      "predicate": "sex IS NULL OR sex IN ('F','M')"
+    },
+    "ck_kiosks_01": {
+      "table": "kiosks",
+      "kind": "c",
+      "predicate": "status IN ('INACTIVE','ACTIVE','MAINTENANCE')"
+    },
+    "ck_kiosks_02": {
+      "table": "kiosks",
+      "kind": "c",
+      "predicate": "connectivity IN ('UNKNOWN','ONLINE','OFFLINE')"
+    },
+    "uq_visits_01": {
+      "table": "visits",
+      "kind": "u",
+      "columns": [
+        "id",
+        "patient_profile_id"
+      ]
+    },
+    "ck_visits_01": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "status IN ('PENDING','IN_PROGRESS','COMPLETED','CANCELLED')"
+    },
+    "ck_visits_02": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "status <> 'IN_PROGRESS' OR started_at IS NOT NULL"
+    },
+    "ck_visits_03": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "(status = 'COMPLETED' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at >= started_at) OR (status <> 'COMPLETED' AND completed_at IS NULL)"
+    },
+    "ck_visits_04": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "(status = 'CANCELLED' AND cancelled_at IS NOT NULL AND cancellation_reason IS NOT NULL) OR (status <> 'CANCELLED' AND cancelled_at IS NULL AND cancellation_reason IS NULL)"
+    },
+    "ck_visits_05": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "cancelled_at IS NULL OR started_at IS NULL OR cancelled_at >= started_at"
+    },
+    "ck_visits_06": {
+      "table": "visits",
+      "kind": "c",
+      "predicate": "screening_plan IS NULL OR jsonb_typeof(screening_plan) = 'object'"
+    },
+    "fk_visits_04": {
+      "table": "visits",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "fk_visits_05": {
+      "table": "visits",
+      "kind": "f",
+      "columns": [
+        "patient_health_profile_id",
+        "patient_profile_id"
+      ],
+      "parent": "patient_health_profiles",
+      "parent_columns": [
+        "id",
+        "patient_profile_id"
+      ]
+    },
+    "ck_appointments_01": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "status IN ('BOOKED','IN_PROGRESS','COMPLETED','CANCELLED','NO_SHOW')"
+    },
+    "ck_appointments_02": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "end_at = start_at + interval '30 minutes'"
+    },
+    "ck_appointments_03": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "service_date = (start_at AT TIME ZONE 'Asia/Jakarta')::date"
+    },
+    "ck_appointments_04": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "booked_at <= start_at"
+    },
+    "ck_appointments_05": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "status NOT IN ('IN_PROGRESS','COMPLETED') OR joined_at IS NOT NULL"
+    },
+    "ck_appointments_06": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "(status = 'COMPLETED' AND completed_at IS NOT NULL AND completed_at >= joined_at) OR (status <> 'COMPLETED' AND completed_at IS NULL)"
+    },
+    "ck_appointments_07": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "(status = 'CANCELLED' AND cancelled_at IS NOT NULL AND cancelled_by_user_id IS NOT NULL AND cancellation_reason IS NOT NULL) OR (status <> 'CANCELLED' AND cancelled_at IS NULL AND cancelled_by_user_id IS NULL AND cancellation_reason IS NULL)"
+    },
+    "ck_appointments_08": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "(status = 'NO_SHOW' AND no_show_at IS NOT NULL AND no_show_at >= start_at + interval '10 minutes') OR (status <> 'NO_SHOW' AND no_show_at IS NULL)"
+    },
+    "ck_appointments_09": {
+      "table": "appointments",
+      "kind": "c",
+      "predicate": "status NOT IN ('BOOKED','CANCELLED','NO_SHOW') OR joined_at IS NULL"
+    },
+    "fk_appointments_01": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "visit_id",
+        "patient_profile_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id",
+        "patient_profile_id"
+      ]
+    },
+    "fk_appointments_02": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_appointments_03": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_appointments_04": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "fk_appointments_05": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "availability_slot_id",
+        "doctor_user_id",
+        "start_at"
+      ],
+      "parent": "doctor_availability_slots",
+      "parent_columns": [
+        "id",
+        "doctor_user_id",
+        "start_at"
+      ]
+    },
+    "fk_appointments_06": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "kiosk_id",
+        "service_date"
+      ],
+      "parent": "kiosk_service_days",
+      "parent_columns": [
+        "kiosk_id",
+        "service_date"
+      ]
+    },
+    "fk_appointments_07": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "booked_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_appointments_08": {
+      "table": "appointments",
+      "kind": "f",
+      "columns": [
+        "cancelled_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_kiosk_sessions_01": {
+      "table": "kiosk_sessions",
+      "kind": "c",
+      "predicate": "kind IN ('SCREENING','CONSULTATION')"
+    },
+    "ck_kiosk_sessions_02": {
+      "table": "kiosk_sessions",
+      "kind": "c",
+      "predicate": "(kind = 'SCREENING' AND appointment_id IS NULL) OR (kind = 'CONSULTATION' AND appointment_id IS NOT NULL AND visit_id IS NOT NULL AND patient_profile_id IS NOT NULL)"
+    },
+    "ck_kiosk_sessions_03": {
+      "table": "kiosk_sessions",
+      "kind": "c",
+      "predicate": "visit_id IS NULL OR patient_profile_id IS NOT NULL"
+    },
+    "ck_kiosk_sessions_04": {
+      "table": "kiosk_sessions",
+      "kind": "c",
+      "predicate": "(closed_at IS NULL AND closed_by_user_id IS NULL AND close_reason IS NULL) OR (closed_at IS NOT NULL AND closed_at >= opened_at AND closed_by_user_id IS NOT NULL AND close_reason IN ('COMPLETED','CANCELLED','HANDOVER') AND close_reason IS NOT NULL)"
+    },
+    "ck_kiosk_sessions_05": {
+      "table": "kiosk_sessions",
+      "kind": "c",
+      "predicate": "close_reason IS DISTINCT FROM 'HANDOVER' OR handover_note IS NOT NULL"
+    },
+    "fk_kiosk_sessions_01": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_kiosk_sessions_02": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "opened_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_kiosk_sessions_03": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "closed_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_kiosk_sessions_04": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_kiosk_sessions_05": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_kiosk_sessions_06": {
+      "table": "kiosk_sessions",
+      "kind": "f",
+      "columns": [
+        "appointment_id"
+      ],
+      "parent": "appointments",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_consents_01": {
+      "table": "consents",
+      "kind": "c",
+      "predicate": "purpose IN ('IDENTITY','SCREENING','GUARDIAN')"
+    },
+    "ck_consents_02": {
+      "table": "consents",
+      "kind": "c",
+      "predicate": "consenter_capacity IN ('SELF','GUARDIAN','RECORDED_SUBJECT')"
+    },
+    "ck_consents_03": {
+      "table": "consents",
+      "kind": "c",
+      "predicate": "(consenter_capacity IN ('SELF','GUARDIAN') AND consenter_user_id IS NOT NULL) OR (consenter_capacity = 'RECORDED_SUBJECT' AND consenter_user_id IS NULL)"
+    },
+    "ck_consents_04": {
+      "table": "consents",
+      "kind": "c",
+      "predicate": "visit_id IS NULL OR (patient_profile_id IS NOT NULL AND accepted = true)"
+    },
+    "ck_consents_05": {
+      "table": "consents",
+      "kind": "c",
+      "predicate": "revoked_at IS NULL OR (accepted = true AND revoked_at >= decided_at)"
+    },
+    "fk_consents_01": {
+      "table": "consents",
+      "kind": "f",
+      "columns": [
+        "kiosk_session_id"
+      ],
+      "parent": "kiosk_sessions",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_consents_02": {
+      "table": "consents",
+      "kind": "f",
+      "columns": [
+        "actor_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_consents_03": {
+      "table": "consents",
+      "kind": "f",
+      "columns": [
+        "consenter_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_consents_04": {
+      "table": "consents",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_consents_05": {
+      "table": "consents",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_identity_verifications_01": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "status IN ('PENDING','VERIFIED','FAILED','EXPIRED')"
+    },
+    "ck_identity_verifications_02": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "method IN ('MOCK_OCR','GUARDIAN')"
+    },
+    "ck_identity_verifications_03": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "expires_at = created_at + interval '15 minutes'"
+    },
+    "ck_identity_verifications_04": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "verified_at IS NULL OR (verified_at >= created_at AND verified_at < expires_at)"
+    },
+    "ck_identity_verifications_05": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "status NOT IN ('VERIFIED','EXPIRED') OR verified_at IS NOT NULL"
+    },
+    "ck_identity_verifications_06": {
+      "table": "identity_verifications",
+      "kind": "c",
+      "predicate": "consumed_at IS NULL OR (verified_at IS NOT NULL AND consumed_at >= verified_at AND consumed_at < expires_at)"
+    },
+    "fk_identity_verifications_01": {
+      "table": "identity_verifications",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_identity_verifications_02": {
+      "table": "identity_verifications",
+      "kind": "f",
+      "columns": [
+        "actor_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_identity_verifications_03": {
+      "table": "identity_verifications",
+      "kind": "f",
+      "columns": [
+        "kiosk_session_id"
+      ],
+      "parent": "kiosk_sessions",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_identity_verifications_04": {
+      "table": "identity_verifications",
+      "kind": "f",
+      "columns": [
+        "consent_id"
+      ],
+      "parent": "consents",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_patient_guardians_01": {
+      "table": "patient_guardians",
+      "kind": "c",
+      "predicate": "revoked_at IS NULL OR (revoked_at >= verified_at AND revocation_reason IS NOT NULL)"
+    },
+    "fk_patient_guardians_01": {
+      "table": "patient_guardians",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_patient_guardians_02": {
+      "table": "patient_guardians",
+      "kind": "f",
+      "columns": [
+        "guardian_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_patient_guardians_03": {
+      "table": "patient_guardians",
+      "kind": "f",
+      "columns": [
+        "verified_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_patient_guardians_04": {
+      "table": "patient_guardians",
+      "kind": "f",
+      "columns": [
+        "consent_id"
+      ],
+      "parent": "consents",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_visit_symptoms_01": {
+      "table": "visit_symptoms",
+      "kind": "u",
+      "columns": [
+        "visit_id",
+        "revision"
+      ]
+    },
+    "ck_visit_symptoms_01": {
+      "table": "visit_symptoms",
+      "kind": "c",
+      "predicate": "revision > 0"
+    },
+    "ck_visit_symptoms_02": {
+      "table": "visit_symptoms",
+      "kind": "c",
+      "predicate": "onset_at IS NULL OR onset_at <= observed_at"
+    },
+    "ck_visit_symptoms_03": {
+      "table": "visit_symptoms",
+      "kind": "c",
+      "predicate": "symptoms IS NULL OR jsonb_typeof(symptoms) = 'object'"
+    },
+    "ck_visit_symptoms_04": {
+      "table": "visit_symptoms",
+      "kind": "c",
+      "predicate": "danger_signs IS NULL OR jsonb_typeof(danger_signs) = 'object'"
+    },
+    "fk_visit_symptoms_01": {
+      "table": "visit_symptoms",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_visit_symptoms_02": {
+      "table": "visit_symptoms",
+      "kind": "f",
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_measurements_01": {
+      "table": "measurements",
+      "kind": "u",
+      "columns": [
+        "id",
+        "visit_id",
+        "parameter"
+      ]
+    },
+    "ck_measurements_01": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "source IN ('IOT','MANUAL','SIMULATED','EXTERNAL')"
+    },
+    "ck_measurements_02": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "quality IN ('VALID','RETRY_REQUIRED','UNAVAILABLE')"
+    },
+    "ck_measurements_03": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "quality <> 'VALID' OR value IS NOT NULL"
+    },
+    "ck_measurements_04": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "quality = 'VALID' OR error_reason IS NOT NULL"
+    },
+    "ck_measurements_05": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "quality <> 'UNAVAILABLE' OR value IS NULL"
+    },
+    "ck_measurements_06": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "source NOT IN ('IOT','SIMULATED') OR device_id IS NOT NULL"
+    },
+    "ck_measurements_07": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "source NOT IN ('MANUAL','EXTERNAL') OR recorded_by_user_id IS NOT NULL"
+    },
+    "ck_measurements_08": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "prior_event_id IS NULL OR prior_event_id <> id"
+    },
+    "ck_measurements_09": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "payload_hash ~ '^[0-9a-f]{64}$'"
+    },
+    "fk_measurements_01": {
+      "table": "measurements",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_measurements_02": {
+      "table": "measurements",
+      "kind": "f",
+      "columns": [
+        "device_id"
+      ],
+      "parent": "devices",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_measurements_03": {
+      "table": "measurements",
+      "kind": "f",
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_measurements_04": {
+      "table": "measurements",
+      "kind": "f",
+      "columns": [
+        "prior_event_id",
+        "visit_id",
+        "parameter"
+      ],
+      "parent": "measurements",
+      "parent_columns": [
+        "id",
+        "visit_id",
+        "parameter"
+      ]
+    },
+    "uq_ews_assessments_01": {
+      "table": "ews_assessments",
+      "kind": "u",
+      "columns": [
+        "visit_id",
+        "revision"
+      ]
+    },
+    "ck_ews_assessments_01": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "revision > 0"
+    },
+    "ck_ews_assessments_02": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "completeness IN ('INCOMPLETE','COMPLETE')"
+    },
+    "ck_ews_assessments_03": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "evaluation_status IN ('NOT_EVALUATED','PARTIAL','EVALUATED')"
+    },
+    "ck_ews_assessments_04": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "level IS NULL OR level IN ('RED','YELLOW','GREEN')"
+    },
+    "ck_ews_assessments_05": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "evaluation_status <> 'NOT_EVALUATED' OR level IS NULL"
+    },
+    "ck_ews_assessments_06": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "level IS DISTINCT FROM 'GREEN' OR (completeness = 'COMPLETE' AND evaluation_status = 'EVALUATED')"
+    },
+    "ck_ews_assessments_07": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "jsonb_typeof(input_snapshot) = 'object'"
+    },
+    "ck_ews_assessments_08": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "jsonb_typeof(missing_data) = 'array'"
+    },
+    "ck_ews_assessments_09": {
+      "table": "ews_assessments",
+      "kind": "c",
+      "predicate": "clinical_validation = false"
+    },
+    "fk_ews_assessments_01": {
+      "table": "ews_assessments",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_ews_findings_01": {
+      "table": "ews_findings",
+      "kind": "u",
+      "columns": [
+        "ews_assessment_id",
+        "rule_code"
+      ]
+    },
+    "ck_ews_findings_01": {
+      "table": "ews_findings",
+      "kind": "c",
+      "predicate": "level IN ('RED','YELLOW','GREEN')"
+    },
+    "ck_ews_findings_02": {
+      "table": "ews_findings",
+      "kind": "c",
+      "predicate": "jsonb_typeof(evidence_snapshot) = 'object'"
+    },
+    "fk_ews_findings_01": {
+      "table": "ews_findings",
+      "kind": "f",
+      "columns": [
+        "ews_assessment_id"
+      ],
+      "parent": "ews_assessments",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_assistance_requests_01": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "status IN ('REQUESTED','ACKNOWLEDGED','RESOLVED')"
+    },
+    "ck_assistance_requests_02": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "(acknowledged_at IS NULL) = (acknowledged_by_user_id IS NULL)"
+    },
+    "ck_assistance_requests_03": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "(resolved_at IS NULL) = (resolved_by_user_id IS NULL)"
+    },
+    "ck_assistance_requests_04": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "(status = 'REQUESTED' AND acknowledged_at IS NULL AND resolved_at IS NULL) OR (status = 'ACKNOWLEDGED' AND acknowledged_at IS NOT NULL AND resolved_at IS NULL) OR (status = 'RESOLVED' AND acknowledged_at IS NOT NULL AND resolved_at IS NOT NULL AND resolution_note IS NOT NULL)"
+    },
+    "ck_assistance_requests_05": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "resolved_at IS NULL OR resolved_at >= acknowledged_at"
+    },
+    "ck_assistance_requests_06": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "acknowledged_at IS NULL OR acknowledged_at >= received_at"
+    },
+    "ck_assistance_requests_07": {
+      "table": "assistance_requests",
+      "kind": "c",
+      "predicate": "payload_hash ~ '^[0-9a-f]{64}$'"
+    },
+    "fk_assistance_requests_01": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_assistance_requests_02": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "kiosk_session_id"
+      ],
+      "parent": "kiosk_sessions",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_assistance_requests_03": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_assistance_requests_04": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "requested_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_assistance_requests_05": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "acknowledged_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_assistance_requests_06": {
+      "table": "assistance_requests",
+      "kind": "f",
+      "columns": [
+        "resolved_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "uq_consultation_records_01": {
+      "table": "consultation_records",
+      "kind": "u",
+      "columns": [
+        "appointment_id",
+        "revision"
+      ]
+    },
+    "ck_consultation_records_01": {
+      "table": "consultation_records",
+      "kind": "c",
+      "predicate": "revision > 0"
+    },
+    "ck_consultation_records_02": {
+      "table": "consultation_records",
+      "kind": "c",
+      "predicate": "simulated = true"
+    },
+    "fk_consultation_records_01": {
+      "table": "consultation_records",
+      "kind": "f",
+      "columns": [
+        "appointment_id"
+      ],
+      "parent": "appointments",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_consultation_records_02": {
+      "table": "consultation_records",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "uq_doctor_reviews_01": {
+      "table": "doctor_reviews",
+      "kind": "u",
+      "columns": [
+        "visit_id",
+        "revision"
+      ]
+    },
+    "uq_doctor_reviews_02": {
+      "table": "doctor_reviews",
+      "kind": "u",
+      "columns": [
+        "id",
+        "visit_id"
+      ]
+    },
+    "uq_doctor_reviews_03": {
+      "table": "doctor_reviews",
+      "kind": "u",
+      "columns": [
+        "id",
+        "visit_id",
+        "doctor_user_id"
+      ]
+    },
+    "ck_doctor_reviews_01": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "revision > 0"
+    },
+    "ck_doctor_reviews_02": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "status IN ('PENDING','IN_REVIEW','COMPLETED')"
+    },
+    "ck_doctor_reviews_03": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "(revision = 1 AND prior_review_id IS NULL) OR (revision > 1 AND prior_review_id IS NOT NULL AND revision_reason IS NOT NULL)"
+    },
+    "ck_doctor_reviews_04": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "prior_review_id IS NULL OR prior_review_id <> id"
+    },
+    "ck_doctor_reviews_05": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "status <> 'IN_REVIEW' OR started_at IS NOT NULL"
+    },
+    "ck_doctor_reviews_06": {
+      "table": "doctor_reviews",
+      "kind": "c",
+      "predicate": "(status = 'COMPLETED' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at >= started_at AND instructions IS NOT NULL) OR (status <> 'COMPLETED' AND completed_at IS NULL)"
+    },
+    "fk_doctor_reviews_01": {
+      "table": "doctor_reviews",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_doctor_reviews_02": {
+      "table": "doctor_reviews",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "fk_doctor_reviews_03": {
+      "table": "doctor_reviews",
+      "kind": "f",
+      "columns": [
+        "prior_review_id",
+        "visit_id"
+      ],
+      "parent": "doctor_reviews",
+      "parent_columns": [
+        "id",
+        "visit_id"
+      ]
+    },
+    "uq_prescriptions_01": {
+      "table": "prescriptions",
+      "kind": "u",
+      "columns": [
+        "id",
+        "visit_id"
+      ]
+    },
+    "ck_prescriptions_01": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "version > 0"
+    },
+    "ck_prescriptions_02": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "status IN ('DRAFT','ISSUED','CANCELLED')"
+    },
+    "ck_prescriptions_03": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "(version = 1 AND prior_prescription_id IS NULL) OR (version > 1 AND prior_prescription_id IS NOT NULL AND revision_reason IS NOT NULL)"
+    },
+    "ck_prescriptions_04": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "prior_prescription_id IS NULL OR prior_prescription_id <> id"
+    },
+    "ck_prescriptions_05": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "status <> 'ISSUED' OR issued_at IS NOT NULL"
+    },
+    "ck_prescriptions_06": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "status <> 'DRAFT' OR issued_at IS NULL"
+    },
+    "ck_prescriptions_07": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "(status = 'CANCELLED' AND cancelled_at IS NOT NULL AND cancellation_reason IS NOT NULL) OR (status <> 'CANCELLED' AND cancelled_at IS NULL AND cancellation_reason IS NULL)"
+    },
+    "ck_prescriptions_08": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "cancelled_at IS NULL OR issued_at IS NULL OR cancelled_at >= issued_at"
+    },
+    "ck_prescriptions_09": {
+      "table": "prescriptions",
+      "kind": "c",
+      "predicate": "simulated = true"
+    },
+    "fk_prescriptions_01": {
+      "table": "prescriptions",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_prescriptions_02": {
+      "table": "prescriptions",
+      "kind": "f",
+      "columns": [
+        "doctor_review_id",
+        "visit_id",
+        "doctor_user_id"
+      ],
+      "parent": "doctor_reviews",
+      "parent_columns": [
+        "id",
+        "visit_id",
+        "doctor_user_id"
+      ]
+    },
+    "fk_prescriptions_03": {
+      "table": "prescriptions",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "fk_prescriptions_04": {
+      "table": "prescriptions",
+      "kind": "f",
+      "columns": [
+        "prior_prescription_id",
+        "visit_id"
+      ],
+      "parent": "prescriptions",
+      "parent_columns": [
+        "id",
+        "visit_id"
+      ]
+    },
+    "uq_prescription_items_01": {
+      "table": "prescription_items",
+      "kind": "u",
+      "columns": [
+        "prescription_id",
+        "line_number"
+      ]
+    },
+    "ck_prescription_items_01": {
+      "table": "prescription_items",
+      "kind": "c",
+      "predicate": "line_number > 0"
+    },
+    "fk_prescription_items_01": {
+      "table": "prescription_items",
+      "kind": "f",
+      "columns": [
+        "prescription_id"
+      ],
+      "parent": "prescriptions",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_referrals_01": {
+      "table": "referrals",
+      "kind": "c",
+      "predicate": "status IN ('RECORDED','RESOLVED','CANCELLED')"
+    },
+    "ck_referrals_02": {
+      "table": "referrals",
+      "kind": "c",
+      "predicate": "(status = 'RESOLVED' AND resolved_at IS NOT NULL AND resolution_note IS NOT NULL) OR (status <> 'RESOLVED' AND resolved_at IS NULL AND resolution_note IS NULL)"
+    },
+    "ck_referrals_03": {
+      "table": "referrals",
+      "kind": "c",
+      "predicate": "resolved_at IS NULL OR resolved_at >= referred_at"
+    },
+    "ck_referrals_04": {
+      "table": "referrals",
+      "kind": "c",
+      "predicate": "simulated = true"
+    },
+    "fk_referrals_01": {
+      "table": "referrals",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_referrals_02": {
+      "table": "referrals",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "doctor_profiles",
+      "parent_columns": [
+        "user_id"
+      ]
+    },
+    "fk_referrals_03": {
+      "table": "referrals",
+      "kind": "f",
+      "columns": [
+        "doctor_review_id",
+        "visit_id"
+      ],
+      "parent": "doctor_reviews",
+      "parent_columns": [
+        "id",
+        "visit_id"
+      ]
+    },
+    "ck_synchronization_records_01": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "sync_status IN ('PENDING','SENDING','SYNCED','FAILED')"
+    },
+    "ck_synchronization_records_02": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "rme_status IN ('NOT_SENT','PENDING','ACCEPTED','FAILED')"
+    },
+    "ck_synchronization_records_03": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "attempt_count >= 0"
+    },
+    "ck_synchronization_records_04": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "rme_attempt_count >= 0"
+    },
+    "ck_synchronization_records_05": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "payload_hash ~ '^[0-9a-f]{64}$'"
+    },
+    "ck_synchronization_records_06": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "(sync_status = 'SYNCED') = (synced_at IS NOT NULL)"
+    },
+    "ck_synchronization_records_07": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "sync_status <> 'FAILED' OR error_code IS NOT NULL"
+    },
+    "ck_synchronization_records_08": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "rme_status <> 'ACCEPTED' OR (sync_status = 'SYNCED' AND rme_reference IS NOT NULL AND rme_accepted_at IS NOT NULL)"
+    },
+    "ck_synchronization_records_09": {
+      "table": "synchronization_records",
+      "kind": "c",
+      "predicate": "rme_status <> 'FAILED' OR rme_error_code IS NOT NULL"
+    },
+    "fk_synchronization_records_01": {
+      "table": "synchronization_records",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_synchronization_records_02": {
+      "table": "synchronization_records",
+      "kind": "f",
+      "columns": [
+        "device_id"
+      ],
+      "parent": "devices",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "ck_audit_logs_01": {
+      "table": "audit_logs",
+      "kind": "c",
+      "predicate": "(actor_type = 'HUMAN' AND actor_user_id IS NOT NULL AND actor_device_id IS NULL) OR (actor_type = 'DEVICE' AND actor_user_id IS NULL AND actor_device_id IS NOT NULL) OR (actor_type = 'SYSTEM' AND actor_user_id IS NULL AND actor_device_id IS NULL)"
+    },
+    "ck_audit_logs_02": {
+      "table": "audit_logs",
+      "kind": "c",
+      "predicate": "metadata IS NULL OR jsonb_typeof(metadata) = 'object'"
+    },
+    "fk_audit_logs_01": {
+      "table": "audit_logs",
+      "kind": "f",
+      "columns": [
+        "actor_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_audit_logs_02": {
+      "table": "audit_logs",
+      "kind": "f",
+      "columns": [
+        "actor_device_id"
+      ],
+      "parent": "devices",
+      "parent_columns": [
+        "id"
+      ]
+    }
+  },
+  "indexes": {
+    "ix_devices_01": {
+      "table": "devices",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "status"
+      ],
+      "predicate": null
+    },
+    "ix_patient_health_profiles_01": {
+      "table": "patient_health_profiles",
+      "unique": false,
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_kiosks_01": {
+      "table": "kiosks",
+      "unique": false,
+      "columns": [
+        "status"
+      ],
+      "predicate": null
+    },
+    "ix_kader_assignments_01": {
+      "table": "kader_assignments",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "is_active"
+      ],
+      "predicate": null
+    },
+    "ix_visits_01": {
+      "table": "visits",
+      "unique": false,
+      "columns": [
+        "patient_profile_id",
+        "created_at"
+      ],
+      "predicate": null
+    },
+    "ix_visits_02": {
+      "table": "visits",
+      "unique": false,
+      "columns": [
+        "doctor_user_id",
+        "status",
+        "created_at"
+      ],
+      "predicate": null
+    },
+    "ix_visits_03": {
+      "table": "visits",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "status"
+      ],
+      "predicate": null
+    },
+    "ix_visits_04": {
+      "table": "visits",
+      "unique": false,
+      "columns": [
+        "patient_health_profile_id"
+      ],
+      "predicate": null
+    },
+    "uq_appointments_01": {
+      "table": "appointments",
+      "unique": true,
+      "columns": [
+        "doctor_user_id",
+        "start_at"
+      ],
+      "predicate": "status IN ('BOOKED','IN_PROGRESS')"
+    },
+    "uq_appointments_02": {
+      "table": "appointments",
+      "unique": true,
+      "columns": [
+        "kiosk_id",
+        "start_at"
+      ],
+      "predicate": "status IN ('BOOKED','IN_PROGRESS')"
+    },
+    "uq_appointments_03": {
+      "table": "appointments",
+      "unique": true,
+      "columns": [
+        "patient_profile_id",
+        "start_at"
+      ],
+      "predicate": "status IN ('BOOKED','IN_PROGRESS')"
+    },
+    "ix_appointments_01": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "visit_id",
+        "booked_at"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_02": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "patient_profile_id",
+        "start_at"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_03": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "doctor_user_id",
+        "start_at"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_04": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "start_at"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_05": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "availability_slot_id"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_06": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "booked_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_07": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "cancelled_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_appointments_08": {
+      "table": "appointments",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "service_date"
+      ],
+      "predicate": null
+    },
+    "uq_kiosk_sessions_01": {
+      "table": "kiosk_sessions",
+      "unique": true,
+      "columns": [
+        "kiosk_id"
+      ],
+      "predicate": "closed_at IS NULL"
+    },
+    "ix_kiosk_sessions_01": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "opened_at"
+      ],
+      "predicate": null
+    },
+    "ix_kiosk_sessions_02": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "patient_profile_id"
+      ],
+      "predicate": null
+    },
+    "ix_kiosk_sessions_03": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "visit_id"
+      ],
+      "predicate": null
+    },
+    "ix_kiosk_sessions_04": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "appointment_id"
+      ],
+      "predicate": null
+    },
+    "ix_kiosk_sessions_05": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "opened_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_kiosk_sessions_06": {
+      "table": "kiosk_sessions",
+      "unique": false,
+      "columns": [
+        "closed_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_consents_01": {
+      "table": "consents",
+      "unique": false,
+      "columns": [
+        "kiosk_session_id",
+        "purpose",
+        "decided_at"
+      ],
+      "predicate": null
+    },
+    "ix_consents_02": {
+      "table": "consents",
+      "unique": false,
+      "columns": [
+        "visit_id"
+      ],
+      "predicate": null
+    },
+    "ix_consents_03": {
+      "table": "consents",
+      "unique": false,
+      "columns": [
+        "patient_profile_id"
+      ],
+      "predicate": null
+    },
+    "ix_consents_04": {
+      "table": "consents",
+      "unique": false,
+      "columns": [
+        "actor_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_consents_05": {
+      "table": "consents",
+      "unique": false,
+      "columns": [
+        "consenter_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_identity_verifications_01": {
+      "table": "identity_verifications",
+      "unique": false,
+      "columns": [
+        "kiosk_session_id",
+        "status"
+      ],
+      "predicate": null
+    },
+    "ix_identity_verifications_02": {
+      "table": "identity_verifications",
+      "unique": false,
+      "columns": [
+        "status",
+        "expires_at"
+      ],
+      "predicate": null
+    },
+    "ix_identity_verifications_03": {
+      "table": "identity_verifications",
+      "unique": false,
+      "columns": [
+        "patient_profile_id"
+      ],
+      "predicate": null
+    },
+    "ix_identity_verifications_04": {
+      "table": "identity_verifications",
+      "unique": false,
+      "columns": [
+        "consent_id"
+      ],
+      "predicate": null
+    },
+    "ix_identity_verifications_05": {
+      "table": "identity_verifications",
+      "unique": false,
+      "columns": [
+        "actor_user_id"
+      ],
+      "predicate": null
+    },
+    "uq_patient_guardians_01": {
+      "table": "patient_guardians",
+      "unique": true,
+      "columns": [
+        "patient_profile_id",
+        "guardian_user_id"
+      ],
+      "predicate": "revoked_at IS NULL"
+    },
+    "ix_patient_guardians_01": {
+      "table": "patient_guardians",
+      "unique": false,
+      "columns": [
+        "guardian_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_patient_guardians_02": {
+      "table": "patient_guardians",
+      "unique": false,
+      "columns": [
+        "verified_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_patient_guardians_03": {
+      "table": "patient_guardians",
+      "unique": false,
+      "columns": [
+        "consent_id"
+      ],
+      "predicate": null
+    },
+    "ix_patient_guardians_04": {
+      "table": "patient_guardians",
+      "unique": false,
+      "columns": [
+        "patient_profile_id"
+      ],
+      "predicate": null
+    },
+    "ix_visit_symptoms_01": {
+      "table": "visit_symptoms",
+      "unique": false,
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_measurements_01": {
+      "table": "measurements",
+      "unique": false,
+      "columns": [
+        "visit_id",
+        "parameter",
+        "measured_at"
+      ],
+      "predicate": null
+    },
+    "ix_measurements_02": {
+      "table": "measurements",
+      "unique": false,
+      "columns": [
+        "acquisition_id"
+      ],
+      "predicate": null
+    },
+    "ix_measurements_03": {
+      "table": "measurements",
+      "unique": false,
+      "columns": [
+        "device_id"
+      ],
+      "predicate": null
+    },
+    "ix_measurements_04": {
+      "table": "measurements",
+      "unique": false,
+      "columns": [
+        "recorded_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_measurements_05": {
+      "table": "measurements",
+      "unique": false,
+      "columns": [
+        "prior_event_id"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_01": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "kiosk_id",
+        "status",
+        "requested_at"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_02": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "kiosk_session_id"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_03": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "visit_id"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_04": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "requested_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_05": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "acknowledged_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_assistance_requests_06": {
+      "table": "assistance_requests",
+      "unique": false,
+      "columns": [
+        "resolved_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_consultation_records_01": {
+      "table": "consultation_records",
+      "unique": false,
+      "columns": [
+        "doctor_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_doctor_reviews_01": {
+      "table": "doctor_reviews",
+      "unique": false,
+      "columns": [
+        "doctor_user_id",
+        "status"
+      ],
+      "predicate": null
+    },
+    "ix_doctor_reviews_02": {
+      "table": "doctor_reviews",
+      "unique": false,
+      "columns": [
+        "prior_review_id"
+      ],
+      "predicate": null
+    },
+    "uq_prescriptions_02": {
+      "table": "prescriptions",
+      "unique": true,
+      "columns": [
+        "prior_prescription_id"
+      ],
+      "predicate": "prior_prescription_id IS NOT NULL"
+    },
+    "ix_prescriptions_01": {
+      "table": "prescriptions",
+      "unique": false,
+      "columns": [
+        "visit_id",
+        "status",
+        "created_at"
+      ],
+      "predicate": null
+    },
+    "ix_prescriptions_02": {
+      "table": "prescriptions",
+      "unique": false,
+      "columns": [
+        "doctor_review_id"
+      ],
+      "predicate": null
+    },
+    "ix_prescriptions_03": {
+      "table": "prescriptions",
+      "unique": false,
+      "columns": [
+        "doctor_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_referrals_01": {
+      "table": "referrals",
+      "unique": false,
+      "columns": [
+        "visit_id",
+        "referred_at"
+      ],
+      "predicate": null
+    },
+    "ix_referrals_02": {
+      "table": "referrals",
+      "unique": false,
+      "columns": [
+        "doctor_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_referrals_03": {
+      "table": "referrals",
+      "unique": false,
+      "columns": [
+        "doctor_review_id"
+      ],
+      "predicate": null
+    },
+    "ix_synchronization_records_01": {
+      "table": "synchronization_records",
+      "unique": false,
+      "columns": [
+        "visit_id",
+        "received_at"
+      ],
+      "predicate": null
+    },
+    "ix_synchronization_records_02": {
+      "table": "synchronization_records",
+      "unique": false,
+      "columns": [
+        "sync_status",
+        "last_attempt_at"
+      ],
+      "predicate": null
+    },
+    "ix_synchronization_records_03": {
+      "table": "synchronization_records",
+      "unique": false,
+      "columns": [
+        "rme_status",
+        "rme_last_attempt_at"
+      ],
+      "predicate": null
+    },
+    "ix_synchronization_records_04": {
+      "table": "synchronization_records",
+      "unique": false,
+      "columns": [
+        "device_id"
+      ],
+      "predicate": null
+    },
+    "ix_synchronization_records_05": {
+      "table": "synchronization_records",
+      "unique": false,
+      "columns": [
+        "target_type",
+        "target_id"
+      ],
+      "predicate": null
+    },
+    "ix_audit_logs_01": {
+      "table": "audit_logs",
+      "unique": false,
+      "columns": [
+        "resource_type",
+        "resource_id",
+        "occurred_at"
+      ],
+      "predicate": null
+    },
+    "ix_audit_logs_02": {
+      "table": "audit_logs",
+      "unique": false,
+      "columns": [
+        "correlation_id"
+      ],
+      "predicate": null
+    },
+    "ix_audit_logs_03": {
+      "table": "audit_logs",
+      "unique": false,
+      "columns": [
+        "actor_user_id",
+        "occurred_at"
+      ],
+      "predicate": null
+    },
+    "ix_audit_logs_04": {
+      "table": "audit_logs",
+      "unique": false,
+      "columns": [
+        "actor_device_id",
+        "occurred_at"
+      ],
+      "predicate": null
+    },
+    "ix_audit_logs_05": {
+      "table": "audit_logs",
+      "unique": false,
+      "columns": [
+        "occurred_at"
+      ],
+      "predicate": null
+    }
+  },
+  "baseline_constraints": {
+    "patient_profiles_user_id_foreign": {
+      "table": "patient_profiles",
+      "kind": "f",
+      "columns": [
+        "user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "kader_assignments_user_id_foreign": {
+      "table": "kader_assignments",
+      "kind": "f",
+      "columns": [
+        "user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "kader_assignments_kiosk_id_foreign": {
+      "table": "kader_assignments",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "visits_patient_profile_id_foreign": {
+      "table": "visits",
+      "kind": "f",
+      "columns": [
+        "patient_profile_id"
+      ],
+      "parent": "patient_profiles",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "visits_kiosk_id_foreign": {
+      "table": "visits",
+      "kind": "f",
+      "columns": [
+        "kiosk_id"
+      ],
+      "parent": "kiosks",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "visits_doctor_user_id_foreign": {
+      "table": "visits",
+      "kind": "f",
+      "columns": [
+        "doctor_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "users_email_unique": {
+      "table": "users",
+      "kind": "u",
+      "columns": [
+        "email"
+      ]
+    },
+    "personal_access_tokens_token_unique": {
+      "table": "personal_access_tokens",
+      "kind": "u",
+      "columns": [
+        "token"
+      ]
+    },
+    "kiosks_code_unique": {
+      "table": "kiosks",
+      "kind": "u",
+      "columns": [
+        "code"
+      ]
+    },
+    "patient_profiles_user_id_unique": {
+      "table": "patient_profiles",
+      "kind": "u",
+      "columns": [
+        "user_id"
+      ]
+    },
+    "patient_profiles_synthetic_identity_unique": {
+      "table": "patient_profiles",
+      "kind": "u",
+      "columns": [
+        "synthetic_identity"
+      ]
+    },
+    "kader_assignments_user_id_kiosk_id_unique": {
+      "table": "kader_assignments",
+      "kind": "u",
+      "columns": [
+        "user_id",
+        "kiosk_id"
+      ]
+    }
+  }
+}

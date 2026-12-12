@@ -1,0 +1,86 @@
+{
+  "simulated": true,
+  "fixture_version": "F1.2.3-v1",
+  "reference_date": "2026-10-08",
+  "notes": "Historical synthetic capture date for P02/P03 only; not birth dates. P02 no danger signs/nonpregnant are explicit conditional demonstration inputs. No EWS engine output, real verification or dispatch.",
+  "scenarios": {
+    "P01": {
+      "email": "warga@example.test",
+      "patient_id": "cefd4ec5-e682-57f3-a8cd-6211492d1cfd",
+      "visit_id": "01796829-a624-5e06-a433-a07e8a6bd7d7",
+      "session_id": "51763316-8a3a-5a7e-801e-1ddd1661d7b1",
+      "consent_id": "df2180d7-869b-5f65-b23b-995dd9f92d84",
+      "start_at": "2026-10-08T01:00:00+00:00",
+      "measurement_at": "2026-10-08T01:05:00+00:00",
+      "closed_at": "2026-10-08T01:20:00+00:00",
+      "events": {
+        "systolic": "528fbdb5-51f9-5366-b026-375bdfd30158",
+        "diastolic": "d119848d-1379-5052-8504-1b0ec8a81a5e",
+        "spo2": "5bb4d1d8-911a-5c90-ba1b-2bfdbbb6a4e4",
+        "pulse": "d90e58f8-1c2e-5a20-9f5f-94f553bf8de1",
+        "temperature": "2a19e291-8ceb-54f1-b5c4-364cb927e5b0",
+        "weight": "5eaee334-e1eb-5ff8-a566-74d274c58f53",
+        "height": "8720a86e-da3c-50c9-8045-3eb93e909bf6"
+      },
+      "acquisitions": {
+        "BLOOD_PRESSURE": "8c194a93-e3da-5593-bcac-d3666a72d52f",
+        "PULSE_OXIMETER": "27c8034d-a7e3-5838-af04-34d91f27de39",
+        "THERMOMETER": "f1bc9597-ede0-5ffc-9522-cdd257605c3d",
+        "SCALE": "b9b6b804-b671-5f1b-b677-4ecb1be8d3f9",
+        "HEIGHT": "aaa6fd37-728a-5d04-a9cf-e5f689f7e386"
+      }
+    },
+    "P02": {
+      "email": "warga-p02@example.test",
+      "patient_id": "ef1f4557-6606-51e4-baa2-bcb453c7bcf2",
+      "visit_id": "cb170297-5a87-5cc1-9fdf-5311d209c90e",
+      "session_id": "8e3a6ea6-bdb3-5f5c-8059-05d35d646308",
+      "consent_id": "187a1c66-bf06-5543-b95f-7350bbfbeee5",
+      "start_at": "2026-10-08T02:00:00+00:00",
+      "measurement_at": "2026-10-08T02:05:00+00:00",
+      "closed_at": "2026-10-08T02:20:00+00:00",
+      "events": {
+        "systolic": "5e08f910-62fe-52e5-af64-9182efc1c0de",
+        "diastolic": "0abc95a0-8f33-5f31-8e38-798575181483",
+        "spo2": "807efaa9-2c95-5886-8183-aed57f42017d",
+        "pulse": "ba4b22c1-80df-51d8-8ce9-608837e391d2",
+        "temperature": "ce0be9e8-d436-58fa-9ed7-a31bd42d085f",
+        "weight": "afcee96d-f4b3-5d95-b673-f2b30ae515d7",
+        "height": "fc1bced7-2ffe-5c7f-a1ac-1cc5ebcf34c3"
+      },
+      "acquisitions": {
+        "BLOOD_PRESSURE": "319c1bab-fffc-58fe-ae44-092b5379b272",
+        "PULSE_OXIMETER": "a210cbe4-54bb-5040-b4e2-c76ed25cf5c5",
+        "THERMOMETER": "24788243-5c62-5575-98ae-889187320e43",
+        "SCALE": "6dfe7b3a-0f84-532a-8201-0118890f15e9",
+        "HEIGHT": "dda6600e-a064-580d-ac54-28034a19bc9b"
+      }
+    },
+    "P03": {
+      "email": "warga-p03@example.test",
+      "patient_id": "54c70ffd-ec8b-58e9-ad09-f567ccc4eedf",
+      "visit_id": "95023803-b857-59f8-9fd9-0bf2691a90f1",
+      "session_id": "13d65d94-58d8-5f87-8ed3-6ae417197360",
+      "consent_id": "81d7a322-8930-5cd0-897e-0c862281016d",
+      "start_at": "2026-10-08T03:00:00+00:00",
+      "measurement_at": "2026-10-08T03:05:00+00:00",
+      "closed_at": "2026-10-08T03:20:00+00:00",
+      "events": {
+        "systolic": "857725a6-dcb4-52b0-8583-fdb647913f77",
+        "diastolic": "86d59db3-77ed-53c1-95ad-6d3c2af02c61",
+        "spo2": "8841e069-07b6-5063-bb05-e70ce0038ef0",
+        "pulse": "b369249c-23cb-522f-a3c5-2b45ca5a3e43",
+        "temperature": "b844c770-461b-5b05-b100-0ae024149ce6",
+        "weight": "3c56f35a-5642-553c-8ac9-025eaeebbe15",
+        "height": "6a44a378-4830-5729-8055-d83b169badd3"
+      },
+      "acquisitions": {
+        "BLOOD_PRESSURE": "b77b074c-f3f4-5420-88cd-e5edf6f32ff2",
+        "PULSE_OXIMETER": "7b4e7019-60c3-546d-a320-43a6ba9309dc",
+        "THERMOMETER": "8799646f-e2fb-5e2d-b1c2-37e1ecb18e36",
+        "SCALE": "b8e8c17d-406a-5cc6-bcdd-b613a6b042a9",
+        "HEIGHT": "72d585aa-b0a3-5d2a-bdf7-93ef7d08f07d"
+      }
+    }
+  }
+}
