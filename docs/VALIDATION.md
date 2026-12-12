@@ -103,3 +103,21 @@ Updated SHA-256 (installed and separately checked): `8d673f3eb9d690953caed32c6e0
 | actions/setup-node (v4) | `49933ea5288caeca8642d1e84afbd3f7d6820020` |
 
 CI has explicit read-only contents permission, no persisted checkout credentials, 15-minute timeout, and a PostgreSQL identity gate before migration. Pins establish fixed action references, not assurance of vulnerability-free third-party code. No migration or CI execution was performed in C.2.2. Latest local regression remains 12 tests / 90 assertions from B.8.5. Final source inventory and staged secret/privacy audit remain mandatory; earlier 45/45 security checks precede the final documentation changes. Full restore, team-device setup, actual CI, PR flow, business features, load and clinical validation are not yet verified. Gate F0 remains open.
+
+
+## Phase 1 local backend acceptance — 12 December 2026
+
+This register supersedes pending local-F1 statuses in checkpoint reports; older initialization evidence is retained. Source: owner-provided actual terminal evidence for F1.3.4 Revision 1 and preceding accepted checkpoints, followed by owner approval. Not a new independent runtime execution by the reviewer. See `docs/F1_ACCEPTANCE.md` for the consolidated register.
+
+| Check | Actual result |
+| --- | --- |
+| F1.1–F1.3 local checkpoints | 12/12 owner accepted |
+| Targeted final security suite | 13/13, 2,149 assertions, 6.066 s |
+| Full regression | 79/79, 11,413 assertions, 49.066 s, 58.50 MB |
+| Database integrity before/after | 32 application tables, 354 columns, 195 new named constraints, 73 new explicit indexes; zero application rows |
+| Workspace | 107 cumulative changed files; 14 modified tracked, 93 untracked, zero staged at acceptance |
+| Workspace heuristic audit | 274 UTF-8 files, no pattern matches; not proof of no secrets |
+| Composer / npm audits | Zero advisories, zero Composer abandoned packages, both exit 0 |
+| Repository status | Remote four branches still 39fd872 at review; both frontend accounts write; no open PR; cumulative PR/CI pending |
+
+F1 local backend is accepted, not deployed. Formal F0 and F1 remain OPEN. No clinical validation, full feature DoD, frontend integration, database development/Preview migration, repository merge or new deployment is implied.
