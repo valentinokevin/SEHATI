@@ -71,3 +71,7 @@ See STATIC_VALIDATION.txt in distribution bundle for actual structural verificat
 ## 7. Owner acceptance
 
 Acceptance required: (1) preserve 18 existing enums; (2) state transition register and scoped actor guards; (3) supporting code sets SD-01–09; (4) FA-01–07 refinements; (5) error/transaction/idempotency rules; (6) test groups SM-01–16 and deferred execution; (7) consolidated docs and migration safety plan; (8) explicit controlled development deviation: Gate F0 remains open and no shared/production operations or unauthorized Git changes. Once accepted, F1.1 design is complete (4/4 checkpoints), not Gate F1. No implementation acceptance is implied.
+
+## F1.4.2 — Authentication Refinement (14 December 2026, draft)
+
+PD-21 v1.2 (F1.4.2) supersedes the historical login identifier only. Reuse existing patient_profiles.synthetic_identity / user_id for eligible synthetic 16-digit WARGA identifiers; retain users.email unique NOT NULL as internal synthetic email for WARGA and staff login for KADER/DOKTER. No new tables, columns or DDL planned. Preserve historic migrations; test fixture reconciliation and isolated schema in F1.4.3. See AUTHENTICATION_CONTRACT.md.
