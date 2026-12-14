@@ -5,7 +5,7 @@
 - Date: 14 December 2026.
 - Branch: fix/warga-nik-auth.
 - Scope: synthetic academic demonstration.
-- Status: local integration verified; remote acceptance pending.
+- Status: local and remote integration verified; see Section 11 for final repository evidence and superseding owner decision.
 - Owner acceptance: OA-01 through OA-07 recorded previously.
 
 Original F1.4 baseline:
@@ -211,3 +211,72 @@ Outstanding gates:
 
 This record does not authorize production deployment,
 shared database writes or unreviewed remote merge.
+
+
+## 11. Remote integration and post-merge acceptance
+
+Date: 14 December 2026.
+
+PR #5:
+https://github.com/valentinokevin/SEHATI/pull/5
+
+The local-only status and no-bypass decision recorded above
+represent the original integration checkpoint.
+
+The owner subsequently authorized the limited peer-review
+exception under master §49.7. The original decision is
+retained as historical evidence.
+
+| Verification | Actual result |
+|---|---|
+| Gitleaks version | 8.30.1 |
+| Outgoing history scan | Six commits reported; no detected leaks |
+| Final committed snapshot scan | No detected leaks |
+| Remote push CI | PASS |
+| Pull request CI | PASS |
+| Post-merge main CI | PASS |
+| PHP tests per CI execution | 128 |
+| PHP assertions per CI execution | 13951 |
+| JavaScript tests per CI execution | 28 |
+| Combined tests per execution | 156 |
+| Unresolved review threads | 0 |
+| Merge conflicts | 0 |
+| PR changed files | 55 |
+| Independent peer approval | Not obtained; owner exception authorized |
+| Local main synchronization | PASS |
+
+Secret scanning is limited to the scanner rules and scope.
+It does not establish absolute absence of sensitive information.
+
+Candidate:
+
+`24e767eefc03d6befe6dccac26ad174ae0653144`
+
+Accepted main:
+
+`a40b47c2d44ede01ff66988110b98aa198bf6c27`
+
+Identical Git tree:
+
+`aeaef70575f2f37cc0b3b69d050d4379e12e48e0`
+
+CI execution evidence:
+
+- https://github.com/valentinokevin/SEHATI/actions/runs/49315468634
+- https://github.com/valentinokevin/SEHATI/actions/runs/49315837287
+- https://github.com/valentinokevin/SEHATI/actions/runs/49317257845
+
+Owner-authorized technical review:
+
+https://github.com/valentinokevin/SEHATI/pull/5#issuecomment-7703494508
+
+Repository integration: PASS.
+
+The corrective implementation and incoming frontend
+history are preserved. Main Protection remains active.
+Both local worktrees were verified clean after synchronization.
+The F2 backup remains unchanged.
+
+Formal F0/F1 gates, clinical acceptance, infrastructure
+validation and F2 adaptation remain separate obligations.
+No production deployment or shared database writes authorized.

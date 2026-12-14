@@ -7,14 +7,14 @@
 | --- | --- |
 | File | `SEHATI_MASTER.md` |
 | Document version | 1.2 |
-| Document status | F1.4 owner-accepted local implementation candidate — full regression PASS; remote CI, peer review dan integrasi repository pending |
+| Document status | F1.4 implementation merged — local and remote regression PASS; final closure record and F2 recovery plan prepared |
 | Last updated | 14 Desember 2026 (WIB) |
 | Document owner | Kelompok 2 SEHATI; Valentino sebagai koordinator teknis backend |
 | Repository | https://github.com/valentinokevin/SEHATI |
 | Classification | Academic demonstration; synthetic data only |
-| Implementation status | F1.4.1–F1.4.6 selesai secara lokal; 156 automated tests PASS. F1.4.7, gate F0/F1, deployment dan validasi klinis tetap terbuka. |
+| Implementation status | F1.4.1–F1.4.6 selesai; F1.4.7 repository integration dan post-merge CI PASS. F2 recovery execution, formal F0/F1, deployment dan validasi klinis tetap terbuka. |
 
-**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. Implementasi korektif F1.4 telah lulus pengujian lokal pada branch `fix/warga-nik-auth`. §50 dan `docs/AUTHENTICATION_CONTRACT.md` menjelaskan kontrak terkini. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Owner acceptance rincian teknis telah diberikan pada 14 Desember 2026; remote CI, peer review dan merge masih diperlukan. Tidak ada klaim deployment, validasi klinis atau persetujuan individual anggota lain.
+**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. Implementasi korektif F1.4 telah terintegrasi melalui PR #5 dan lulus local serta remote regression. §50 dan `docs/AUTHENTICATION_CONTRACT.md` menjelaskan kontrak terkini. §50.4 mencatat final repository integration dan otorisasi khusus owner. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Tidak ada klaim deployment, validasi klinis atau persetujuan individual anggota lain.
 
 ## Daftar isi
 
@@ -3412,7 +3412,7 @@ Owner menyimpan addendum ini pada `SEHATI_MASTER.md` melalui branch `feature/bac
 
 ## 50. Authentication Refinement — F1.4 (14 Desember 2026)
 
-**Authority:** Valentino approved Warga NIK + password, staff email + password and history reauth password. PD-21 v1.1 is superseded for identifier choice. The corrective implementation has passed full local regression; technical owner acceptance recorded; peer review and remote CI remain pending. See `docs/AUTHENTICATION_CONTRACT.md` and `docs/F1_4_6_SECURITY.md`.
+**Authority:** Valentino approved Warga NIK + password, staff email + password and history reauth password. PD-21 v1.1 is superseded for identifier choice. The corrective implementation has passed full local and remote regression and was merged through PR #5 under the owner-authorized peer-review exception in §50.4. See `docs/AUTHENTICATION_CONTRACT.md` and `docs/F1_4_6_SECURITY.md`.
 
 **Audit baseline:** GitHub main `c56e5642d658baaf1bcd45bcf59150d81421cbad`; backend branch 12 behind, Warga 13 behind. Neon development `sehati_dev` read-only: two of eight repository migrations installed, 11 tables including migrations, one account per role, zero patient profiles. Default `neondb` on development empty. These are dated snapshots, not instructions to migrate cloud. See `docs/F1_4_2_GOVERNANCE.md` for impact and `docs/AUTHENTICATION_CONTRACT.md` for normative detailed route, input, fixture and test contract once accepted.
 
@@ -3430,7 +3430,7 @@ Owner menyimpan addendum ini pada `SEHATI_MASTER.md` melalui branch `feature/bac
 | F1.4.4 | Authentication Implementation | Complete locally |
 | F1.4.5 | Frontend Integration | Local functional acceptance; final Figma and kiosk gates open |
 | F1.4.6 | Security & Regression Testing | Complete locally; 156 automated tests PASS |
-| F1.4.7 | Final Review & Merge | In progress — owner accepted; checkpoint commit and integration |
+| F1.4.7 | Final Review & Merge | Repository integration PASS; recovery planning complete; documentation closure subject to PR and CI |
 
 No previous gate is marked PASS solely by this revision. Keep §46–49 as historical evidence. Existing RTM screen IDs and business-rule IDs are preserved; add route inventory and test mappings during implementation, not fake screens or executed results.
 
@@ -3467,7 +3467,7 @@ separation tetap berlaku.
 - Owner acceptance atas rincian teknis dan residual timing
   limitation telah diberikan untuk demonstrasi akademik sintetis.
   Lihat §50.3.
-- Remote CI, peer approval dan merge ke main masih pending.
+- Remote CI dan merge ke main selesai melalui PR #5; lihat keputusan khusus owner pada §50.4.
 - Final Figma, physical kiosk, cross-browser integration,
   HTTPS, infrastructure logging dan cloud database
   validation tetap merupakan acceptance gates terpisah.
@@ -3510,3 +3510,124 @@ This acceptance authorizes the local checkpoint commit.
 It does not authorize deployment, shared database writes,
 unreviewed merge, F2 activation or formal F0/F1 gate closure.
 Remote CI and peer approval remain mandatory.
+
+
+### 50.4 Final repository integration — 14 Desember 2026
+
+#### Repository acceptance
+
+| Verification | Actual result |
+|---|---|
+| Pull request | #5 — merged |
+| Corrective candidate | `24e767eefc03d6befe6dccac26ad174ae0653144` |
+| Accepted main | `a40b47c2d44ede01ff66988110b98aa198bf6c27` |
+| Merge method | Merge commit |
+| Merge conflicts | 0 |
+| Proposed PR files | 55 |
+| Source difference after merge | 0 files |
+| Local main synchronization | Fast-forward completed |
+| Permanent branches | Preserved |
+
+The accepted main and tested integration candidate share
+the same Git tree:
+
+`aeaef70575f2f37cc0b3b69d050d4379e12e48e0`
+
+#### Remote CI acceptance
+
+| Execution | Run ID | Result |
+|---|---|---|
+| Corrective branch push | 49315468634 | PASS |
+| Pull request #5 | 49315837287 | PASS |
+| Post-merge main | 49317257845 | PASS |
+
+Each remote execution passed 128 PHP tests, 13,951 assertions
+and 28 JavaScript tests. The local checkpoint passed 128 PHP
+tests, 13,948 assertions and 28 JavaScript tests.
+
+The JavaScript regression gate, asset build and isolated
+PostgreSQL verification passed. SEC-CI-01 is resolved within
+the verified repository CI scope.
+
+#### Owner review exception
+
+The earlier OA-07 acceptance and local integration record
+required peer approval for PR #5 without bypass.
+
+Before merge, Valentino explicitly authorized the owner
+peer-review exception provided by §49.7.
+
+The AI-assisted technical review was documented in the
+PR conversation. It was not independent peer approval
+or a GitHub APPROVE review.
+
+Evidence:
+https://github.com/valentinokevin/SEHATI/pull/5#issuecomment-7703494508
+
+Main Protection remained active without bypass.
+Only the separate Peer Review ruleset exception was exercised.
+Required CI, mergeability, branch synchronization and review
+thread checks were retained.
+
+For subsequent owner PRs, §49.7 remains applicable.
+Frontend contributors still require independent peer approval.
+No self-approval, direct main push or ruleset weakening.
+
+#### Remaining obligations
+
+- F2 recovery execution under the separately approved recovery contract.
+- Six integration backlog items in `docs/F1_4_7_INTEGRATION.md`.
+- Four F2 compatibility findings COMPAT-G01 through COMPAT-G04.
+- Preserved local F2 checkpoint:
+  `1c58078f8f96eb185b3edd337a6b829f168b7a80`.
+- Formal F0/F1 acceptance, final Figma, physical kiosk,
+  cross-browser, infrastructure and production validation.
+
+Repository integration does not authorize F2 activation,
+clinical use, production deployment or shared database writes.
+
+### 50.5 F2 recovery planning — 14 Desember 2026
+
+Static source compatibility review completed against
+accepted main and preserved F2 checkpoint.
+
+All 62 F2 changed files have been classified:
+
+- 14 reuse candidates.
+- 35 adaptation candidates.
+- 6 shared-file reconciliations.
+- 7 historical documentation files.
+
+The recovery register, proposed enrollment architecture,
+synthetic identity mapping, security boundaries and
+R0–R7 acceptance sequence are recorded in:
+
+`docs/F2_RECOVERY_ADAPTATION_PLAN.md`
+
+This plan does not establish F2 runtime compatibility.
+The proposed catalog extensions and enrollment design
+require explicit approval before implementation.
+
+The original F2 checkpoint remains unchanged.
+
+Resume F2.2.3 only after recovery and actual regression
+acceptance of F2.1.2–F2.2.2.
+
+Formal F0/F1 gates, production deployment, clinical
+validation and shared database writes remain unauthorized.
+
+### 50.6 F1.4 closure criteria
+
+F1.4 implementation and repository integration were accepted
+through PR #5 and successful post-merge main CI.
+
+The documentation-only closure becomes effective after
+this reconciliation and recovery plan are merged through
+a reviewed PR with successful required and post-merge CI.
+
+F2 recovery execution requires a separately approved
+catalog and enrollment architecture. No runtime acceptance
+of the preserved F2 implementation is claimed.
+
+Formal F0/F1, production, clinical and remaining frontend
+acceptance gates are not closed by this record.
