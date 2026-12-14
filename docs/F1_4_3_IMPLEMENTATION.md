@@ -82,4 +82,3 @@ Authentication implementation, F2 compatibility,
 frontend integration, CI acceptance and formal F0/F1
 gates remain outstanding. No shared database mutation
 or deployment performed.
-
