@@ -1,5 +1,11 @@
 # F1.4.4.2–3 — Credential Core (implementation candidate)
 
+> Historical checkpoint notice: this document preserves the
+> implementation scope, test results and outstanding items recorded
+> at its original checkpoint. For the current local authentication
+> candidate, subsequent security remediation and remaining acceptance
+> gates, see `AUTHENTICATION_CONTRACT.md` and `API_CONTRACT.md`.
+
 Baseline: owner-local commit `a2139cd4826dee8ae249ca14b1efa9c8e60ebb99`; accepted F1.4.3 runtime evidence: 85 tests / 11,650 assertions. Target contract: `docs/AUTHENTICATION_CONTRACT.md`, still draft for owner acceptance.
 
 ## Scope

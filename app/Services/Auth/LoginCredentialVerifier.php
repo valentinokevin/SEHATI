@@ -46,7 +46,7 @@ final class LoginCredentialVerifier
     {
         // The existing bcrypt store cannot safely distinguish suffixes beyond 72 bytes.
         // Reject invalid byte lengths generically rather than silently truncate.
-        $safe = $password !== '' && strlen($password) <= 72 && !str_contains($password, "\0");
+        $safe = PasswordInputPolicy::accepts($password);
         $candidate = $safe ? $password : 'synthetic-invalid-password';
         $hash = $safe && $user !== null ? $user->getAuthPassword() : self::DUMMY_HASH;
         $valid = Hash::check($candidate, $hash);

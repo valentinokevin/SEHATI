@@ -112,6 +112,44 @@ final class LoginCredentialCoreTest extends TestCase
         $this->assertNull($this->service()->verifyStaff($v->email,str_repeat('a',72).'b'));
         $this->assertNull($this->service()->verifyStaff($v->email,"\0"));
     }
+    public function test_dummy_hash_matches_effective_bcrypt_configuration(): void
+    {
+        $reflection = new \ReflectionClass(
+            LoginCredentialVerifier::class
+        );
+
+        $dummy = $reflection->getConstant('DUMMY_HASH');
+
+        $this->assertIsString($dummy);
+
+        $info = password_get_info($dummy);
+
+        $this->assertSame(
+            'bcrypt',
+            config('hashing.driver')
+        );
+
+        $this->assertSame(
+            'bcrypt',
+            $info['algoName']
+        );
+
+        $this->assertSame(
+            (int) config('hashing.bcrypt.rounds'),
+            $info['options']['cost']
+        );
+
+        $this->assertTrue(
+            config('hashing.bcrypt.verify')
+        );
+
+        $this->assertFalse(
+            Hash::needsRehash($dummy)
+        );
+
+        $this->assertGuest();
+    }
+
     public function test_missing_and_ineligible_users_execute_dummy_hash_check(): void
     {
         Hash::shouldReceive('check')->twice()->withArgs(function ($password,$hash) {

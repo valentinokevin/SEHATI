@@ -5,6 +5,19 @@ declare(strict_types=1);
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+
+// Application-local defense in depth: never capture raw exception arguments.
+// Do not modify global PHP configuration or disable exception reporting.
+if (!(bool) ini_get('zend.exception_ignore_args')) {
+    ini_set('zend.exception_ignore_args', '1');
+}
+
+if (!(bool) ini_get('zend.exception_ignore_args')) {
+    throw new \RuntimeException(
+        'Required exception argument protection unavailable.'
+    );
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(web: __DIR__.'/../routes/web.php', api: __DIR__.'/../routes/api.php', commands: __DIR__.'/../routes/console.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware): void {

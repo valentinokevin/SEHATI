@@ -172,6 +172,144 @@ final class SessionSecurityTest extends TestCase
         $this->get('/warga/history/show')->assertOk();
     }
 
+    public function test_history_rejects_unsafe_password_byte_sequences(): void
+    {
+        $password = str_repeat('a', 72);
+
+        $user = User::factory()->create([
+            'role' => 'WARGA',
+            'password' => $password,
+        ]);
+
+        $this->post(
+            '/warga/login',
+            PortalLoginFixture::payload($user, $password)
+        )->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+        $this->retainCookie();
+
+        $this->postJson('/warga/history/verify', [
+            'password' => $password,
+        ])->assertOk()
+          ->assertJsonPath('data.reauthenticated', true);
+
+        $this->retainCookie();
+
+        foreach ([$password.'b', $password."\0"] as $invalid) {
+            $this->postJson('/warga/history/verify', [
+                'password' => $invalid,
+            ])->assertUnprocessable()
+              ->assertJsonPath('message', 'Kata sandi tidak sesuai.');
+
+            $this->assertNull(
+                session()->get(SessionSecurity::HISTORY)
+            );
+
+            $this->assertAuthenticatedAs($user);
+            $this->retainCookie();
+        }
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
+    }
+
+    public function test_history_rejects_query_only_password_in_web_request(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $this->post('/warga/history/verify', [
+            'password' => self::PASSWORD,
+        ])->assertRedirect('/warga/history/index');
+
+        $this->retainCookie();
+
+        $this->post(
+            '/warga/history/verify?password='.rawurlencode(self::PASSWORD),
+            []
+        )->assertRedirect('/warga/history/verify')
+          ->assertSessionHasErrors('password')
+          ->assertSessionMissing('_old_input');
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
+    }
+
+    public function test_history_json_credentials_are_body_only(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $url = '/warga/history/verify';
+
+        $this->postJson(
+            $url.'?password='.rawurlencode(self::PASSWORD),
+            []
+        )->assertUnprocessable();
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->retainCookie();
+
+        $this->postJson(
+            $url.'?password=SyntheticWrongPassword',
+            ['password' => self::PASSWORD]
+        )->assertOk()
+          ->assertJsonPath('data.reauthenticated', true);
+
+        $this->retainCookie();
+
+        $this->postJson(
+            $url.'?password='.rawurlencode(self::PASSWORD),
+            ['password' => 'SyntheticWrongPassword']
+        )->assertUnprocessable();
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_invalid_history_input_revokes_proof_without_flashing(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $this->post('/warga/history/verify', [
+            'password' => self::PASSWORD,
+        ])->assertRedirect('/warga/history/index');
+
+        $this->retainCookie();
+
+        $this->post('/warga/history/verify', [
+            'password' => ['SyntheticInvalidArray'],
+            'nik' => '0000000000000001',
+            'credential_alias' => 'SYNTHETIC_SECRET_CANARY',
+            'nested' => ['secret' => 'SYNTHETIC_NESTED_CANARY'],
+        ])->assertRedirect('/warga/history/verify')
+          ->assertSessionHasErrors('password')
+          ->assertSessionMissing('_old_input');
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
+    }
+
     public function test_history_proof_expires_without_ending_active_login(): void
     {
         $this->travelTo(now()->startOfSecond());

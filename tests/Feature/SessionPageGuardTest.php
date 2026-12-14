@@ -20,6 +20,8 @@ final class SessionPageGuardTest extends TestCase
         parent::setUp();
 
         SeedSafety::testing();
+
+        $this->withoutVite();
     }
 
     private function authenticateRole(

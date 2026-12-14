@@ -1,5 +1,11 @@
 # F1.4.4.4–6 — HTTP and session integration (candidate)
 
+> Historical checkpoint notice: this document preserves the
+> implementation scope, test results and outstanding items recorded
+> at its original checkpoint. For the current local authentication
+> candidate, subsequent security remediation and remaining acceptance
+> gates, see `AUTHENTICATION_CONTRACT.md` and `API_CONTRACT.md`.
+
 Baseline: local `d0eb6e8281d8a0514d0cacf68acfefa478d897d9`; accepted core 94 tests / 11992 assertions. No change to migrations, dependency locks, technical API, identity catalog, domain endpoint behavior or F2 checkpoint. No external provider or real identity data.
 
 ## Implementation

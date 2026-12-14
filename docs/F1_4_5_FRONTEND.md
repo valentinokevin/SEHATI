@@ -1,5 +1,11 @@
 # F1.4.5 — Frontend Authentication Integration
 
+> Historical checkpoint notice: this document preserves the
+> implementation scope, test results and outstanding items recorded
+> at its original checkpoint. For the current local authentication
+> candidate, subsequent security remediation and remaining acceptance
+> gates, see `AUTHENTICATION_CONTRACT.md` and `API_CONTRACT.md`.
+
 ## 1. Acceptance Metadata
 
 - Acceptance date: 2026-12-14

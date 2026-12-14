@@ -7,14 +7,14 @@
 | --- | --- |
 | File | `SEHATI_MASTER.md` |
 | Document version | 1.2 |
-| Document status | Draft revisi governance F1.4.2 — keputusan NIK + password disetujui owner; rincian teknis menunggu acceptance dan implementasi |
+| Document status | F1.4 owner-accepted local implementation candidate — full regression PASS; remote CI, peer review dan integrasi repository pending |
 | Last updated | 14 Desember 2026 (WIB) |
 | Document owner | Kelompok 2 SEHATI; Valentino sebagai koordinator teknis backend |
 | Repository | https://github.com/valentinokevin/SEHATI |
 | Classification | Academic demonstration; synthetic data only |
-| Implementation status | Fondasi F1.3 tercatat diuji lokal; koreksi F1.4 belum diimplementasikan. Gate F0/F1 dan deployment tetap mengikuti evidence register; lihat §50. |
+| Implementation status | F1.4.1–F1.4.6 selesai secara lokal; 156 automated tests PASS. F1.4.7, gate F0/F1, deployment dan validasi klinis tetap terbuka. |
 
-**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. §50 menjelaskan kontrak korektif F1.4 dan menggantikan instruksi login email Warga historis setelah acceptance dan implementasi. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Tidak ada klaim validasi runtime/klinis atau persetujuan individual anggota lain. Selama koreksi belum lulus CI, gunakan kode baseline sesuai environment lokal; jangan mengklaim login NIK sudah berfungsi.
+**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. Implementasi korektif F1.4 telah lulus pengujian lokal pada branch `fix/warga-nik-auth`. §50 dan `docs/AUTHENTICATION_CONTRACT.md` menjelaskan kontrak terkini. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Owner acceptance rincian teknis telah diberikan pada 14 Desember 2026; remote CI, peer review dan merge masih diperlukan. Tidak ada klaim deployment, validasi klinis atau persetujuan individual anggota lain.
 
 ## Daftar isi
 
@@ -72,7 +72,7 @@
 
 ## 1. Tata kelola dokumen dan cara penggunaan
 
-**Tujuan.** Single Source of Truth pengembangan bersama. Versi 1.2 mengoreksi identifier autentikasi Warga sesuai keputusan owner; detail teknis F1.4.2 menunggu acceptance, dengan gate validasi teknis terpisah. Status implementasi tidak otomatis berubah menjadi Tested atau Deployed.
+**Tujuan.** Single Source of Truth pengembangan bersama. Versi 1.2 mengoreksi identifier autentikasi Warga sesuai keputusan owner. Implementasi dan pengujian lokal F1.4 telah selesai sampai F1.4.6, dengan acceptance teknis owner tercatat pada F1.4.7; integrasi repository masih pending. Status Tested locally tidak sama dengan Merged atau Deployed.
 
 **Cara membaca:** `Approved` = keputusan desain yang ditetapkan; `Pending Validation` = bukti pengujian belum tersedia, bukan pilihan desain yang belum ditentukan; `Superseded` = historis/tidak berlaku. EWS tetap simulasi akademik. Kontrak dan schema awal menjadi baseline; perlu review perubahan melalui PR, bukan diubah sepihak.
 
@@ -2186,7 +2186,7 @@ Roadmap ini merupakan rencana kerja; master desain selesai, kerangka kode tersed
 | F1.1 | ERD, data dictionary dan status | BE | Entity, FK, constraints, assignment dan enum disetujui | Review cardinality, schema | Not Started | — |
 | F1.2 | Migration, model, relationship, factory, seeder | BE | PostgreSQL terisolasi; fixture reproducible; green fixture 118/76 ditetapkan | Migration up/down di DB test, duplicate constraints | Not Started | — |
 | F1.3 | Session auth, Sanctum, Middleware/Policy | BE + FE | Role scoped, reauth history, kiosk cleanup | Login/logout, 401/403/IDOR, CSRF, token scope | Historical baseline tested locally | See docs/F1_ACCEPTANCE.md; gate remains open |
-| F1.4 | Authentication Refinement | BE + FE-A | NIK + password Warga; staff unchanged; no unnecessary DDL | Role/login, fixture, session/security, regression and CI | In Progress — design review | §50; F1.4.1 audited, F1.4.2 draft |
+| F1.4 | Authentication Refinement | BE + FE-A | NIK + password Warga; staff unchanged; no unnecessary DDL | Role/login, fixture, session/security, regression and CI | Tested locally — final integration pending | §50; F1.4.1–6 complete locally; docs/F1_4_6_SECURITY.md |
 
 - [ ] Gate F1: semua acceptance dan pengujian relevan lulus, bukti tercatat, perubahan direview dan keputusan terkait ditutup atau deviasi disetujui.
 
@@ -2433,7 +2433,7 @@ Semua 29 pilihan desain telah diputuskan melalui mandat terbaru. Kolom terakhir 
 | PD-18 | Retensi | F1/F7 | Catatan sintetis selama proyek hingga 90 hari setelah demo akhir, purge terkontrol dan audit; tidak simpan foto KTP; browser queue dihapus setelah ACK, handover aman bila belum ACK. | Approved; implement/test |
 | PD-19 | Kuota hosting | F0/F9 | Gunakan plan gratis jika cukup, cek dashboard actual account dan batas runtime/build/storage; tidak berlangganan otomatis. | Account/runtime validation required |
 | PD-20 | Integrasi eksternal | F2/F7 | Mock Dukcapil/RME/SATUSEHAT saja, no actual personal data/API; response mock accepted/failure. | Approved scope; no official access |
-| PD-21 | Auth kios | F1/F1.4/F2 | Satu Laravel web session: Warga NIK sintetis 16 digit + password; Dokter/Kader email + password. NIK saja, OCR atau verifikasi Dukcapil bukan autentikasi. Browser profile Warga/Kader terpisah; logout/cleanup, reauth password history 5 menit; idle 15 menit; Sanctum hanya perangkat terotorisasi. | Perubahan identifier approved owner 14 Des 2026; detail F1.4.2 pending acceptance; implement/test pending |
+| PD-21 | Auth kios | F1/F1.4/F2 | Satu Laravel web session: Warga NIK sintetis 16 digit + password; Dokter/Kader email + password. NIK saja, OCR atau verifikasi Dukcapil bukan autentikasi. Browser profile Warga/Kader terpisah; logout/cleanup, reauth password history 5 menit; idle 15 menit; Sanctum hanya perangkat terotorisasi. | Owner accepted 14 Des 2026; implemented and tested locally; remote CI and integration pending |
 | PD-22 | Penugasan | F1/F6 | Dokter explicit doctor_user_id per visit; kader lokasi melalui kader_assignments + sesi aktif; deny by default. | Approved; implement/test |
 | PD-23 | Design system | F0/F8 | Bootstrap 5.3, teal #0e766e, dark #164e4a, bg #f2f8f7 sebagai token awal; layar kios touch 44px minimum, responsif; kedua FE menyesuaikan Figma tanpa mengubah struktur. | Approved; visual validation required |
 | PD-24 | Kontrak | F0–F7 | Named route RTM, JSON same-origin di web middleware /api/v1; technical API di api.php Sanctum; 501 untuk belum diimplementasi; contract review per modul. | Approved baseline; integration tests required |
@@ -2617,14 +2617,14 @@ Register berisi **419 ID business rule / requirement**: 326 aturan operasional/t
 | BR-AUTH-005 | §11 | Aturan | Aturan operasional/teknis | Lindungi request yang menggunakan session dengan CSRF protection. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-006 | §11 | Aturan | Aturan operasional/teknis | Login memiliki validasi dan pembatasan percobaan. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-007 | §11 | Aturan | Aturan operasional/teknis | Logout membersihkan session yang relevan. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
-| BR-AUTH-008 | §11 | Aturan | Aturan operasional/teknis | NIK hanya identifier login Warga; password wajib. Riwayat memerlukan autentikasi ulang dengan password akun aktif. | PD-21 v1.2; §50 | Baseline korektif; implement/test pending |
+| BR-AUTH-008 | §11 | Aturan | Aturan operasional/teknis | NIK hanya identifier login Warga; password wajib. Riwayat memerlukan autentikasi ulang dengan password akun aktif. | PD-21 v1.2; §50 | Implemented and tested locally |
 | BR-AUTH-009 | §11 | Aturan | Aturan operasional/teknis | Scan KTP saja bukan bukti kewenangan untuk mengakses seluruh catatan kesehatan. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-010 | §11 | Aturan | Aturan operasional/teknis | Pada kios bersama, identitas dan data warga harus dibersihkan dari tampilan setelah sesi selesai. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-011 | §11 | Aturan | Aturan operasional/teknis | Gunakan autentikasi kembali ketika warga membuka riwayat kesehatan. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-012 | §11 | Aturan | Aturan operasional/teknis | Session kader dapat tetap aktif selama operasional kios tanpa membiarkan session warga sebelumnya tetap terbuka. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-AUTH-013 | §11 | Session | Aturan operasional/teknis | Gunakan satu Session Authentication untuk Blade; Sanctum untuk token perangkat; database session target Vercel. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
-| BR-AUTH-014 | §50 | Identifier | Aturan teknis | WARGA NIK sintetis 16 digit + password; KADER/DOKTER email + password; larang bypass antar-route. | PD-21 v1.2 | Implement/test pending |
-| BR-AUTH-015 | §50 | Privacy | Aturan teknis | Jangan flash/log NIK atau password; respons login gagal generik; rate limit bersama lintas route. | PD-21 v1.2 | Implement/test pending |
+| BR-AUTH-014 | §50 | Identifier | Aturan teknis | WARGA NIK sintetis 16 digit + password; KADER/DOKTER email + password; larang bypass antar-route. | PD-21 v1.2 | Implemented and tested locally |
+| BR-AUTH-015 | §50 | Privacy | Aturan teknis | Jangan flash/log NIK atau password; respons login gagal generik; rate limit bersama lintas route. | PD-21 v1.2 | Verified in local test scope; timing and infrastructure logging limitations remain |
 | BR-AUTH-016 | §50 | Registration | Aturan teknis | Pra-login terbatas F2; registrasi atomik akun/profil; transaksi verifikasi sah dan wali terotorisasi; tidak auto-login berdasarkan OCR. | PD-05/10/21 v1.2 | F2 pending |
 | BR-IDENT-001 | §12 | Pisahkan tiga proses berikut | Aturan operasional/teknis | OCR: pembacaan data dari gambar. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
 | BR-IDENT-002 | §12 | Pisahkan tiga proses berikut | Aturan operasional/teknis | Identity verification: pencocokan dengan provider. | SRC-01; SRC-02 jika relevan | Baseline; keputusan final dan gate mengikuti §41 |
@@ -3118,6 +3118,8 @@ Register ini memperbarui status §47 tanpa mengubah requirement, RTM, PD-01–PD
 
 ## 49. Team Onboarding & Development Handoff — 11 Desember 2026
 
+> **Catatan status F1.4:** bagian ini mempertahankan snapshot onboarding historis. Jumlah migration, instruksi login dan perintah setup harus disesuaikan dengan branch serta environment aktual. Untuk kandidat F1.4, lihat §50 dan `docs/F1_4_6_SECURITY.md`. Database test lokal telah diverifikasi memiliki 32 application tables dan delapan migration. Jangan menganggap snapshot ini sebagai instruksi untuk migration atau seeding database bersama.
+
 **Mulai dari bagian ini jika Anda baru bergabung.** Bagian 49 adalah panduan operasional terbaru; status historis pada metadata awal, §43–48, README dan dokumen testing dibaca berdasarkan tanggalnya. Keputusan desain §41, kebutuhan, RTM, kontrak API, EWS, screen mapping dan pembagian kerja tetap berlaku, dengan koreksi autentikasi §50. Addendum ini tidak mengganti spesifikasi atau mengubah source code aplikasi.
 
 ### 49.1 Status baseline aktual dan batasan
@@ -3410,7 +3412,7 @@ Owner menyimpan addendum ini pada `SEHATI_MASTER.md` melalui branch `feature/bac
 
 ## 50. Authentication Refinement — F1.4 (14 Desember 2026)
 
-**Authority:** Valentino approved Warga NIK + password, staff email + password, history reauth password. PD-21 v1.1 is superseded for identifier choice; §50 is a draft technical specification for F1.4.2 acceptance, not runtime evidence.
+**Authority:** Valentino approved Warga NIK + password, staff email + password and history reauth password. PD-21 v1.1 is superseded for identifier choice. The corrective implementation has passed full local regression; technical owner acceptance recorded; peer review and remote CI remain pending. See `docs/AUTHENTICATION_CONTRACT.md` and `docs/F1_4_6_SECURITY.md`.
 
 **Audit baseline:** GitHub main `c56e5642d658baaf1bcd45bcf59150d81421cbad`; backend branch 12 behind, Warga 13 behind. Neon development `sehati_dev` read-only: two of eight repository migrations installed, 11 tables including migrations, one account per role, zero patient profiles. Default `neondb` on development empty. These are dated snapshots, not instructions to migrate cloud. See `docs/F1_4_2_GOVERNANCE.md` for impact and `docs/AUTHENTICATION_CONTRACT.md` for normative detailed route, input, fixture and test contract once accepted.
 
@@ -3423,11 +3425,88 @@ Owner menyimpan addendum ini pada `SEHATI_MASTER.md` melalui branch `feature/bac
 | Checkpoint | Deliverable | Status |
 |---|---|---|
 | F1.4.1 | Change Impact Analysis | Read-only audit completed |
-| F1.4.2 | Governance & Contract Revision | Draft for owner acceptance |
-| F1.4.3 | Database & Fixture Adjustment | Pending |
-| F1.4.4 | Authentication Implementation | Pending |
-| F1.4.5 | Frontend Integration | Pending |
-| F1.4.6 | Security & Regression Testing | Pending |
-| F1.4.7 | Final Review & Merge | Pending |
+| F1.4.2 | Governance & Contract Revision | Implemented, reconciled and owner accepted |
+| F1.4.3 | Database & Fixture Adjustment | Complete locally |
+| F1.4.4 | Authentication Implementation | Complete locally |
+| F1.4.5 | Frontend Integration | Local functional acceptance; final Figma and kiosk gates open |
+| F1.4.6 | Security & Regression Testing | Complete locally; 156 automated tests PASS |
+| F1.4.7 | Final Review & Merge | In progress — owner accepted; checkpoint commit and integration |
 
 No previous gate is marked PASS solely by this revision. Keep §46–49 as historical evidence. Existing RTM screen IDs and business-rule IDs are preserved; add route inventory and test mappings during implementation, not fake screens or executed results.
+
+### 50.1 Local implementation acceptance — 14 Desember 2026
+
+F1.4.1–F1.4.6 telah selesai dalam cakupan implementasi dan
+pengujian lokal. Evidence utama tersedia pada
+`docs/F1_4_6_SECURITY.md`.
+
+| Verification | Actual local result |
+|---|---|
+| PHP regression | 128 tests / 13,948 assertions — PASS |
+| JavaScript regression | 28 tests — PASS |
+| Combined automated tests | 156/156 — PASS |
+| Application routes | 71 |
+| Human JSON endpoints | 19 |
+| Technical POST endpoints | 2 |
+| Isolated test database | 32 tables / 8 migrations |
+| Residual test records | 0 |
+| Production asset build | PASS |
+| Migration and dependency changes | None |
+
+Warga menggunakan NIK sintetis 16 digit + password;
+Kader dan Dokter tetap menggunakan email + password.
+Satu human web guard dipertahankan. NIK, OCR dan Mock
+Dukcapil verification bukan autentikasi mandiri.
+
+Password history reauthentication, CSRF, session rotation,
+idle expiry, role authorization dan technical bearer
+separation tetap berlaku.
+
+### 50.2 Outstanding acceptance and F2 adaptation
+
+- Owner acceptance atas rincian teknis dan residual timing
+  limitation telah diberikan untuk demonstrasi akademik sintetis.
+  Lihat §50.3.
+- Remote CI, peer approval dan merge ke main masih pending.
+- Final Figma, physical kiosk, cross-browser integration,
+  HTTPS, infrastructure logging dan cloud database
+  validation tetap merupakan acceptance gates terpisah.
+- Tidak ada domain API yang diaktifkan melalui F1.4.
+- Registrasi F2 memerlukan rekonsiliasi identity catalog,
+  restricted pre-login architecture, guardian linkage dan
+  penyelesaian circular dependency akun/profil.
+- Backup F2 tetap dipertahankan pada
+  `backup/f2-2-2-before-nik-auth` commit
+  `1c58078f8f96eb185b3edd337a6b829f168b7a80`.
+- Tidak ada persetujuan deployment, penggunaan identitas asli,
+  shared database writes atau penutupan formal gate F0/F1.
+
+Current contracts: `docs/AUTHENTICATION_CONTRACT.md`
+dan `docs/API_CONTRACT.md`.
+
+### 50.3 Formal owner acceptance — 14 Desember 2026
+
+Accepted by Valentino, Backend and Integration Coordinator.
+
+| ID | Acceptance scope | Decision |
+|---|---|---|
+| OA-01 | PD-21 v1.2 authentication design | Accepted |
+| OA-02 | Technical refinements AR-04–07 and AR-10–12 | Accepted |
+| OA-03 | 156 combined automated tests as local evidence | Accepted |
+| OA-04 | Residual authentication timing limitation | Accepted for synthetic academic demonstration only |
+| OA-05 | Outstanding production, clinical, frontend and formal gates | Retained |
+| OA-06 | F2 backup preservation and deferred adaptation | Accepted |
+| OA-07 | PR, remote CI and peer approval requirements | Accepted |
+
+Owner confirmation:
+
+> Saya menerima seluruh tujuh poin Owner Acceptance F1.4
+> (OA-01–OA-07) dalam cakupan implementasi dan pengujian lokal.
+> Production deployment, shared database writes, dan merge tanpa
+> CI serta peer review tidak diotorisasi. Lanjutkan Step 60
+> — Local Security Checkpoint Commit.
+
+This acceptance authorizes the local checkpoint commit.
+It does not authorize deployment, shared database writes,
+unreviewed merge, F2 activation or formal F0/F1 gate closure.
+Remote CI and peer approval remain mandatory.
