@@ -48,7 +48,7 @@ final class FoundationSecurityGateTest extends TestCase
     { return User::factory()->create(['role'=>$role,'password'=>self::PASSWORD]); }
     private function login(User $user): void
     {
-        $this->post('/login',['email'=>$user->email,'password'=>self::PASSWORD])->assertRedirect('/dashboard');
+        $this->post(PortalLoginFixture::path($user),PortalLoginFixture::payload($user,self::PASSWORD))->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user); $this->retainCookie();
     }
     private function retainCookie(): void { $this->withCookie(config('session.cookie'),session()->getId()); }
@@ -67,7 +67,7 @@ final class FoundationSecurityGateTest extends TestCase
     { $r->assertStatus(501)->assertJsonPath('implemented',false)->assertJsonPath('simulated',true); $this->privateResponse($r); }
     private function graph(User $w, ?User $doctor=null, ?User $kader=null): array
     {
-        $p=PatientProfileFactory::new()->create(['user_id'=>$w->id]);
+        $p=PatientProfileFactory::new()->loginEligible($w,PortalLoginFixture::idFor($w))->create();
         $k=KioskFactory::new()->create(['status'=>'ACTIVE']);
         $start=now()->subMinutes(5)->toIso8601String();
         $v=VisitFactory::new()->create(['patient_profile_id'=>$p->id,'kiosk_id'=>$k->id,'doctor_user_id'=>$doctor?->id,'status'=>'IN_PROGRESS','started_at'=>$start]);
@@ -77,7 +77,7 @@ final class FoundationSecurityGateTest extends TestCase
 
     public function test_exact_application_route_inventory_and_middleware_boundaries(): void
     {
-        $router=app('router'); $expected=$this->inventory(); $this->assertCount(69,$expected);
+        $router=app('router'); $expected=$this->inventory(); $this->assertCount(71,$expected);
         $routes=Route::getRoutes()->getRoutes();
         $seen=[];
         foreach ($expected as $e) {
@@ -98,7 +98,14 @@ final class FoundationSecurityGateTest extends TestCase
             $this->assertSame($e['auth'],in_array('auth',$raw,true));
             $this->assertSame($e['guest'],in_array('guest',$raw,true));
             $this->assertSame($e['history'],in_array('history.reauth',$raw,true));
-            $this->assertSame($e['throttle'],in_array('throttle:5,1',$raw,true));
+            if (in_array($e['name'],['login.store','warga.login.store'],true)) {
+                $this->assertTrue($e['throttle']);
+                $this->assertContains('throttle:human-login',$raw);
+                $this->assertNotContains('throttle:5,1',$raw);
+            } else {
+                $this->assertSame($e['throttle'],in_array('throttle:5,1',$raw,true));
+                $this->assertNotContains('throttle:human-login',$raw);
+            }
             $roles=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,'role:')));
             $this->assertSame($e['role']===null?[]:['role:'.$e['role']],$roles);
             $resource=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeResource::class.':')));
@@ -111,7 +118,7 @@ final class FoundationSecurityGateTest extends TestCase
             $guard=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeTechnicalRequest::class.':')));
             $this->assertSame($e['technical']===null?[]:[AuthorizeTechnicalRequest::class.':'.($e['technical']===Tokens::MEASURE?'measurement':'sync')],$guard);
         }
-        $this->assertCount(69,$seen);
+        $this->assertCount(71,$seen);
         // Only known framework-managed endpoints can remain outside the application inventory.
         foreach ($routes as $r) if (!isset($seen[spl_object_id($r)])) {
             $this->assertContains($r->uri(),['up','sanctum/csrf-cookie','storage/{path}'],'Unexpected route: '.$r->uri());
@@ -155,14 +162,15 @@ final class FoundationSecurityGateTest extends TestCase
             protected function runningUnitTests() { return false; }
         });
         $w=$this->account(); $this->get('/login')->assertOk(); $this->retainCookie();
-        $this->post('/login',['email'=>$w->email,'password'=>self::PASSWORD,'_token'=>session()->token()])->assertRedirect('/dashboard');
+        $this->post('/warga/login',PortalLoginFixture::payload($w,self::PASSWORD)+['_token'=>session()->token()])->assertRedirect('/dashboard');
         $this->retainCookie();
         $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(9,$posts);
         foreach ($posts as $r) $this->jsonError($this->post($this->path($r),[]),419);
         $this->jsonError($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>'incorrect']),419);
         $this->placeholder($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>session()->token()]));
         $this->assertAuthenticatedAs($w);
-        $this->assertSame(0,DB::table('patient_profiles')->count());
+        $this->assertSame(1,DB::table('patient_profiles')->count()); // Only the explicit login profile; no API-created profile.
+        $this->assertSame($w->id,DB::table('patient_profiles')->sole()->user_id);
     }
     public function test_session_expiry_precedes_valid_resource_access(): void
     {
@@ -210,7 +218,7 @@ final class FoundationSecurityGateTest extends TestCase
         $this->placeholder($this->postJson(self::MEASURE,$body,$header));
         $this->jsonError($this->getJson('/api/v1/visits/'.$v->id.'/ews',$header),403);
         $this->assertAuthenticatedAs($other);
-        $this->post('/logout')->assertRedirect('/login'); $this->retainCookie(); $this->assertGuest();
+        $this->post('/logout')->assertRedirect('/warga/login'); $this->retainCookie(); $this->assertGuest();
         $this->jsonError($this->getJson('/api/v1/visits/'.$v->id.'/ews',$header),401);
         $this->placeholder($this->postJson(self::MEASURE,$body,$header));
         $this->assertSame(0,DB::table('measurements')->count());

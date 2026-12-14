@@ -27,7 +27,7 @@ Source: §10–11; PD-21/22.
 |---|---|---|---|---|---|
 | `id` | `bigint` | N | `identity/sequence` | E | PK |
 | `name` | `varchar(255)` | N | `—` | E | Nama sintetis |
-| `email` | `varchar(255)` | N | `—` | E | Email login sintetis |
+| `email` | `varchar(255)` | N | `—` | E | Email login sintetis KADER/DOKTER; identifier internal unik WARGA, bukan login |
 | `password` | `varchar(255)` | N | `—` | E | Hash Laravel; bukan plaintext |
 | `role` | `varchar(16)` | N | `—` | E | Role manusia |
 | `remember_token` | `varchar(100)` | Y | `—` | E | Infrastruktur Laravel |
@@ -203,7 +203,7 @@ Source: §12–13; PD-05/28.
 | `name` | `varchar(255)` | N | `—` | E | Nama sintetis |
 | `birth_date` | `date` | Y | `—` | E | DOB; null bila tidak diketahui |
 | `sex` | `varchar(255)` | Y | `—` | E | Jenis kelamin dari fixture; F/M jika diketahui |
-| `synthetic_identity` | `varchar(255)` | Y | `—` | E | Identitas sintetis unique; bukan NIK asli |
+| `synthetic_identity` | `varchar(255)` | Y | `—` | E | Identitas sintetis unique; NIK demo 16 digit untuk profil WARGA yang eligible login, bukan NIK asli |
 | `created_at` | `timestamp(0)` | Y | `—` | E | Timestamp Laravel existing |
 | `updated_at` | `timestamp(0)` | Y | `—` | E | Timestamp Laravel existing |
 
@@ -1306,7 +1306,7 @@ Source: §34; PD-18/25.
 
 | Invariant | DB layer | Laravel layer / future execution test |
 |---|---|---|
-| Identity uniqueness | Unique nullable synthetic_identity / user_id | Validate synthetic fixture, normalization and one-time verification transaction; 409 duplicate (F2). |
+| Identity uniqueness | Unique nullable synthetic_identity / user_id | Validate synthetic login catalog and exact 16-digit identifier (F1.4); one-time verification transaction and 409 duplicate (F2). |
 | Role/profile integrity | Role CHECK; profile FK | Role-specific create/assignment and prevent invalid role changes; direct SQL role/profile mismatch not prevented by FK alone (F1.3). |
 | Consent before routine persistence | Consent FK scope and shape checks | Lock session, validate accepted actual consenter/purpose/subject, link visit and consent atomically, enforce before routine symptoms/measurements; early help independent (F2/F3). |
 | Guardian authorization | Unique active relation; FK and revoke shape | Deny until valid guardian consent + authorized kader verification; reject revoked relation/other patient (F1.3/F2). |
@@ -1382,3 +1382,7 @@ Acceptance requested: complete table/column inventory, type/null/default semanti
 ## 7. F1.1.4 consolidation notes (proposed refinements)
 
 F1.1.3 was accepted. FA-03 replaces the planned ck_referrals_02 expression above (same number of checks). FA-02 specifies `ews_assessments.input_snapshot.rule_evaluations` as the location of per-rule matched/applicability/not_evaluable/exception results; `ews_findings` remains matched colored findings. Store all 35 rule IDs when evaluation runs, no invented colors for neutral rules; details F4. FA-01–07 in DATABASE_DESIGN.md and STATE_MACHINE.md refine the service invariants; in particular initial guardian verification does not require a preexisting grant, and F7 client retains uncommitted event payload until ACK. No new tables/columns or other DDL changes. The original approval-request language is historical; this copy awaits F1.1.4 acceptance.
+
+## F1.4.2 — Authentication Refinement (14 December 2026, draft)
+
+F1.4.2 changes service semantics, not physical type/nullability/key/index counts. A login-eligible WARGA profile has an approved synthetic 16-digit identity and linked WARGA account. Null or non-login fixtures remain valid for other contexts, not authentication. No real NIK. Preserve password hashes; internal email is not a WARGA login or recovery channel. See AUTHENTICATION_CONTRACT.md.

@@ -6,3 +6,7 @@ Remaining tables in master §28, F1 onward: doctor_profiles, devices, kiosk_sess
 ## Physical schema baseline — F1 accepted locally, 12 December 2026
 
 This supersedes the original two-migration/remaining-table list above. The accepted physical schema has 32 application tables (plus the Laravel migrations bookkeeping table), 354 columns and eight migrations (two original plus six additive). Physical details and constraints: `docs/DATABASE_DESIGN.md`, `docs/ERD.md`, `docs/DATA_DICTIONARY.md`, `docs/STATE_MACHINE.md`, `database/fixtures/database_schema_contract.json`. There is no `resource_locks` table: approved `kiosk_service_days`, `doctor_availability_slots` and PostgreSQL locks/partial unique indexes form the reservation foundation. Design remains separate from future service/state transition and concurrency enforcement. The F1.2 migration cycle and F1.3.4 post-test schema checks passed only on the dedicated test database. No development, Preview or Production migration for the new schema is authorized. No clinical outcomes have been validated.
+
+## F1.4.2 — Authentication Refinement (14 December 2026, draft)
+
+F1.4.2: physical schema unchanged by design; login-eligible WARGA NIK uses existing nullable unique patient_profiles.synthetic_identity with user_id linked to WARGA. users.email remains unique NOT NULL, internal for WARGA, login for staff. Full migration compatibility to be tested in F1.4.3. See DATA_DICTIONARY.md and AUTHENTICATION_CONTRACT.md.

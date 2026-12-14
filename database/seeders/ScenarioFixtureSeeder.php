@@ -19,7 +19,9 @@ final class ScenarioFixtureSeeder extends Seeder
         $raw = file_get_contents(database_path('fixtures/scenarios.json'));
         if ($raw === false || sha1('blob '.strlen($raw)."\0".$raw) !== self::SOURCE_BLOB) throw new RuntimeException('Scenario source differs from the approved baseline.');
         $source = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        $manifest = json_decode(file_get_contents(database_path('fixtures/scenario_seed_manifest.json')), true, 512, JSON_THROW_ON_ERROR);
+        $manifestRaw = file_get_contents(database_path('fixtures/scenario_seed_manifest.json'));
+        if ($manifestRaw === false || sha1('blob '.strlen($manifestRaw)."\0".$manifestRaw) !== SyntheticLoginIdentity::MANIFEST_BLOB) throw new RuntimeException('Scenario manifest differs from the approved baseline.');
+        $manifest = json_decode($manifestRaw, true, 512, JSON_THROW_ON_ERROR);
         if ($source['simulated'] !== true || $source['rule_version'] !== '1.0-demo' || $manifest['simulated'] !== true
             || array_column($source['fixtures'],'key') !== ['P01','P02','P03']
             || array_keys($manifest['scenarios']) !== ['P01','P02','P03']) throw new RuntimeException('Unexpected scenario catalog.');
@@ -34,8 +36,7 @@ final class ScenarioFixtureSeeder extends Seeder
         [$source,$manifest] = self::catalog();
         $password = DatabaseSeeder::demoPassword();
         $db->transaction(function () use ($db,$source,$manifest,$password): void {
-            $lock = $db->selectOne('SELECT pg_try_advisory_xact_lock(613120261223) AS acquired');
-            if (!$lock->acquired) throw new RuntimeException('Another scenario seed is active.');
+            SyntheticLoginIdentity::lock();
             (new DatabaseSeeder())->run();
             $kader = User::where('email','kader@example.test')->firstOrFail();
             $doctor = User::where('email','dokter@example.test')->firstOrFail();
@@ -57,7 +58,7 @@ final class ScenarioFixtureSeeder extends Seeder
                 $key = $f['key']; $m = $manifest['scenarios'][$key];
                 $user = $key === 'P01' ? User::where('email',$m['email'])->firstOrFail()
                     : DatabaseSeeder::ensureAccount($m['email'],'Demo '.$key,Role::WARGA,$password);
-                $patient = self::ensure(PatientProfile::class,['id'=>$m['patient_id']],['user_id'=>$user->id,'name'=>$f['name'],'birth_date'=>$f['birth_date']??null,'sex'=>$f['sex'],'synthetic_identity'=>'SEHATI-FIXTURE-'.$key]);
+                $patient = SyntheticLoginIdentity::ensureProfile($user,$key);
                 $health = self::ensure(PatientHealthProfile::class,['patient_profile_id'=>$patient->id,'version'=>1],['recorded_by_user_id'=>$kader->id,'conditions'=>$key==='P01'?['hypertension']:null,'routine_medications'=>null,'allergies'=>null,'special_conditions'=>null,'is_pregnant'=>$key==='P02'?false:null,'is_postpartum'=>$key==='P02'?false:null,'context_notes'=>'Synthetic input; '.$f['note'],'recorded_at'=>$m['start_at']]);
                 $plan = (object)['fixture_key'=>$key,'fixture_version'=>$manifest['fixture_version'],'parameters'=>array_keys(self::UNITS),'age_years_fixture'=>$f['age_years']??null,'reference_date'=>$f['reference_date']??$manifest['reference_date']];
                 $visit = self::ensure(Visit::class,['id'=>$m['visit_id']],['patient_profile_id'=>$patient->id,'kiosk_id'=>$kiosk->id,'doctor_user_id'=>$doctor->id,'patient_health_profile_id'=>$health->id,'screening_plan'=>$plan,'status'=>'IN_PROGRESS','started_at'=>$m['start_at'],'completed_at'=>null,'cancelled_at'=>null,'cancellation_reason'=>null]);
@@ -75,7 +76,7 @@ final class ScenarioFixtureSeeder extends Seeder
             }
         });
     }
-    /** No update/upsert of fixture rows. A collision or edited fixture aborts the transaction. */
+    /** No update/upsert of clinical fixture rows. Identity-only reconciliation is handled separately. */
     private static function ensure(string $class,array $key,array $attrs): Model
     {
         $row = $class::query()->where($key)->first();

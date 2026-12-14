@@ -1,2 +1,6 @@
 # Frontend handoff
 Rahmadevi: resources/views/warga, resources/css/warga, resources/js/warga. Isyana: resources/views/kader and dokter, resources/css/kader and dokter, resources/js/kader and dokter. Valentino owns shared layouts, routes, config, API, migrations and all services; coordinate shared edits. All screens mapped in SCREEN_MAP.json; shared result/measurement/detail views must accept scoped data from backend, never a manually chosen EWS color. Use Blade escaping, @csrf, Bootstrap 5.3, teal tokens in app.css, Indonesian labels, no real data. Every placeholder has status and screen IDs; replace inside shell as feature is integrated. Figma exact layout and four revisions remain frontend tasks.
+
+## F1.4.2 — Authentication Refinement (14 December 2026, draft)
+
+FE-A: use warga.login and warga.login.store after implementation; NIK string input (16 ASCII digits, inputmode numeric, not number), password, @csrf, generic validation message, no NIK/password in storage or URL. W02/W03/W04/W28 coordinated with BE; W04 new password + confirmation only after verified F2 registration contract. No invented successful API behavior. FE-B staff email/password unchanged; shared auth/route edits owned by BE.

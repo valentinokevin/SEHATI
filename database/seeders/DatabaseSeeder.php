@@ -6,7 +6,7 @@ use App\Enums\Role;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
-/** Preserve the existing three account bootstrap; no automatic clinical fixture seeding. */
+/** Preserve three accounts and the exact P01 login profile; no automatic clinical fixture seeding. */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
@@ -14,8 +14,10 @@ class DatabaseSeeder extends Seeder
         $db = SeedSafety::accounts();
         $password = self::demoPassword();
         $db->transaction(function () use ($password): void {
+            SyntheticLoginIdentity::lock();
             foreach (Role::cases() as $role) {
-                self::ensureAccount(strtolower($role->value).'@example.test', 'Demo '.$role->value, $role, $password);
+                $user = self::ensureAccount(strtolower($role->value).'@example.test', 'Demo '.$role->value, $role, $password);
+                if ($role === Role::WARGA) SyntheticLoginIdentity::ensureProfile($user,'P01');
             }
         });
     }

@@ -9,7 +9,9 @@ Route::redirect('/', '/warga/home');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class,'show'])->name('login');
     Route::get('/dokter/login', [AuthController::class,'doctor'])->name('dokter.login');
-    Route::post('/login', [AuthController::class,'login'])->middleware('throttle:5,1')->name('login.store');
+    Route::post('/login', [AuthController::class,'login'])->middleware('throttle:human-login')->name('login.store');
+    Route::get('/warga/login', [AuthController::class,'warga'])->name('warga.login');
+    Route::post('/warga/login', [AuthController::class,'loginWarga'])->middleware('throttle:human-login')->name('warga.login.store');
 });
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AuthController::class,'dashboard'])->name('dashboard');

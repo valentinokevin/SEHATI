@@ -48,7 +48,7 @@ final class SessionSecurityTest extends TestCase
 
     private function login(User $user, array $extra = []): void
     {
-        $this->post('/login', ['email' => $user->email, 'password' => self::PASSWORD] + $extra)
+        $this->post(PortalLoginFixture::path($user), PortalLoginFixture::payload($user,self::PASSWORD) + $extra)
             ->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
         $this->retainCookie();
@@ -107,11 +107,11 @@ final class SessionSecurityTest extends TestCase
     {
         $user = $this->account();
         for ($i=0; $i<5; $i++) {
-            $this->post('/login', ['email'=>$user->email,'password'=>'SyntheticWrongPassword'])
-                ->assertRedirect('/login')->assertSessionHasErrors('email');
+            $this->post('/warga/login', PortalLoginFixture::payload($user,'SyntheticWrongPassword'))
+                ->assertRedirect('/warga/login')->assertSessionHasErrors('nik');
             $this->retainCookie();
         }
-        $this->post('/login', ['email'=>$user->email,'password'=>self::PASSWORD])->assertStatus(429);
+        $this->post('/warga/login', PortalLoginFixture::payload($user,self::PASSWORD))->assertStatus(429);
         $this->assertGuest();
     }
 
@@ -137,7 +137,7 @@ final class SessionSecurityTest extends TestCase
         $this->persistSession([], [SessionSecurity::ACTIVE]);
         $this->assertSame((string)$user->id, (string)session()->get(Auth::guard('web')->getName()));
         $this->reloadWebGuard();
-        $this->get('/warga/identity/choose')->assertRedirect('/login');
+        $this->get('/warga/identity/choose')->assertRedirect('/warga/login');
         $this->assertGuest();
         $this->assertNull(session()->get(SessionSecurity::ACTIVE));
     }
@@ -170,6 +170,144 @@ final class SessionSecurityTest extends TestCase
         $this->assertSame((string)$user->id,session()->get(SessionSecurity::HISTORY)['user_id']);
         $this->get('/warga/history/index')->assertOk();
         $this->get('/warga/history/show')->assertOk();
+    }
+
+    public function test_history_rejects_unsafe_password_byte_sequences(): void
+    {
+        $password = str_repeat('a', 72);
+
+        $user = User::factory()->create([
+            'role' => 'WARGA',
+            'password' => $password,
+        ]);
+
+        $this->post(
+            '/warga/login',
+            PortalLoginFixture::payload($user, $password)
+        )->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user);
+        $this->retainCookie();
+
+        $this->postJson('/warga/history/verify', [
+            'password' => $password,
+        ])->assertOk()
+          ->assertJsonPath('data.reauthenticated', true);
+
+        $this->retainCookie();
+
+        foreach ([$password.'b', $password."\0"] as $invalid) {
+            $this->postJson('/warga/history/verify', [
+                'password' => $invalid,
+            ])->assertUnprocessable()
+              ->assertJsonPath('message', 'Kata sandi tidak sesuai.');
+
+            $this->assertNull(
+                session()->get(SessionSecurity::HISTORY)
+            );
+
+            $this->assertAuthenticatedAs($user);
+            $this->retainCookie();
+        }
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
+    }
+
+    public function test_history_rejects_query_only_password_in_web_request(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $this->post('/warga/history/verify', [
+            'password' => self::PASSWORD,
+        ])->assertRedirect('/warga/history/index');
+
+        $this->retainCookie();
+
+        $this->post(
+            '/warga/history/verify?password='.rawurlencode(self::PASSWORD),
+            []
+        )->assertRedirect('/warga/history/verify')
+          ->assertSessionHasErrors('password')
+          ->assertSessionMissing('_old_input');
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
+    }
+
+    public function test_history_json_credentials_are_body_only(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $url = '/warga/history/verify';
+
+        $this->postJson(
+            $url.'?password='.rawurlencode(self::PASSWORD),
+            []
+        )->assertUnprocessable();
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->retainCookie();
+
+        $this->postJson(
+            $url.'?password=SyntheticWrongPassword',
+            ['password' => self::PASSWORD]
+        )->assertOk()
+          ->assertJsonPath('data.reauthenticated', true);
+
+        $this->retainCookie();
+
+        $this->postJson(
+            $url.'?password='.rawurlencode(self::PASSWORD),
+            ['password' => 'SyntheticWrongPassword']
+        )->assertUnprocessable();
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_invalid_history_input_revokes_proof_without_flashing(): void
+    {
+        $user = $this->account();
+        $this->login($user);
+
+        $this->post('/warga/history/verify', [
+            'password' => self::PASSWORD,
+        ])->assertRedirect('/warga/history/index');
+
+        $this->retainCookie();
+
+        $this->post('/warga/history/verify', [
+            'password' => ['SyntheticInvalidArray'],
+            'nik' => '0000000000000001',
+            'credential_alias' => 'SYNTHETIC_SECRET_CANARY',
+            'nested' => ['secret' => 'SYNTHETIC_NESTED_CANARY'],
+        ])->assertRedirect('/warga/history/verify')
+          ->assertSessionHasErrors('password')
+          ->assertSessionMissing('_old_input');
+
+        $this->assertNull(
+            session()->get(SessionSecurity::HISTORY)
+        );
+
+        $this->assertAuthenticatedAs($user);
+
+        $this->get('/warga/history/index')
+            ->assertRedirect('/warga/history/verify');
     }
 
     public function test_history_proof_expires_without_ending_active_login(): void
@@ -226,13 +364,13 @@ final class SessionSecurityTest extends TestCase
         $res=$this->get('/warga/history/index')->assertOk();
         $this->assertStringContainsString('no-store',$res->headers->get('Cache-Control'));
         $id=session()->getId(); $token=session()->token();
-        $res=$this->post('/logout')->assertRedirect('/login');
+        $res=$this->post('/logout')->assertRedirect('/warga/login');
         $this->assertStringContainsString('no-store',$res->headers->get('Cache-Control'));
         $this->assertNotSame($id,session()->getId()); $this->assertNotSame($token,session()->token());
         $this->assertGuest();
         foreach ([SessionSecurity::ACTIVE,SessionSecurity::HISTORY,self::KIOSK_CONTEXT] as $key) $this->assertNull(session()->get($key));
         $this->retainCookie();
-        $this->get('/warga/history/index')->assertRedirect('/login');
+        $this->get('/warga/history/index')->assertRedirect('/warga/login');
         $this->getJson('/api/v1/slots')->assertUnauthorized();
     }
 
@@ -256,7 +394,7 @@ final class SessionSecurityTest extends TestCase
         $this->assertTrue(config('session.encrypt')); $this->assertSame(15,config('session.lifetime'));
         $this->assertNull(config('session.domain'));
         $this->retainCookie();
-        $this->post('/login',['email'=>$user->email,'password'=>self::PASSWORD])->assertStatus(419);
+        $this->post('/warga/login',PortalLoginFixture::payload($user,self::PASSWORD))->assertStatus(419);
         $this->assertGuest();
         $this->login($user,['_token'=>session()->token()]);
         $this->post('/warga/history/verify',['password'=>self::PASSWORD])->assertStatus(419);
@@ -264,7 +402,7 @@ final class SessionSecurityTest extends TestCase
         $this->retainCookie();
         $this->post('/logout')->assertStatus(419);
         $this->assertAuthenticatedAs($user);
-        $this->post('/logout',['_token'=>session()->token()])->assertRedirect('/login');
+        $this->post('/logout',['_token'=>session()->token()])->assertRedirect('/warga/login');
         $this->assertGuest();
     }
 
@@ -301,10 +439,10 @@ final class SessionSecurityTest extends TestCase
         $this->login($warga); $wargaId=session()->getId();
         $this->assertNotSame($kaderId,$wargaId);
         $this->assertTrue(DB::table('sessions')->where('id',$wargaId)->exists());
-        $this->post('/logout')->assertRedirect('/login');
+        $this->post('/logout')->assertRedirect('/warga/login');
         $this->assertFalse(DB::table('sessions')->where('id',$wargaId)->exists());
         $this->browser($wargaId);
-        $this->get('/warga/identity/choose')->assertRedirect('/login'); $this->assertGuest();
+        $this->get('/warga/identity/choose')->assertRedirect('/warga/login'); $this->assertGuest();
         $this->browser($kaderId);
         $this->get('/kader/kiosk/activate')->assertOk(); $this->assertAuthenticatedAs($kader);
         $this->assertSame($operational,DB::table('kiosk_sessions')->orderBy('id')->get()->toJson());

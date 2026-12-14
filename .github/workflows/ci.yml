@@ -47,6 +47,8 @@ jobs:
           node-version: '22'
       - run: composer install --no-interaction --prefer-dist
       - run: npm ci --include=dev
+      - name: Run JavaScript regression suite
+        run: node --test tests/js/*.test.js
       - run: npm run build
       - name: Prepare disposable CI environment
         run: |

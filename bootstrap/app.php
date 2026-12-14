@@ -5,6 +5,19 @@ declare(strict_types=1);
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+
+// Application-local defense in depth: never capture raw exception arguments.
+// Do not modify global PHP configuration or disable exception reporting.
+if (!(bool) ini_get('zend.exception_ignore_args')) {
+    ini_set('zend.exception_ignore_args', '1');
+}
+
+if (!(bool) ini_get('zend.exception_ignore_args')) {
+    throw new \RuntimeException(
+        'Required exception argument protection unavailable.'
+    );
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(web: __DIR__.'/../routes/web.php', api: __DIR__.'/../routes/api.php', commands: __DIR__.'/../routes/console.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware): void {
@@ -13,10 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'history.reauth' => App\Http\Middleware\RequireHistoryReauthentication::class,
         ]);
         $middleware->web(append: [App\Http\Middleware\EnforceHumanSession::class]);
-        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->trimStrings(except: ['nik','password']);
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route(\App\Services\Auth\PortalLogin::forGuest($request)));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['nik','password','password_confirmation','current_password']);
         // The same-origin human JSON API and bearer-only technical API never
         // fall back to HTML error pages or login redirects on exceptions.
         $exceptions->shouldRenderJsonWhen(fn (\Illuminate\Http\Request $request) =>

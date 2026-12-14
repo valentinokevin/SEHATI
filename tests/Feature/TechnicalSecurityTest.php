@@ -36,7 +36,7 @@ final class TechnicalSecurityTest extends TestCase
         $this->withoutVite(); $this->withCredentials(); $this->tokens=app(Tokens::class);
         $this->warga=User::factory()->create(['role'=>'WARGA','password'=>self::PASSWORD]);
         $other=User::factory()->create(['role'=>'WARGA']);
-        $p=PatientProfileFactory::new()->create(['user_id'=>$this->warga->id]);
+        $p=PatientProfileFactory::new()->loginEligible($this->warga,PortalLoginFixture::idFor($this->warga))->create();
         $q=PatientProfileFactory::new()->create(['user_id'=>$other->id]);
         $this->kiosk=KioskFactory::new()->create(['status'=>'ACTIVE']);
         $this->otherKiosk=KioskFactory::new()->create(['status'=>'ACTIVE']);
@@ -101,7 +101,7 @@ final class TechnicalSecurityTest extends TestCase
     }
     public function test_human_session_and_human_tokens_cannot_access_technical_endpoints(): void
     {
-        $this->post('/login',['email'=>$this->warga->email,'password'=>self::PASSWORD])->assertRedirect('/dashboard');
+        $this->post('/warga/login',PortalLoginFixture::payload($this->warga,self::PASSWORD))->assertRedirect('/dashboard');
         $this->withCookie(config('session.cookie'),session()->getId());
         $this->assertAuthenticatedAs($this->warga);
         $this->send(self::MEASURE,$this->measurement())->assertUnauthorized();
@@ -128,7 +128,7 @@ final class TechnicalSecurityTest extends TestCase
         $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
         Auth::forgetGuards(); Auth::shouldUse('web');
         $this->getJson('/api/v1/doctor/queue',['Authorization'=>'Bearer '.$token->plainTextToken])->assertUnauthorized();
-        $this->get('/warga/identity/choose',['Authorization'=>'Bearer '.$token->plainTextToken])->assertRedirect('/login');
+        $this->get('/warga/identity/choose',['Authorization'=>'Bearer '.$token->plainTextToken])->assertRedirect('/warga/login');
         $this->assertGuest('web');
     }
     public function test_expired_missing_and_overlong_expiry_are_rejected(): void
