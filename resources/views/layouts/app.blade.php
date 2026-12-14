@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" @auth data-sehati-session-page="true" @endauth>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('title', 'SEHATI') | SEHATI</title>@vite(['resources/css/app.css','resources/js/app.js'])</head>
 <body>
 <nav class="navbar navbar-dark px-3"><a class="navbar-brand fw-bold" href="{{ route('warga.home') }}">SEHATI</a><div class="d-flex gap-2 align-items-center">@auth<a class="btn btn-outline-light" href="{{ route('dashboard') }}">Beranda akun</a><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-outline-light">Keluar</button></form>@else<a class="btn btn-outline-light" href="{{ route('warga.login') }}">Masuk Warga</a><a class="btn btn-outline-light" href="{{ route('login') }}">Masuk Petugas</a>@endauth</div></nav>

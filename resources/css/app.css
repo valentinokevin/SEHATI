@@ -6,3 +6,8 @@ body { background:var(--sehati-bg); color:#173c39; min-height:100vh; }
 .sehati-card { border:1px solid #dce9e6; border-radius:1rem; background:white; }
 .btn, .form-control { min-height:44px; }
 :focus-visible { outline:3px solid #126a9e; outline-offset:3px; }
+
+/* Conceal suspended authenticated pages. */
+html[data-sehati-session-page].sehati-session-suspended > body {
+    display: none !important;
+}
