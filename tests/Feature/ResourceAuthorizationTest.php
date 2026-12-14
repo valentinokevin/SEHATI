@@ -39,7 +39,7 @@ final class ResourceAuthorizationTest extends TestCase
         $this->otherKiosk = KioskFactory::new()->create(['status'=>'ACTIVE']);
         KaderAssignmentFactory::new()->create(['user_id'=>$this->k->id,'kiosk_id'=>$this->kiosk->id]);
         KaderAssignmentFactory::new()->create(['user_id'=>$this->otherK->id,'kiosk_id'=>$this->otherKiosk->id]);
-        $this->p = PatientProfileFactory::new()->create(['user_id'=>$this->w->id]);
+        $this->p = PatientProfileFactory::new()->loginEligible($this->w,PortalLoginFixture::idFor($this->w))->create();
         $this->otherP = PatientProfileFactory::new()->create(['user_id'=>$this->other->id]);
         $this->child = PatientProfileFactory::new()->child()->create();
         $this->v = VisitFactory::new()->create(['patient_profile_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id,'doctor_user_id'=>$this->d->id]);
@@ -53,7 +53,7 @@ final class ResourceAuthorizationTest extends TestCase
     private function account(string $role): User { return User::factory()->create(['role'=>$role,'password'=>self::PASSWORD]); }
     private function login(User $u): void
     {
-        $this->post('/login',['email'=>$u->email,'password'=>self::PASSWORD])->assertRedirect('/dashboard');
+        $this->post(PortalLoginFixture::path($u),PortalLoginFixture::payload($u,self::PASSWORD))->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($u);
         $this->withCookie(config('session.cookie'),session()->getId());
     }

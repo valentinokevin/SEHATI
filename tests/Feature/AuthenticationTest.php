@@ -81,10 +81,7 @@ class AuthenticationTest extends TestCase
     ): void {
         $user = $this->createTestUser($role);
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => self::PASSWORD,
-        ])->assertRedirect('/dashboard');
+        $this->post(PortalLoginFixture::path($user), PortalLoginFixture::payload($user,self::PASSWORD))->assertRedirect('/dashboard');
 
         $this->assertAuthenticatedAs($user);
 
@@ -126,31 +123,25 @@ class AuthenticationTest extends TestCase
         // Regression: invalid credentials must redirect to
         // login regardless of the previous page.
         $this->from('/warga/home')
-            ->post('/login', [
-                'email' => $user->email,
-                'password' => 'IncorrectPassword123',
-            ])
-            ->assertRedirect('/login')
+            ->post('/warga/login', PortalLoginFixture::payload($user,'IncorrectPassword123'))
+            ->assertRedirect('/warga/login')
             ->assertSessionHasErrors([
-                'email' => 'Email atau kata sandi tidak sesuai.',
+                'nik' => 'Identitas atau kata sandi tidak sesuai.',
             ])
-            ->assertSessionHas('_old_input.email', $user->email)
+            ->assertSessionMissing('_old_input.nik')
             ->assertSessionMissing('_old_input.password');
 
         $this->assertGuest();
 
         $this->get('/warga/identity/choose')
-            ->assertRedirect('/login');
+            ->assertRedirect('/warga/login');
     }
 
     public function test_user_can_logout(): void
     {
         $user = $this->createTestUser('DOKTER');
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => self::PASSWORD,
-        ])->assertRedirect('/dashboard');
+        $this->post(PortalLoginFixture::path($user), PortalLoginFixture::payload($user,self::PASSWORD))->assertRedirect('/dashboard');
 
         $this->assertAuthenticatedAs($user);
 

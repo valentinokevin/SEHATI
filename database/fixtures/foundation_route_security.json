@@ -895,5 +895,31 @@
     "technical": null,
     "throttle": false,
     "uri": "/"
+  },
+  {
+    "auth": false,
+    "group": "web",
+    "guest": true,
+    "history": false,
+    "method": "GET",
+    "name": "warga.login",
+    "resource": null,
+    "role": null,
+    "technical": null,
+    "throttle": false,
+    "uri": "warga/login"
+  },
+  {
+    "auth": false,
+    "group": "web",
+    "guest": true,
+    "history": false,
+    "method": "POST",
+    "name": "warga.login.store",
+    "resource": null,
+    "role": null,
+    "technical": null,
+    "throttle": true,
+    "uri": "warga/login"
   }
 ]

@@ -13,10 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'history.reauth' => App\Http\Middleware\RequireHistoryReauthentication::class,
         ]);
         $middleware->web(append: [App\Http\Middleware\EnforceHumanSession::class]);
-        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->trimStrings(except: ['nik','password']);
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route(\App\Services\Auth\PortalLogin::forGuest($request)));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['nik','password','password_confirmation','current_password']);
         // The same-origin human JSON API and bearer-only technical API never
         // fall back to HTML error pages or login redirects on exceptions.
         $exceptions->shouldRenderJsonWhen(fn (\Illuminate\Http\Request $request) =>

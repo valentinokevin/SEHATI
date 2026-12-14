@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\User;
-use App\Services\Auth\SessionSecurity;
+use App\Services\Auth\{PortalLogin,SessionSecurity};
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +22,7 @@ final class EnforceHumanSession
                 SessionSecurity::end($request);
                 $response = $request->expectsJson() || $request->is('api/v1/*')
                     ? response()->json(['message' => 'Sesi berakhir. Silakan masuk kembali.', 'code' => 'SESSION_EXPIRED'], 401)
-                    : redirect()->route('login');
+                    : redirect()->route(PortalLogin::forRole($user->role));
                 return $this->privateResponse($response);
             }
             SessionSecurity::touch($request, $user);
