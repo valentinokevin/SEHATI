@@ -1,6 +1,6 @@
 # SEHATI — Authentication Contract (F1.4)
 
-**Status:** locally implemented F1.4 authentication candidate; full local regression passed and technical owner acceptance recorded on 14 December 2026. Remote CI, peer approval and repository integration remain pending. **Date:** 14 December 2026 WIB. **Source:** `main` at `c56e5642d658baaf1bcd45bcf59150d81421cbad`, PD-21 v1.2; F1.4.1 read-only audit. Academic synthetic data only.
+**Status:** F1.4 authentication implementation merged through PR #5 on 14 December 2026; full local and remote regression passed. Owner acceptance and the limited peer-review exception are recorded in master §50.3–50.4. **Date:** 14 December 2026 WIB. **Source:** `main` at `c56e5642d658baaf1bcd45bcf59150d81421cbad`, PD-21 v1.2; F1.4.1 read-only audit. Academic synthetic data only.
 
 ## 1. Decision and scope
 
@@ -218,8 +218,10 @@ for 156 combined automated tests. All passed.
 PHPUnit exit code was 0 with 13,948 assertions.
 See `F1_4_6_SECURITY.md` for the complete acceptance record.
 
-The JavaScript CI command is implemented and passed locally.
-Remote CI on the exact proposed commit remains pending.
+The JavaScript CI command passed locally and in all three
+remote CI executions associated with PR #5 integration.
+Each remote execution passed 128 PHP tests, 13,951 assertions
+and 28 JavaScript tests. See `F1_4_7_INTEGRATION.md` Section 11.
 
 ## 8. Supersession and outstanding gates
 
@@ -229,10 +231,11 @@ Historical implementation evidence remains intact.
 
 Final Figma design, physical kiosk validation, cross-browser behavior,
 real-browser domain API integration, PostgreSQL password enforcement,
-production HTTPS, infrastructure logging, F2 adaptation, peer review
+production HTTPS, infrastructure logging, F2 adaptation
 and formal F0/F1 gates remain open.
 
-This contract records the owner-accepted local implementation candidate.
-See master §50.3 and `F1_4_6_SECURITY.md` for formal acceptance.
-Only the local checkpoint commit is authorized by this decision.
-It does not independently authorize push, merge, deployment or shared database writes.
+This contract records the owner-accepted implementation merged
+through PR #5. See master §50.3–50.4 and `F1_4_7_INTEGRATION.md`.
+The limited owner peer-review exception was separately authorized.
+No independent peer approval is claimed.
+Deployment and shared database writes remain unauthorized.
