@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\Role;
+use App\Services\Auth\SyntheticNik;
 use App\Models\PatientProfile;
 use App\Models\User;
 use RuntimeException;
@@ -10,11 +11,7 @@ use RuntimeException;
 /** Reserved non-population identifiers for the academic demo only. */
 final class SyntheticLoginIdentity
 {
-    public const SCENARIOS = [
-        'P01'=>'0000000000000001',
-        'P02'=>'0000000000000002',
-        'P03'=>'0000000000000003',
-    ];
+    public const SCENARIOS = SyntheticNik::SCENARIOS;
     public const MANIFEST_BLOB = '434852261fc0e292ed82999f6bad865a6fc5cf5f';
     public const LOCK = 613120261223;
 
@@ -24,7 +21,7 @@ final class SyntheticLoginIdentity
     }
     public static function isFactoryNik(string $nik): bool
     {
-        return preg_match('/\A0000009[0-9]{9}\z/', $nik) === 1;
+        return SyntheticNik::isFactoryNik($nik);
     }
     public static function lock(): void
     {
