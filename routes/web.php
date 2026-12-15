@@ -42,7 +42,7 @@ Route::get('/warga/history/verify', [App\Http\Controllers\Web\HistoryController:
 Route::post('/warga/history/verify', [App\Http\Controllers\Web\HistoryController::class,'confirm'])->middleware(['auth','role:WARGA','throttle:5,1'])->name('warga.history.confirm');
 Route::get('/warga/history/index', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:WARGA','history.reauth'])->name('warga.history.index');
 Route::get('/warga/history/show', [App\Http\Controllers\Web\HistoryController::class,'show'])->middleware(['auth','role:WARGA','history.reauth'])->name('warga.history.show');
-Route::get('/warga/profile/edit', [App\Http\Controllers\Web\PatientController::class,'show'])->middleware(['auth','role:WARGA'])->name('warga.profile.edit');
+Route::get('/warga/profile/edit', [App\Http\Controllers\Web\PatientController::class,'show'])->middleware(['auth','role:WARGA','history.reauth'])->name('warga.profile.edit');
 Route::get('/kader/kiosk/activate', [App\Http\Controllers\Web\KioskController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.kiosk.activate');
 Route::get('/kader/assistance/show', [App\Http\Controllers\Web\AssistanceController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.assistance.show');
 Route::get('/kader/kiosk/close', [App\Http\Controllers\Web\KioskController::class,'show'])->middleware(['auth','role:KADER'])->name('kader.kiosk.close');
@@ -69,6 +69,10 @@ Route::post('api/v1/enrollment/complete', [App\Http\Controllers\Api\V1\Enrollmen
 Route::post('api/v1/enrollment/cancel', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'cancel'])->name('api.v1.enrollment.cancel');
 
 Route::prefix('api/v1')->middleware('auth')->group(function () {
+    Route::get('patients/{patient}/health-profile', [App\Http\Controllers\Api\V1\HealthProfileApiController::class, 'show'])
+        ->whereUuid('patient')->middleware(['role:WARGA', 'history.reauth'])->name('api.v1.patients.health-profile.show');
+    Route::post('screening/symptoms/validate', [App\Http\Controllers\Api\V1\HealthProfileApiController::class, 'symptoms'])
+        ->middleware('role:WARGA')->name('api.v1.screening.symptoms.validate');
     Route::post('identity/guardian/contexts', [App\Http\Controllers\Api\V1\GuardianApiController::class,'reserve'])->middleware('role:KADER')->name('api.v1.identity.guardian.contexts.store');
     Route::post('identity/guardian/consents', [App\Http\Controllers\Api\V1\GuardianApiController::class,'consent'])->middleware('role:WARGA')->name('api.v1.identity.guardian.consents.store');
     Route::post('identity/guardian/verifications', [App\Http\Controllers\Api\V1\GuardianApiController::class,'verify'])->middleware('role:KADER')->name('api.v1.identity.guardian.verifications.store');

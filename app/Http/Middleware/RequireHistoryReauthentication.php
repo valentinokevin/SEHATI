@@ -18,7 +18,7 @@ final class RequireHistoryReauthentication
         abort_unless($user instanceof User, 401);
         if (!SessionSecurity::historyConfirmed($request, $user)) {
             $request->session()->forget(SessionSecurity::HISTORY);
-            return $request->expectsJson()
+            return ($request->expectsJson() || $request->is('api/v1/*'))
                 ? response()->json(['message' => 'Autentikasi ulang diperlukan.', 'code' => 'REAUTH_REQUIRED'], 403)
                 : redirect()->route('warga.history.verify');
         }
