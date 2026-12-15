@@ -75,14 +75,14 @@ final class IdentityAdapterChecks
             $a(false,$r->allows('P01','WARGA_SELF','warga@example.test',Role::DOKTER));
             $a(true,$r->allows('A01','KADER_RECORDED_SUBJECT','kader@example.test',Role::KADER));
             $a(false,$r->allows('P01','KADER_RECORDED_SUBJECT','kader@example.test',Role::KADER));
-            $a(true,$r->allows('C01','GUARDIAN','guardian-f2@example.test',Role::WARGA,'MOTHER'));
-            $a(false,$r->allows('C01','GUARDIAN','guardian-f2@example.test',Role::WARGA,'FATHER'));
-            $a(false,$r->allows('C01','GUARDIAN','warga@example.test',Role::WARGA,'MOTHER'));
-            $a(false,$r->allows('C01','GUARDIAN','guardian-f2@example.test',Role::KADER,'MOTHER'));
+            $a(false,$r->allows('C01','GUARDIAN','guardian-f2@example.test',Role::WARGA,'MOTHER'));
+            $a(false,$r->allows('C01','GUARDIAN','warga@example.test',Role::WARGA,'FATHER'));
+            $a(true,$r->allows('C01','GUARDIAN','warga@example.test',Role::WARGA,'MOTHER'));
+            $a(false,$r->allows('C01','GUARDIAN','warga@example.test',Role::KADER,'MOTHER'));
             $a(false,$r->allows('UNKNOWN','WARGA_SELF','warga@example.test',Role::WARGA));
             $a('0000000000000201',$r->subject('C01')['synthetic_identity']);
-            $a('2019-05-01',$r->subject('C01')['guardian_identity']['birth_date']);
-            $a(null,$r->subject('P01')['guardian_identity']);
+            $a('2019-05-01',$r->subject('C01')['child_identity']['birth_date']);
+            $a(null,$r->subject('P01')['child_identity']);
         };
         $tests['typed_result_invariant']=static function(callable $a)use($reject):void{
             $reject($a,fn()=>ProviderResult::failure(Outcome::SUCCESS));
@@ -115,8 +115,8 @@ final class IdentityAdapterChecks
             'real_email'=>static function(&$d){$d[3][0]['account_alias']='not-fixture@example.invalid';},
             'duplicate_identity'=>static function(&$d){$d[3][1]['synthetic_identity']=$d[3][0]['synthetic_identity'];},
             'invalid_relation'=>static function(&$d){$d[3][4]['relationship']='FATHER';},
-            'child_id_mismatch'=>static function(&$d){$d[3][4]['guardian_identity']['synthetic_identity']='0000000000000001';},
-            'child_missing'=>static function(&$d){$d[3][4]['guardian_identity']=null;},
+            'child_id_mismatch'=>static function(&$d){$d[3][4]['child_identity']['synthetic_identity']='0000000000000001';},
+            'child_missing'=>static function(&$d){$d[3][4]['child_identity']=null;},
             'guardian_OCR'=>static function(&$d){$d[0][9]['method']='MOCK_OCR';},
             'real_looking_identity'=>static function(&$d){$d[0][0]['extracted']['synthetic_identity']='1234567890123456';},
             'ocr_failed_provider'=>static function(&$d){$d[2][]=['case_key'=>'P01_NO_TEXT','behavior'=>'LOOKUP'];},
@@ -135,7 +135,7 @@ final class IdentityAdapterChecks
                     if($kind!=='missing_file'){
                         $raw=match($kind){
                             'bad_json'=>'{',
-                            'bad_version'=>str_replace('F2-R1-v2','F2.1.2-v2',$raw),
+                            'bad_version'=>str_replace('F2-G1-v3','F2.1.2-v2',$raw),
                             'duplicate_member'=>str_replace('"simulated": true,','"simulated": false, "simulated": true,',$raw),
                             'wrong_mode'=>str_replace('fixture_only','live',$raw),
                             'unknown_metadata'=>str_replace('"simulated": true,','"extra": true, "simulated": true,',$raw),
@@ -205,7 +205,7 @@ final class IdentityAdapterChecks
             'P01_kader_mode'=>static function(&$r){$r[0]['mode']='KADER_RECORDED_SUBJECT';$r[0]['account_alias']='kader@example.test';},
             'A01_self_mode'=>static function(&$r){$r[3]['mode']='WARGA_SELF';$r[3]['account_alias']='warga@example.test';},
             'C01_wrong_valid_guardian_alias'=>static function(&$r){$r[4]['account_alias']='other-guardian@example.test';},
-            'C01_self_mode'=>static function(&$r){$r[4]['mode']='WARGA_SELF';$r[4]['account_alias']='warga@example.test';$r[4]['relationship']=null;$r[4]['guardian_identity']=null;},
+            'C01_self_mode'=>static function(&$r){$r[4]['mode']='WARGA_SELF';$r[4]['account_alias']='warga@example.test';$r[4]['relationship']=null;$r[4]['child_identity']=null;},
             'missing_subject'=>static function(&$r){array_pop($r);},
         ];
         foreach($r1mutations as $key=>$mutate){

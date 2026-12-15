@@ -31,7 +31,7 @@ final class CatalogFormat
         $canonical = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
         if ($raw !== $canonical) throw new InvalidArgumentException('Noncanonical or ambiguous fixture JSON.');
         self::exact($data, ['version','simulated','mode','rows']);
-        if ($data['version'] !== 'F2-R1-v2' || $data['simulated'] !== true || $data['mode'] !== 'fixture_only'
+        if ($data['version'] !== 'F2-G1-v3' || $data['simulated'] !== true || $data['mode'] !== 'fixture_only'
             || !is_array($data['rows']) || !array_is_list($data['rows']) || $data['rows'] === []) {
             throw new InvalidArgumentException('Invalid fixture catalog metadata.');
         }

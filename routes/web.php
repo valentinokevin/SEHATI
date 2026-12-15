@@ -69,6 +69,13 @@ Route::post('api/v1/enrollment/complete', [App\Http\Controllers\Api\V1\Enrollmen
 Route::post('api/v1/enrollment/cancel', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'cancel'])->name('api.v1.enrollment.cancel');
 
 Route::prefix('api/v1')->middleware('auth')->group(function () {
+    Route::post('identity/guardian/contexts', [App\Http\Controllers\Api\V1\GuardianApiController::class,'reserve'])->middleware('role:KADER')->name('api.v1.identity.guardian.contexts.store');
+    Route::post('identity/guardian/consents', [App\Http\Controllers\Api\V1\GuardianApiController::class,'consent'])->middleware('role:WARGA')->name('api.v1.identity.guardian.consents.store');
+    Route::post('identity/guardian/verifications', [App\Http\Controllers\Api\V1\GuardianApiController::class,'verify'])->middleware('role:KADER')->name('api.v1.identity.guardian.verifications.store');
+    Route::post('identity/guardian/grants', [App\Http\Controllers\Api\V1\GuardianApiController::class,'complete'])->middleware('role:WARGA')->name('api.v1.identity.guardian.grants.store');
+    Route::post('identity/guardian/contexts/{context}/withdraw', [App\Http\Controllers\Api\V1\GuardianApiController::class,'withdraw'])->middleware('role:WARGA')->whereUuid('context')->name('api.v1.identity.guardian.contexts.withdraw');
+    Route::post('identity/guardian/contexts/{context}/cancel', [App\Http\Controllers\Api\V1\GuardianApiController::class,'cancel'])->middleware('role:KADER')->whereUuid('context')->name('api.v1.identity.guardian.contexts.cancel');
+    Route::post('identity/guardian/consents/{consent}/revoke', [App\Http\Controllers\Api\V1\GuardianApiController::class,'revoke'])->middleware('role:WARGA,KADER')->whereUuid('consent')->name('api.v1.identity.guardian.consents.revoke');
     Route::post('enrollment/pairing/authorize', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'authorizePair'])->middleware('role:KADER')->name('api.v1.enrollment.pairing.authorize');
     Route::post('enrollment/reservation/cancel', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'cancelReservation'])->middleware('role:KADER')->name('api.v1.enrollment.reservation.cancel');
 

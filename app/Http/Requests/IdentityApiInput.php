@@ -43,6 +43,11 @@ final class IdentityApiInput
             'consent' => [['context_id','accepted','policy_version'], ['handoff_token','recorded_decision']],
             'revoke' => [['reason'], ['recorded_withdrawal']],
             'verify' => [['context_id','consent_id','fixture_id'], []],
+            'guardian.reserve' => [['kiosk_id','subject_ref'], []],
+            'guardian.consent' => [['context_id','handoff_token','accepted','policy_version'], []],
+            'guardian.verify' => [['context_id','fixture_id','relationship_confirmed','recorded_decision'], []],
+            'guardian.complete' => [['context_id','confirmed'], []],
+            'guardian.withdraw','guardian.cancel','guardian.revoke' => [['reason'], []],
             'enrollment.start' => [[], []],
             'enrollment.authorize' => [['pairing_id','kiosk_id','subject_ref'], []],
             'enrollment.redeem' => [['pairing_id','pairing_code'], []],
@@ -60,19 +65,19 @@ final class IdentityApiInput
                 'context_id','consent_id','pairing_id' => is_string($v) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $v),
                 'mode' => in_array($v, ['WARGA_SELF','KADER_RECORDED_SUBJECT'], true),
                 'subject_ref','fixture_id' => is_string($v) && preg_match('/^[A-Z][A-Z0-9_]{0,99}$/D', $v),
-                'accepted','recorded_decision','recorded_withdrawal' => is_bool($v),
-                'policy_version' => $v === 'identity-demo-v1',
+                'accepted','recorded_decision','recorded_withdrawal','relationship_confirmed','confirmed' => is_bool($v),
+                'policy_version' => $v === ($operation === 'guardian.consent' ? 'guardian-demo-v1' : 'identity-demo-v1'),
                 'handoff_token' => is_string($v) && strlen($v) > 0 && strlen($v) <= 8192 && preg_match('/^[A-Za-z0-9+\/=]+$/D', $v),
                 'pairing_code' => is_string($v) && preg_match('/^[0-9]{8}$/D', $v),
                 'password','password_confirmation' => is_string($v) && \App\Services\Auth\PasswordInputPolicy::accepts($v),
-                'reason' => in_array($v, $operation === 'cancel' ? IdentityRules::CANCEL_REASONS : IdentityRules::REVOKE_REASONS, true),
+                'reason' => in_array($v, match($operation) {'cancel','guardian.cancel'=>IdentityRules::CANCEL_REASONS,'guardian.revoke'=>['WITHDRAWN','RELATIONSHIP_INVALID'],default=>IdentityRules::REVOKE_REASONS}, true),
                 default => false,
             };
             if (!$valid) throw new IdentityServiceException(422);
         }
         if ($operation === 'reserve' && (($fields['mode'] === 'KADER_RECORDED_SUBJECT') === array_key_exists('participant_user_id', $fields))) throw new IdentityServiceException(422);
         // UUIDs returned by the server are lowercase; normalize only enrollment identifiers.
-        if (str_starts_with($operation,'enrollment.')) foreach (['pairing_id','context_id'] as $key) if (isset($fields[$key])) $fields[$key]=strtolower($fields[$key]);
+        if (str_starts_with($operation,'enrollment.') || str_starts_with($operation,'guardian.')) foreach (['pairing_id','context_id'] as $key) if (isset($fields[$key])) $fields[$key]=strtolower($fields[$key]);
         return $fields;
     }
 }
