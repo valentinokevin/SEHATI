@@ -10,7 +10,11 @@ use App\Models\{Visit, PatientProfile, Kiosk, Appointment, Measurement, EwsAsses
 use App\Policies\{VisitPolicy, PatientProfilePolicy, KioskPolicy, AppointmentPolicy, VisitLinkedPolicy};
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
+    public function register(): void
+    {
+        // Keep the framework middleware identity in route inventory and priority ordering.
+        $this->app->bind(\Illuminate\Session\Middleware\StartSession::class, \App\Http\Middleware\IdentitySerializedStartSession::class);
+    }
     public function boot(): void
     {
         RateLimiter::for('human-login', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));

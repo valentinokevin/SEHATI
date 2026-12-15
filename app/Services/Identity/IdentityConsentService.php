@@ -44,7 +44,7 @@ final class IdentityConsentService
                 'decided_at'=>IdentityRules::stamp($t),'created_at'=>IdentityRules::stamp($t),'updated_at'=>IdentityRules::stamp($t)]);
             IdentityAudit::write($actor,$context,'CONSENT_DECIDED',$id,$t,$policy,$accepted);return $id;
         });
-        $m['bound_actor']=$actor;$m['consent_id']=$id;$r->session()->put(PreVisitContextService::MARKER,$m);
+        $m['bound_actor']=$actor;$m['consent_id']=$id;$this->contexts->bindMarker($r,$m);
         return ['consent_id'=>$id,'accepted'=>$accepted,'purpose'=>IdentityRules::purpose($mode),'guardian_receipt'=>null,'receipt_expires_at'=>null,'next_action'=>!$accepted?'CANCEL_CONTEXT':($mode==='GUARDIAN'?'WAIT_GUARDIAN_MODULE':'VERIFY_IDENTITY'),'simulated'=>true];
     }
     /** Requires the caller's locked context. The initial decision cannot authorize a different subject or actor. */
@@ -71,7 +71,8 @@ final class IdentityConsentService
             $this->contexts->lockBound($r,$m,true);$this->lockConsent($m,$consent);
             $t=now()->timestamp;
             DB::table('consents')->where('id',$consent)->update(['revoked_at'=>IdentityRules::stamp($t),'updated_at'=>IdentityRules::stamp($t)]);
-            IdentityAudit::write($m['bound_actor'],$m['context_id'],'CONSENT_REVOKED',$consent,$t,$reason);return $t;
+            IdentityAudit::write($m['bound_actor'],$m['context_id'],'CONSENT_REVOKED',$consent,$t,$reason);
+            IdentityPendingReconciler::forContextLocked($m['context_id'],$m['bound_actor'],$t,$consent);return $t;
         });
         return ['consent_id'=>$consent,'revoked_at'=>IdentityRules::stamp($t),'simulated'=>true];
     }

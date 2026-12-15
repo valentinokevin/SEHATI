@@ -22,24 +22,29 @@ final class PreVisitContextService
         $u=Auth::guard('web')->user();
         if (!$u instanceof User || !$r->hasSession() || !SessionSecurity::active($r,$u)) throw new IdentityServiceException(401);
         if (!in_array($u->role,[Role::WARGA,Role::KADER],true)) throw new IdentityServiceException(403);
-        // R2 is an internal service-test checkpoint. R3 must provide durable locking
-        // before a non-test caller can use these services.
+        // Nondurable internal service calls remain testing-only.
         if (!$this->durable && !app()->environment('testing')) throw new IdentityServiceException(503);
         if ($this->durable) {
             if (!class_exists(\App\Http\Middleware\IdentitySerializedStartSession::class) || !class_exists(IdentityPersistedSession::class)) throw new IdentityServiceException(503);
             $bound = $r->attributes->get(\App\Http\Middleware\IdentitySerializedStartSession::ATTRIBUTE);
             if (!is_string($bound) || $bound !== $r->session()->getId()) throw new IdentityServiceException(401);
+            \App\Http\Middleware\IdentitySerializedStartSession::assertHeld($bound);
             if (DB::transactionLevel() > 0) {
-                \App\Http\Middleware\IdentitySerializedStartSession::assertHeld($bound);
                 (new IdentityPersistedSession())->assertCurrent($r, $u);
             }
         }
         return $u;
     }
+    public function bindMarker(Request $r,array $m): void
+    {
+        // Store only a digest of the session identifier, never a bearer credential.
+        $m['session_binding']=hash('sha256',$r->session()->getId());
+        $r->session()->put(self::MARKER,$m);
+    }
     public function marker(Request $r, string $context): array
     {
         $u=$this->actor($r); $m=$r->session()->get(self::MARKER);
-        if (!is_array($m) || ($m['context_id']??null)!==$context || ($m['bound_actor']??null)!==(int)$u->id
+        if (!is_array($m) || ($m['session_binding']??null)!==hash('sha256',$r->session()->getId()) || ($m['context_id']??null)!==$context || ($m['bound_actor']??null)!==(int)$u->id
             || !in_array($m['mode']??null,IdentityRules::MODES,true) || !is_string($m['subject_ref']??null)
             || !is_int($m['issuer_id']??null) || !is_int($m['issued_at']??null) || !array_key_exists('participant_id',$m) || ($m['participant_id']!==null&&!is_int($m['participant_id']))) throw new IdentityServiceException(403);
         return $m;
@@ -98,6 +103,8 @@ final class PreVisitContextService
         $previous=$r->session()->get(self::MARKER);
         if (is_array($previous) && (!is_string($previous['context_id']??null) || !Str::isUuid($previous['context_id']) || IdentityTransactions::run(fn()=>DB::table('kiosk_sessions')->where('id',$previous['context_id'])->whereNull('closed_at')->exists()))) throw new IdentityServiceException(409);
         [$m,$token]=IdentityTransactions::run(function()use($r,$u,$kiosk,$mode,$subject,$participant){
+            // Durable session row first, then kiosk/context/users/profiles.
+            if((int)$this->actor($r)->id!==(int)$u->id)throw new IdentityServiceException(403);
             $k=DB::table('kiosks')->where('id',$kiosk)->lockForUpdate()->first();
             if (!$k) throw new IdentityServiceException(403);
             $open=DB::table('kiosk_sessions')->where('kiosk_id',$kiosk)->whereNull('closed_at')->lockForUpdate()->first();
@@ -115,11 +122,11 @@ final class PreVisitContextService
             // Encrypt before commit: encryption failure rolls back reservation.
             $token=$participant===null?null:IdentityHandoff::issue($m);
             DB::table('kiosk_sessions')->insert(['id'=>$m['context_id'],'kiosk_id'=>$kiosk,'opened_by_user_id'=>$issuer,'kind'=>'SCREENING','opened_at'=>IdentityRules::stamp($t),'created_at'=>IdentityRules::stamp($t),'updated_at'=>IdentityRules::stamp($t)]);
-            self::reconcileClosedKioskLocked($kiosk,$issuer,$t);
+            IdentityPendingReconciler::forClosedKioskLocked($kiosk,$issuer,$t);
             IdentityAudit::write($issuer,$m['context_id'],'CONTEXT_RESERVED',$m['context_id'],$t,$mode);
             return [$m,$token];
         });
-        $r->session()->put(self::MARKER,$m+['bound_actor'=>(int)$u->id]);
+        $this->bindMarker($r,$m+['bound_actor'=>(int)$u->id]);
         return ['context_id'=>$m['context_id'],'handoff_token'=>$token,'handoff_expires_at'=>$token===null?null:IdentityRules::stamp($m['issued_at']+IdentityRules::HANDOFF_SECONDS),'simulated'=>true];
     }
     /** Call ONLY inside transaction. Kiosk -> session -> users -> profiles -> assignment; then caller locks consent/verification. */
@@ -149,6 +156,7 @@ final class PreVisitContextService
         $u=$this->actor($r); if($u->role!==Role::KADER) throw new IdentityServiceException(403);
         if (!Str::isUuid($context)||!in_array($reason,IdentityRules::CANCEL_REASONS,true)) throw new IdentityServiceException(422);
         $closed=IdentityTransactions::run(function()use($r,$u,$context,$reason){
+            if((int)$this->actor($r)->id!==(int)$u->id)throw new IdentityServiceException(403);
             $c=DB::table('kiosk_sessions')->where('id',$context)->first(); if(!$c)throw new IdentityServiceException(403);
             $k=DB::table('kiosks')->where('id',$c->kiosk_id)->lockForUpdate()->first();
             $s=DB::table('kiosk_sessions')->where('id',$context)->lockForUpdate()->first();
@@ -164,45 +172,10 @@ final class PreVisitContextService
             $t=now()->timestamp; if($t<IdentityRules::epoch($s->opened_at))throw new IdentityServiceException(409);
             DB::table('kiosk_sessions')->where('id',$context)->update(['closed_by_user_id'=>$actor,'closed_at'=>IdentityRules::stamp($t),'close_reason'=>'CANCELLED','updated_at'=>IdentityRules::stamp($t)]);
             IdentityAudit::write($actor,$context,'CONTEXT_CANCELLED',$context,$t,$reason);
-            self::reconcileContextLocked($context,$actor,$t);return IdentityRules::stamp($t);
+            IdentityPendingReconciler::forContextLocked($context,$actor,$t);return IdentityRules::stamp($t);
         });
         if(($r->session()->get(self::MARKER)['context_id']??null)===$context)$r->session()->forget(self::MARKER);
         return ['context_id'=>$context,'closed_at'=>$closed,'simulated'=>true];
     }
 
-    // R2 bridge: unchanged historical cleanup algorithm, private to this service.
-    // R3 must extract/reconcile it with IdentityPendingReconciler, not duplicate it.
-    // Caller already holds kiosk and context locks; only authorized callers in services.
-    private static function reconcileContextLocked(string $context,int $actor,int $now,?string $consent=null): void
-    {
-        if (DB::transactionLevel() < 1) throw new \LogicException('Cleanup requires transaction.');
-        $s=DB::table('kiosk_sessions')->where('id',$context)->lockForUpdate()->first();
-        if (!$s || $s->kind!=='SCREENING' || $s->patient_profile_id!==null || $s->visit_id!==null || $s->appointment_id!==null
-            || !DB::table('audit_logs')->where('resource_type','kiosk_session')->where('resource_id',$context)->where('correlation_id',$context)->where('action','CONTEXT_RESERVED')->where('actor_user_id',$s->opened_by_user_id)->exists()) return;
-        $cs=DB::table('consents')->where('kiosk_session_id',$context)->whereIn('purpose',['IDENTITY','GUARDIAN'])->whereNull('patient_profile_id')->whereNull('visit_id');
-        if ($consent!==null) $cs->where('id',$consent);
-        if ($s->closed_at===null) $cs->whereNotNull('revoked_at');
-        $ids=$cs->orderBy('id')->lockForUpdate()->pluck('id')->all();
-        if (!$ids) return;
-        $rows=DB::table('identity_verifications')->where('kiosk_session_id',$context)->whereIn('consent_id',$ids)
-            ->whereNull('consumed_at')->whereNull('patient_profile_id')->whereIn('status',['PENDING','VERIFIED'])
-            ->where('expires_at','<=',IdentityRules::stamp($now))->orderBy('id')->lockForUpdate()->get();
-        foreach($rows as $v){
-            $change=IdentityRules::elapsedState($v->status,false,$now,IdentityRules::epoch($v->expires_at));
-            if ($change===null) continue;
-            DB::table('identity_verifications')->where('id',$v->id)->update($change+['updated_at'=>IdentityRules::stamp($now)]);
-            IdentityAudit::write($actor,$context,'VERIFICATION_EXPIRED',$v->id,$now,$change['outcome_code']??'EXPIRED');
-        }
-    }
-    // Bounded, opportunistic cleanup of prior closed pre-visit contexts at an authorized new reservation.
-    // Never clears kiosk occupancy, linked clinical rows or unexpired attempts.
-    private static function reconcileClosedKioskLocked(int $kiosk,int $actor,int $now): void
-    {
-        if (DB::transactionLevel()<1) throw new \LogicException('Cleanup requires transaction.');
-        $ids=DB::table('kiosk_sessions as s')->where('s.kiosk_id',$kiosk)->whereNotNull('s.closed_at')->where('s.kind','SCREENING')
-            ->whereNull('s.patient_profile_id')->whereNull('s.visit_id')->whereNull('s.appointment_id')
-            ->whereExists(function($q)use($now){$q->selectRaw('1')->from('identity_verifications as v')->whereColumn('v.kiosk_session_id','s.id')->whereNull('v.consumed_at')->whereNull('v.patient_profile_id')->whereIn('v.status',['PENDING','VERIFIED'])->where('v.expires_at','<=',IdentityRules::stamp($now));})
-            ->orderBy('s.id')->limit(50)->pluck('s.id');
-        foreach($ids as $id) self::reconcileContextLocked($id,$actor,$now);
-    }
 }
