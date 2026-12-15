@@ -13,12 +13,13 @@ final class IdentityIpThrottle
 {
     public function handle(Request $request,Closure $next): Response
     {
-        if (!$request->isMethod('POST') || !$request->is('api/v1/identity/*')) return $next($request);
+        if (!$request->isMethod('POST') || !$request->is('api/v1/identity/*','api/v1/enrollment/*')) return $next($request);
+        $namespace=$request->is('api/v1/enrollment/*')?'enrollment:ip:':'ip:';
         $ip=$request->ip();
         $packed=is_string($ip)?inet_pton($ip):false;
         if ($packed===false) return $this->failure(503);
         if (strlen($packed)===16 && substr($packed,0,12)===str_repeat("\0",10)."\xff\xff") $packed=substr($packed,12);
-        try { $retry=IdentityRateLimit::charge('ip:'.hash('sha256',$packed),60); }
+        try { $retry=IdentityRateLimit::charge($namespace.hash('sha256',$packed),60); }
         catch (\Throwable) { return $this->failure(503); }
         if ($retry!==null) return $this->failure(429,$retry);
         return $next($request);

@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['nik','password','password_confirmation','current_password']);
+        $exceptions->dontFlash(['nik','password','password_confirmation','current_password','pairing_code','pairing_id']);
         // The same-origin human JSON API and bearer-only technical API never
         // fall back to HTML error pages or login redirects on exceptions.
         $exceptions->shouldRenderJsonWhen(fn (\Illuminate\Http\Request $request) =>
