@@ -95,3 +95,23 @@ No domain endpoint was activated.
 
 See `F1_4_6_SECURITY.md` for the local security acceptance record.
 Remote CI and real-browser domain API integration remain pending.
+
+
+## R4 — Authenticated synthetic identity HTTP candidate
+
+This section supersedes the identity-only placeholder statements above; all other domain and technical endpoints retain their existing 501 behavior after authorization. Local candidate only, subject to guarded runtime tests and owner acceptance. No frontend or deployment change.
+
+| POST /api/v1/identity/... | Role | Required JSON fields | Optional JSON fields | Success |
+|---|---|---|---|---|
+| contexts | KADER | kiosk_id, mode, subject_ref | participant_user_id (required for WARGA_SELF, forbidden for KADER_RECORDED_SUBJECT) | 201 |
+| contexts/{context}/cancel | KADER | reason | none | 200 |
+| consents | WARGA, KADER | context_id, accepted, policy_version | handoff_token (WARGA_SELF), recorded_decision (required true for Kader) | 201 |
+| consents/{consent}/revoke | WARGA, KADER | reason=WITHDRAWN | recorded_withdrawal (required true for original Kader recorder) | 200 |
+| verifications | WARGA, KADER | context_id, consent_id, fixture_id | none | 201 verified |
+
+- All five routes use the web guard, role restrictions, CSRF, F1.4 idle controls and R3 serialized encrypted database sessions. Guests, Dokter and unauthorized subjects are denied. Exact canonical catalog and linked Warga profiles are checked; A01 remains an accountless Kader subject. Only WARGA_SELF and KADER_RECORDED_SUBJECT are accepted. Guardian flow, real identity input, account creation, patient linking, registration, clinical operations and guest enrollment remain deferred. POST /api/v1/patients still returns 501 after authorization.
+- Raw JSON object, UTF-8 application/json (optional charset=utf-8), max 16,384 bytes. Reject non-JSON (415), oversize (413), query parameters, duplicate names (including escaped equivalents), nested values, unknown fields, wrong types, noncanonical fixture keys and unsupported modes/policy (422). UUID path constraints return 404; no coercion or form/query merge. Policy identity-demo-v1 only. Explicit accepted boolean (including decline). Cancellation reasons LOST_HANDOFF, DECLINED, ABANDONED, SESSION_LOST. No guardian policy or relationship input.
+- Shared IP counter 60/60s across identity routes before authentication; reserve 5/60s per actor, verify 10/60s per actor. 429 Retry-After; counter/lock failure fails closed. No extra IP charge at controller. Retain existing F1.4 and technical bearer boundaries.
+- Handoff is encrypted, intended-account/context/subject-bound, single decision under DB lock, valid strictly less than 300 seconds. Before consent it is NOT bound to a preselected recipient session ID: the intended authenticated account's first valid session consumes it. Other accounts cannot consume it; subsequent replay cannot bind a second session. The consent marker is bound to the actual recipient session and rotation invalidates its use for verification. Withdrawal remains independently authorized for the original consenter/recorder; no automatic context adoption. Restricted guest pairing is a separate R6 contract.
+- Verification is simulated, valid strictly less than 900 seconds, with no patient link or consumption grant in R4. Successful result: data.verification_id, status, outcome_code, expires_at, masked_profile (null), next_action, simulated and message. Failed simulated outcomes NOT_FOUND/MISMATCH/OCR_FAILED return 422 with safe result and message/errors; TIMEOUT/UNAVAILABLE return 503 with safe result. Never return raw NIK, OCR, profile demographics, credentials or SQL diagnostics. Reserve may return handoff_token only to authorized issuer; conflict may provide recoverable_context_id only to assigned Kader after provenance checks. Treat handoff token as confidential. All responses no-store. Error statuses 401,403,404,409,419,422,429,503 retain semantics.
+- Candidate inventory: 75 application routes, 23 human JSON endpoints (13 POST), two technical POST and one health endpoint. No master changes; no deployment or clinical acceptance.
