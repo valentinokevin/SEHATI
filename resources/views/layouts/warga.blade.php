@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" @auth data-sehati-session-page="true" @endauth>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -205,7 +205,8 @@
 
     <footer class="sehati-kiosk-footer">
         <div class="mx-auto" style="max-width: 1060px;">
-            @yield('footer_text', '© 2026 SEHATI - Smart Telehealth Kiosk Berbasis IoT untuk Skrining Kesehatan Mandiri di Posyandu Pedesaan')
+            <div>@yield('footer_text', '© 2026 SEHATI - Smart Telehealth Kiosk Berbasis IoT untuk Skrining Kesehatan Mandiri di Posyandu Pedesaan')</div>
+            <div class="mt-1 text-muted" style="font-size: 0.72rem;">Demonstrasi akademik. Gunakan data sintetis saja. Bukan layanan medis nyata.</div>
         </div>
     </footer>
 
