@@ -1,0 +1,57 @@
+{
+    "version": "F2-G1-v3",
+    "simulated": true,
+    "mode": "fixture_only",
+    "rows": [
+        {
+            "subject_ref": "P01",
+            "synthetic_identity": "0000000000000001",
+            "mode": "WARGA_SELF",
+            "account_alias": "warga@example.test",
+            "relationship": null,
+            "child_identity": null,
+            "guardian_subject_ref": null
+        },
+        {
+            "subject_ref": "P02",
+            "synthetic_identity": "0000000000000002",
+            "mode": "WARGA_SELF",
+            "account_alias": "warga-p02@example.test",
+            "relationship": null,
+            "child_identity": null,
+            "guardian_subject_ref": null
+        },
+        {
+            "subject_ref": "P03",
+            "synthetic_identity": "0000000000000003",
+            "mode": "WARGA_SELF",
+            "account_alias": "warga-p03@example.test",
+            "relationship": null,
+            "child_identity": null,
+            "guardian_subject_ref": null
+        },
+        {
+            "subject_ref": "A01",
+            "synthetic_identity": "0000000000000101",
+            "mode": "KADER_RECORDED_SUBJECT",
+            "account_alias": "kader@example.test",
+            "relationship": null,
+            "child_identity": null,
+            "guardian_subject_ref": null
+        },
+        {
+            "subject_ref": "C01",
+            "synthetic_identity": "0000000000000201",
+            "mode": "GUARDIAN",
+            "account_alias": "warga@example.test",
+            "relationship": "MOTHER",
+            "child_identity": {
+                "synthetic_identity": "0000000000000201",
+                "name": "Demo Child C01",
+                "birth_date": "2019-05-01",
+                "sex": "F"
+            },
+            "guardian_subject_ref": "P01"
+        }
+    ]
+}

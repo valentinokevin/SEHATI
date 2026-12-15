@@ -1,0 +1,718 @@
+{
+  "ck_devices_01": {
+    "record": "device",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_devices_02": {
+    "record": "device",
+    "changes": {
+      "device_type": "INVALID"
+    }
+  },
+  "ck_devices_03": {
+    "record": "device",
+    "changes": {
+      "simulated": false
+    }
+  },
+  "ck_patient_health_profiles_01": {
+    "record": "health",
+    "changes": {
+      "version": 0
+    }
+  },
+  "ck_patient_health_profiles_02": {
+    "record": "health",
+    "changes": {
+      "conditions": "{}"
+    }
+  },
+  "ck_patient_health_profiles_03": {
+    "record": "health",
+    "changes": {
+      "routine_medications": "{}"
+    }
+  },
+  "ck_patient_health_profiles_04": {
+    "record": "health",
+    "changes": {
+      "allergies": "{}"
+    }
+  },
+  "ck_patient_health_profiles_05": {
+    "record": "health",
+    "changes": {
+      "special_conditions": "{}"
+    }
+  },
+  "ck_patient_health_profiles_06": {
+    "record": "health",
+    "changes": {
+      "oxygen_target_min": "99.00",
+      "oxygen_target_max": "95.00"
+    }
+  },
+  "ck_doctor_availability_slots_01": {
+    "record": "availability",
+    "changes": {
+      "end_at": "2026-12-14T13:31:00+07:00"
+    }
+  },
+  "ck_doctor_availability_slots_02": {
+    "record": "availability",
+    "changes": {
+      "start_at": "2026-12-14T12:00:00+07:00",
+      "end_at": "2026-12-14T12:30:00+07:00"
+    }
+  },
+  "ck_doctor_availability_slots_03": {
+    "record": "availability",
+    "changes": {
+      "start_at": "2026-12-13T13:00:00+07:00",
+      "end_at": "2026-12-13T13:30:00+07:00"
+    }
+  },
+  "ck_users_01": {
+    "record": "w",
+    "changes": {
+      "role": "INVALID"
+    }
+  },
+  "ck_patient_profiles_01": {
+    "record": "patient",
+    "changes": {
+      "sex": "X"
+    }
+  },
+  "ck_kiosks_01": {
+    "record": "kiosk",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_kiosks_02": {
+    "record": "kiosk",
+    "changes": {
+      "connectivity": "INVALID"
+    }
+  },
+  "ck_visits_01": {
+    "record": "visit",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_visits_02": {
+    "record": "visit",
+    "changes": {
+      "status": "IN_PROGRESS",
+      "started_at": null
+    }
+  },
+  "ck_visits_03": {
+    "record": "visit",
+    "changes": {
+      "status": "COMPLETED",
+      "started_at": "2026-12-11T06:00:00+00:00",
+      "completed_at": null
+    }
+  },
+  "ck_visits_04": {
+    "record": "visit",
+    "changes": {
+      "status": "CANCELLED",
+      "cancelled_at": null
+    }
+  },
+  "ck_visits_05": {
+    "record": "visit",
+    "changes": {
+      "status": "CANCELLED",
+      "started_at": "2026-12-11T06:00:00+00:00",
+      "cancelled_at": "2026-12-11T05:00:00+00:00",
+      "cancellation_reason": "synthetic"
+    }
+  },
+  "ck_visits_06": {
+    "record": "visit",
+    "changes": {
+      "screening_plan": "[]"
+    }
+  },
+  "ck_appointments_01": {
+    "record": "booking",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_appointments_02": {
+    "record": "booking",
+    "changes": {
+      "end_at": "2026-12-14T13:31:00+07:00"
+    }
+  },
+  "ck_appointments_03": {
+    "record": "booking",
+    "changes": {
+      "service_date": "2026-12-15"
+    }
+  },
+  "ck_appointments_04": {
+    "record": "booking",
+    "changes": {
+      "booked_at": "2026-12-14T14:00:00+07:00"
+    }
+  },
+  "ck_appointments_05": {
+    "record": "booking",
+    "changes": {
+      "joined_at": null
+    }
+  },
+  "ck_appointments_06": {
+    "record": "booking",
+    "changes": {
+      "status": "COMPLETED",
+      "completed_at": null
+    }
+  },
+  "ck_appointments_07": {
+    "record": "booking",
+    "changes": {
+      "status": "CANCELLED",
+      "joined_at": null,
+      "cancelled_at": null
+    }
+  },
+  "ck_appointments_08": {
+    "record": "booking",
+    "changes": {
+      "status": "NO_SHOW",
+      "joined_at": null,
+      "no_show_at": "2026-12-14T13:09:00+07:00"
+    }
+  },
+  "ck_appointments_09": {
+    "record": "booking",
+    "changes": {
+      "status": "BOOKED"
+    }
+  },
+  "ck_kiosk_sessions_01": {
+    "record": "session",
+    "changes": {
+      "kind": "INVALID"
+    }
+  },
+  "ck_kiosk_sessions_02": {
+    "record": "session",
+    "changes": {
+      "kind": "CONSULTATION"
+    }
+  },
+  "ck_kiosk_sessions_03": {
+    "record": "session",
+    "changes": {
+      "patient_profile_id": null
+    }
+  },
+  "ck_kiosk_sessions_04": {
+    "record": "session",
+    "changes": {
+      "closed_by_user_id": null
+    }
+  },
+  "ck_kiosk_sessions_05": {
+    "record": "session",
+    "changes": {
+      "close_reason": "HANDOVER",
+      "handover_note": null
+    }
+  },
+  "ck_consents_01": {
+    "record": "screeningConsent",
+    "changes": {
+      "purpose": "INVALID"
+    }
+  },
+  "ck_consents_02": {
+    "record": "screeningConsent",
+    "changes": {
+      "consenter_capacity": "INVALID"
+    }
+  },
+  "ck_consents_03": {
+    "record": "screeningConsent",
+    "changes": {
+      "consenter_user_id": null
+    }
+  },
+  "ck_consents_04": {
+    "record": "screeningConsent",
+    "changes": {
+      "accepted": false
+    }
+  },
+  "ck_consents_05": {
+    "record": "screeningConsent",
+    "changes": {
+      "revoked_at": "2026-12-11T05:00:00+00:00"
+    }
+  },
+  "ck_identity_verifications_01": {
+    "record": "verification",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_identity_verifications_02": {
+    "record": "verification",
+    "changes": {
+      "method": "INVALID"
+    }
+  },
+  "ck_identity_verifications_03": {
+    "record": "verification",
+    "changes": {
+      "expires_at": "2026-12-11T06:16:00+00:00"
+    }
+  },
+  "ck_identity_verifications_04": {
+    "record": "verification",
+    "changes": {
+      "verified_at": "2026-12-11T06:15:00+00:00"
+    }
+  },
+  "ck_identity_verifications_05": {
+    "record": "verification",
+    "changes": {
+      "verified_at": null
+    }
+  },
+  "ck_identity_verifications_06": {
+    "record": "verification",
+    "changes": {
+      "consumed_at": "2026-12-11T06:15:00+00:00"
+    }
+  },
+  "ck_patient_guardians_01": {
+    "record": "guardian",
+    "changes": {
+      "revoked_at": "2026-12-11T05:00:00+00:00",
+      "revocation_reason": "synthetic"
+    }
+  },
+  "ck_visit_symptoms_01": {
+    "record": "symptom",
+    "changes": {
+      "revision": 0
+    }
+  },
+  "ck_visit_symptoms_02": {
+    "record": "symptom",
+    "changes": {
+      "onset_at": "2026-12-11T07:00:00+00:00"
+    }
+  },
+  "ck_visit_symptoms_03": {
+    "record": "symptom",
+    "changes": {
+      "symptoms": "[]"
+    }
+  },
+  "ck_visit_symptoms_04": {
+    "record": "symptom",
+    "changes": {
+      "danger_signs": "[]"
+    }
+  },
+  "ck_measurements_01": {
+    "record": "m2",
+    "changes": {
+      "source": "INVALID"
+    }
+  },
+  "ck_measurements_02": {
+    "record": "m2",
+    "changes": {
+      "quality": "INVALID",
+      "error_reason": "synthetic"
+    }
+  },
+  "ck_measurements_03": {
+    "record": "m2",
+    "changes": {
+      "value": null
+    }
+  },
+  "ck_measurements_04": {
+    "record": "m2",
+    "changes": {
+      "quality": "RETRY_REQUIRED",
+      "error_reason": null
+    }
+  },
+  "ck_measurements_05": {
+    "record": "m2",
+    "changes": {
+      "quality": "UNAVAILABLE",
+      "error_reason": "synthetic"
+    }
+  },
+  "ck_measurements_06": {
+    "record": "m2",
+    "changes": {
+      "device_id": null
+    }
+  },
+  "ck_measurements_07": {
+    "record": "m2",
+    "changes": {
+      "source": "MANUAL",
+      "recorded_by_user_id": null
+    }
+  },
+  "ck_measurements_08": {
+    "record": "m2",
+    "changes": {
+      "prior_event_id": {
+        "ref": "m2",
+        "key": "id"
+      }
+    }
+  },
+  "ck_measurements_09": {
+    "record": "m2",
+    "changes": {
+      "payload_hash": "not-a-hash"
+    }
+  },
+  "ck_ews_assessments_01": {
+    "record": "assessment2",
+    "changes": {
+      "revision": 0
+    }
+  },
+  "ck_ews_assessments_02": {
+    "record": "assessment2",
+    "changes": {
+      "completeness": "INVALID"
+    }
+  },
+  "ck_ews_assessments_03": {
+    "record": "assessment2",
+    "changes": {
+      "evaluation_status": "INVALID"
+    }
+  },
+  "ck_ews_assessments_04": {
+    "record": "assessment2",
+    "changes": {
+      "level": "INVALID"
+    }
+  },
+  "ck_ews_assessments_05": {
+    "record": "assessment2",
+    "changes": {
+      "evaluation_status": "NOT_EVALUATED"
+    }
+  },
+  "ck_ews_assessments_06": {
+    "record": "assessment2",
+    "changes": {
+      "level": "GREEN"
+    }
+  },
+  "ck_ews_assessments_07": {
+    "record": "assessment2",
+    "changes": {
+      "input_snapshot": "[]"
+    }
+  },
+  "ck_ews_assessments_08": {
+    "record": "assessment2",
+    "changes": {
+      "missing_data": "{}"
+    }
+  },
+  "ck_ews_assessments_09": {
+    "record": "assessment2",
+    "changes": {
+      "clinical_validation": true
+    }
+  },
+  "ck_ews_findings_01": {
+    "record": "finding",
+    "changes": {
+      "level": "INVALID"
+    }
+  },
+  "ck_ews_findings_02": {
+    "record": "finding",
+    "changes": {
+      "evidence_snapshot": "[]"
+    }
+  },
+  "ck_assistance_requests_01": {
+    "record": "resolvedHelp",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_assistance_requests_02": {
+    "record": "resolvedHelp",
+    "changes": {
+      "acknowledged_at": null
+    }
+  },
+  "ck_assistance_requests_03": {
+    "record": "resolvedHelp",
+    "changes": {
+      "resolved_at": null
+    }
+  },
+  "ck_assistance_requests_04": {
+    "record": "resolvedHelp",
+    "changes": {
+      "resolution_note": null
+    }
+  },
+  "ck_assistance_requests_05": {
+    "record": "resolvedHelp",
+    "changes": {
+      "resolved_at": "2026-12-11T05:00:00+00:00"
+    }
+  },
+  "ck_assistance_requests_06": {
+    "record": "resolvedHelp",
+    "changes": {
+      "acknowledged_at": "2026-12-11T05:00:00+00:00"
+    }
+  },
+  "ck_assistance_requests_07": {
+    "record": "resolvedHelp",
+    "changes": {
+      "payload_hash": "bad"
+    }
+  },
+  "ck_consultation_records_01": {
+    "record": "consultation",
+    "changes": {
+      "revision": 0
+    }
+  },
+  "ck_consultation_records_02": {
+    "record": "consultation",
+    "changes": {
+      "simulated": false
+    }
+  },
+  "ck_doctor_reviews_01": {
+    "record": "review",
+    "changes": {
+      "revision": 0
+    }
+  },
+  "ck_doctor_reviews_02": {
+    "record": "review",
+    "changes": {
+      "status": "INVALID",
+      "completed_at": null
+    }
+  },
+  "ck_doctor_reviews_03": {
+    "record": "review",
+    "changes": {
+      "revision": 3
+    }
+  },
+  "ck_doctor_reviews_04": {
+    "record": "review",
+    "changes": {
+      "prior_review_id": {
+        "ref": "review",
+        "key": "id"
+      },
+      "revision": 3,
+      "revision_reason": "synthetic"
+    }
+  },
+  "ck_doctor_reviews_05": {
+    "record": "review",
+    "changes": {
+      "status": "IN_REVIEW",
+      "started_at": null,
+      "completed_at": null
+    }
+  },
+  "ck_doctor_reviews_06": {
+    "record": "review",
+    "changes": {
+      "completed_at": null
+    }
+  },
+  "ck_prescriptions_01": {
+    "record": "rx",
+    "changes": {
+      "version": 0
+    }
+  },
+  "ck_prescriptions_02": {
+    "record": "rx",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_prescriptions_03": {
+    "record": "rx",
+    "changes": {
+      "version": 3
+    }
+  },
+  "ck_prescriptions_04": {
+    "record": "rx",
+    "changes": {
+      "prior_prescription_id": {
+        "ref": "rx",
+        "key": "id"
+      },
+      "version": 3,
+      "revision_reason": "synthetic"
+    }
+  },
+  "ck_prescriptions_05": {
+    "record": "rx",
+    "changes": {
+      "issued_at": null
+    }
+  },
+  "ck_prescriptions_06": {
+    "record": "rx",
+    "changes": {
+      "status": "DRAFT"
+    }
+  },
+  "ck_prescriptions_07": {
+    "record": "rx",
+    "changes": {
+      "status": "CANCELLED"
+    }
+  },
+  "ck_prescriptions_08": {
+    "record": "rx",
+    "changes": {
+      "status": "CANCELLED",
+      "cancelled_at": "2026-12-11T05:00:00+00:00",
+      "cancellation_reason": "synthetic"
+    }
+  },
+  "ck_prescriptions_09": {
+    "record": "rx",
+    "changes": {
+      "simulated": false
+    }
+  },
+  "ck_prescription_items_01": {
+    "record": "item",
+    "changes": {
+      "line_number": 0
+    }
+  },
+  "ck_referrals_01": {
+    "record": "referral",
+    "changes": {
+      "status": "INVALID"
+    }
+  },
+  "ck_referrals_02": {
+    "record": "referral",
+    "changes": {
+      "status": "RESOLVED"
+    }
+  },
+  "ck_referrals_03": {
+    "record": "referral",
+    "changes": {
+      "status": "RESOLVED",
+      "resolved_at": "2026-12-11T05:00:00+00:00",
+      "resolution_note": "synthetic"
+    }
+  },
+  "ck_referrals_04": {
+    "record": "referral",
+    "changes": {
+      "simulated": false
+    }
+  },
+  "ck_synchronization_records_01": {
+    "record": "sync",
+    "changes": {
+      "sync_status": "LOCAL_SAVED"
+    }
+  },
+  "ck_synchronization_records_02": {
+    "record": "sync",
+    "changes": {
+      "rme_status": "INVALID"
+    }
+  },
+  "ck_synchronization_records_03": {
+    "record": "sync",
+    "changes": {
+      "attempt_count": -1
+    }
+  },
+  "ck_synchronization_records_04": {
+    "record": "sync",
+    "changes": {
+      "rme_attempt_count": -1
+    }
+  },
+  "ck_synchronization_records_05": {
+    "record": "sync",
+    "changes": {
+      "payload_hash": "bad"
+    }
+  },
+  "ck_synchronization_records_06": {
+    "record": "sync",
+    "changes": {
+      "sync_status": "SYNCED",
+      "synced_at": null
+    }
+  },
+  "ck_synchronization_records_07": {
+    "record": "sync",
+    "changes": {
+      "sync_status": "FAILED",
+      "error_code": null
+    }
+  },
+  "ck_synchronization_records_08": {
+    "record": "sync",
+    "changes": {
+      "rme_status": "ACCEPTED"
+    }
+  },
+  "ck_synchronization_records_09": {
+    "record": "sync",
+    "changes": {
+      "rme_status": "FAILED",
+      "rme_error_code": null
+    }
+  },
+  "ck_audit_logs_01": {
+    "record": "humanAudit",
+    "changes": {
+      "actor_type": "DEVICE"
+    }
+  },
+  "ck_audit_logs_02": {
+    "record": "humanAudit",
+    "changes": {
+      "metadata": "[]"
+    }
+  }
+}

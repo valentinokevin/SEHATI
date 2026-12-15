@@ -1,6 +1,7 @@
 # Environment files and secrets
 .env*
 !/.env.example
+/auth.json
 
 /vendor/
 /node_modules/

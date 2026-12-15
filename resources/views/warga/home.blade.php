@@ -28,7 +28,7 @@
                 <div class="alert alert-warning d-inline-block mb-0">Akun aktif saat ini bukan role WARGA.</div>
             @endif
         @else
-            <a href="{{ route('login') }}" class="btn sehati-btn-primary px-5 py-3 d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 1.05rem;">
+            <a href="{{ route('warga.login') }}" class="btn sehati-btn-primary px-5 py-3 d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 1.05rem;">
                 <span>Aktifkan Layanan Kios</span>
                 <span aria-hidden="true">&rarr;</span>
             </a>
