@@ -60,8 +60,23 @@ Route::get('/dokter/history/show', [App\Http\Controllers\Web\HistoryController::
 Route::get('/dokter/profile/edit', [App\Http\Controllers\Web\DoctorProfileController::class,'show'])->middleware(['auth','role:DOKTER'])->name('dokter.profile.edit');
 
 // JSON endpoints for same-origin Blade/Fetch. Session + CSRF from web middleware.
+// Restricted enrollment guest routes: explicit guest-only durable controller checks, not a new guard.
+Route::post('api/v1/enrollment/pairing/start', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'start'])->name('api.v1.enrollment.pairing.start');
+Route::post('api/v1/enrollment/pairing/redeem', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'redeem'])->name('api.v1.enrollment.pairing.redeem');
+Route::post('api/v1/enrollment/consent', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'consent'])->name('api.v1.enrollment.consent');
+Route::post('api/v1/enrollment/verify', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'verify'])->name('api.v1.enrollment.verify');
+Route::post('api/v1/enrollment/complete', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'complete'])->name('api.v1.enrollment.complete');
+Route::post('api/v1/enrollment/cancel', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'cancel'])->name('api.v1.enrollment.cancel');
+
 Route::prefix('api/v1')->middleware('auth')->group(function () {
-    Route::post('identity/verifications', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('enrollment/pairing/authorize', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'authorizePair'])->middleware('role:KADER')->name('api.v1.enrollment.pairing.authorize');
+    Route::post('enrollment/reservation/cancel', [App\Http\Controllers\Api\V1\EnrollmentApiController::class,'cancelReservation'])->middleware('role:KADER')->name('api.v1.enrollment.reservation.cancel');
+
+    Route::post('identity/contexts', [App\Http\Controllers\Api\V1\IdentityApiController::class,'reserve'])->middleware('role:KADER')->name('api.v1.identity.contexts.store');
+    Route::post('identity/contexts/{context}/cancel', [App\Http\Controllers\Api\V1\IdentityApiController::class,'cancel'])->middleware('role:KADER')->whereUuid('context')->name('api.v1.identity.contexts.cancel');
+    Route::post('identity/consents', [App\Http\Controllers\Api\V1\IdentityApiController::class,'consent'])->middleware('role:WARGA,KADER')->name('api.v1.identity.consents.store');
+    Route::post('identity/consents/{consent}/revoke', [App\Http\Controllers\Api\V1\IdentityApiController::class,'revoke'])->middleware('role:WARGA,KADER')->whereUuid('consent')->name('api.v1.identity.consents.revoke');
+    Route::post('identity/verifications', [App\Http\Controllers\Api\V1\IdentityApiController::class,'verify'])->middleware('role:WARGA,KADER')->name('api.v1.identity.verifications.store');
     Route::post('patients', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
     Route::post('visits', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':start,create');
     Route::post('visits/{visit}/symptoms', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,symptoms');

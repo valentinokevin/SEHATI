@@ -1,0 +1,107 @@
+{
+    "version": "F2-R1-v2",
+    "simulated": true,
+    "mode": "fixture_only",
+    "rows": [
+        {
+            "case_key": "P01_OK",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000001",
+                "name": "Siti Aminah",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P02_OK",
+            "subject_ref": "P02",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000002",
+                "name": "Warga Demo Hijau",
+                "birth_date": null,
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P03_OK",
+            "subject_ref": "P03",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000003",
+                "name": "Sugeno",
+                "birth_date": null,
+                "sex": "M"
+            }
+        },
+        {
+            "case_key": "A01_OK",
+            "subject_ref": "A01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000101",
+                "name": "Demo Adult A01",
+                "birth_date": "1990-01-15",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P01_NOT_FOUND",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000099",
+                "name": "Siti Aminah",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P01_MISMATCH",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000001",
+                "name": "Demo Mismatch P01",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P01_NO_TEXT",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": null
+        },
+        {
+            "case_key": "P01_TIMEOUT",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000001",
+                "name": "Siti Aminah",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "P01_UNAVAILABLE",
+            "subject_ref": "P01",
+            "method": "MOCK_OCR",
+            "extracted": {
+                "synthetic_identity": "0000000000000001",
+                "name": "Siti Aminah",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "case_key": "C01_GUARDIAN",
+            "subject_ref": "C01",
+            "method": "GUARDIAN",
+            "extracted": null
+        }
+    ]
+}
