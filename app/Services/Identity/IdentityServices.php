@@ -10,7 +10,7 @@ use App\Integrations\Dukcapil\MockDukcapilProvider;
 /** Explicit composition root; no container bindings/routes modified in F2.1.3. */
 final readonly class IdentityServices
 {
-    private function __construct(public PreVisitContextService $contexts,public IdentityConsentService $consents,public IdentityVerificationService $verification,public IdentityPreActivationLifecycle $lifecycle) {}
+    private function __construct(public PreVisitContextService $contexts,public IdentityConsentService $consents,public IdentityVerificationService $verification,public IdentityPreActivationLifecycle $lifecycle,public ExistingPatientService $existingPatients) {}
     public static function make(bool $durable = false): self
     {
         if(!$durable && !app()->environment('testing'))throw new IdentityServiceException(503);
@@ -20,6 +20,6 @@ final readonly class IdentityServices
         catch(\Throwable){throw new IdentityServiceException(503);}
         $contexts=new PreVisitContextService($registry,$durable);$consents=new IdentityConsentService($contexts);
         $verification=new IdentityVerificationService($registry,$contexts,$consents,new MockOcrProvider($registry),new MockDukcapilProvider($registry));
-        return new self($contexts,$consents,$verification,new IdentityPreActivationLifecycle($contexts));
+        return new self($contexts,$consents,$verification,new IdentityPreActivationLifecycle($contexts),new ExistingPatientService($registry,$contexts,$verification));
     }
 }
