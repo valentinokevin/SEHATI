@@ -1,0 +1,43 @@
+{
+    "version": "F2-R1-v2",
+    "simulated": true,
+    "mode": "fixture_only",
+    "rows": [
+        {
+            "subject_ref": "P01",
+            "identity": {
+                "synthetic_identity": "0000000000000001",
+                "name": "Siti Aminah",
+                "birth_date": "1968-05-12",
+                "sex": "F"
+            }
+        },
+        {
+            "subject_ref": "P02",
+            "identity": {
+                "synthetic_identity": "0000000000000002",
+                "name": "Warga Demo Hijau",
+                "birth_date": null,
+                "sex": "F"
+            }
+        },
+        {
+            "subject_ref": "P03",
+            "identity": {
+                "synthetic_identity": "0000000000000003",
+                "name": "Sugeno",
+                "birth_date": null,
+                "sex": "M"
+            }
+        },
+        {
+            "subject_ref": "A01",
+            "identity": {
+                "synthetic_identity": "0000000000000101",
+                "name": "Demo Adult A01",
+                "birth_date": "1990-01-15",
+                "sex": "F"
+            }
+        }
+    ]
+}

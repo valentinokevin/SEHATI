@@ -1,0 +1,39 @@
+{
+    "version": "F2-R1-v2",
+    "simulated": true,
+    "mode": "fixture_only",
+    "rows": [
+        {
+            "case_key": "P01_OK",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "P02_OK",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "P03_OK",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "A01_OK",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "P01_NOT_FOUND",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "P01_MISMATCH",
+            "behavior": "LOOKUP"
+        },
+        {
+            "case_key": "P01_TIMEOUT",
+            "behavior": "TIMEOUT"
+        },
+        {
+            "case_key": "P01_UNAVAILABLE",
+            "behavior": "UNAVAILABLE"
+        }
+    ]
+}
