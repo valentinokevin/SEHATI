@@ -393,7 +393,7 @@
     "auth": true,
     "group": "web",
     "guest": false,
-    "history": false,
+    "history": true,
     "method": "GET",
     "name": "warga.profile.edit",
     "resource": null,
@@ -1176,5 +1176,31 @@
     "technical": null,
     "throttle": false,
     "uri": "api/v1/identity/guardian/consents/{consent}/revoke"
+  },
+  {
+    "auth": true,
+    "group": "web",
+    "guest": false,
+    "history": true,
+    "method": "GET",
+    "name": "api.v1.patients.health-profile.show",
+    "resource": null,
+    "role": "WARGA",
+    "technical": null,
+    "throttle": false,
+    "uri": "api/v1/patients/{patient}/health-profile"
+  },
+  {
+    "auth": true,
+    "group": "web",
+    "guest": false,
+    "history": false,
+    "method": "POST",
+    "name": "api.v1.screening.symptoms.validate",
+    "resource": null,
+    "role": "WARGA",
+    "technical": null,
+    "throttle": false,
+    "uri": "api/v1/screening/symptoms/validate"
   }
 ]

@@ -150,3 +150,32 @@ Owner-approved GD-01–GD-20; executable candidate pending runtime and repositor
 ### F2.2.3 local acceptance evidence (G4-B)
 
 The preceding Guardian contract is now locally implemented and owner-accepted as a bounded automated runtime baseline: 389 PHP tests / 17,714 assertions, 28 JS tests, Vite build PASS; 90 application routes, 32 authenticated human JSON routes (22 POST), and six restricted guest POST routes verified by the local suite. `patient_guardians.verified_at` records Kader verification, while grant creation and proof consumption record Warga completion. Historical SELF/A01/guest restrictions continue to apply to their own endpoints; the dedicated Guardian routes do not expand ordinary login eligibility. See [Guardian verification acceptance and residual coverage](F2_2_3_GUARDIAN_VERIFICATION.md). Local checkpoint authorization is not publication, browser/clinical/production acceptance, or deployment approval. Remote CI and integration remain pending.
+
+## F2.3.1–F2.3.5 · Patient health context (local candidate, 2026-12-16)
+
+The preceding G4-B publication status is historical. Guardian PR #8 merged to `1b964ed8b04cf194d088438393c1c40fd9ef3876`. Main CI run `49609454846` passed 389 PHP tests with 17,717 assertions, 28 JS tests and Vite. The owner authorized the Peer Review exception. There was no independent approval. The [Guardian coverage limits](F2_2_3_GUARDIAN_VERIFICATION.md) remain open. See the [F2.3 decision and verification record](F2_3_PATIENT_HEALTH_CONTEXT.md) for evidence and the activation boundary.
+
+Both routes use same-origin `web`, `auth`, `role:WARGA`, serialized encrypted database sessions, a current persisted account and a 900-second idle limit. A guest pairing or device token confers no human authority. Each route allows 10 requests per actor per 60 seconds at the handler. A shared early limit covers 60 requests per peer IP per 60 seconds including unauthorized traffic. PostgreSQL holds operational counters only. Send no query parameters. Responses are private with `Cache-Control: no-store, private` and `Pragma: no-cache`. API errors are JSON even without Accept.
+
+### GET `/api/v1/patients/{patient}/health-profile`
+
+Route `api.v1.patients.health-profile.show` requires a UUID, an empty body and `history.reauth` (password confirmation younger than 300 seconds). Supply an independently authorized patient locator. Direct self or an active verified guardian of the approved child may read. A syntactically valid absent or out-of-scope UUID yields the same 403. The latest version alone is returned. Nothing is created on a miss.
+
+HTTP 200 has exactly `{"data":{"patient_id":"<uuid>","health_profile":null,"allowed_actions":["VIEW_HEALTH_PROFILE"],"simulated":true}}` when no version exists. Otherwise `health_profile` is an object with exactly `version` (integer), `conditions`, `routine_medications`, `allergies`, `special_conditions` (each string array or null), `is_pregnant`, `is_postpartum` (each boolean or null) and `recorded_at` (UTC with seconds and Z). Unknown, false and an empty array remain distinct. No identity details, oxygen targets, notes, provenance or write action are returned.
+
+### POST `/api/v1/screening/symptoms/validate`
+
+Route `api.v1.screening.symptoms.validate` requires CSRF via a header and no history proof. It accepts a nonempty raw JSON object, up to 16,384 bytes, `application/json` with optional UTF-8 charset. Duplicates including escaped equivalents, unknown keys, coercions and form substitution are rejected. The validator neither selects a patient nor loads history. All seven keys are optional and individually nullable.
+
+| Key | Non-null values in F2-SYMPTOMS-v1 |
+|---|---|
+| `chief_complaint`, `duration_text` | Nonblank text up to 500 and 120 Unicode characters respectively, without control or format codes |
+| `onset_at` | Real calendar timestamp `YYYY-MM-DDTHH:mm:ss`, optional 1–6 fractional digits, mandatory Z or numeric ±HH:mm through 14:00, no later than server observation |
+| `severity` | MILD, MODERATE, SEVERE |
+| `condition_change` | IMPROVING, UNCHANGED, WORSENING |
+| `symptoms` | Object allowing cold_sweat, shortness_of_breath, acute_chest_pain, acute_radiating_chest_pain, acute_abdominal_pain |
+| `danger_signs` | Object allowing the same five codes plus reported_danger_signs, unresponsive, severe_breathing_difficulty, central_cyanosis, active_seizure, heavy_bleeding, persistent_severe_headache, vision_changes |
+
+Map values may only be true, false or null. Empty maps and missing keys imply no per-code answers. Aggregate answers are never expanded. Do not send identifiers, Kader observations, consent, timestamps of recording, role, diagnosis, evaluation or treatment. HTTP 200 is exactly `{"data":{"valid":true,"persisted":false,"simulated":true}}`. It confirms structure only. No echo, draft, clinical assessment, permanent symptoms or consent follows.
+
+Errors carry a bounded `message`. Invalid payloads use 422 with `errors.request`, excessive size 413, unsupported media 415, failed CSRF 419, missing or expired authentication 401, forbidden scope 403, required history 403 with `code=REAUTH_REQUIRED`, malformed UUID 404, state or lock conflict 409, exhaustion 429 with `Retry-After`, unavailable safeguards 503 and unexpected failures 500. Early limits and middleware may reject before the handler. Authorized generic patient, Visit and Visit symptom actions remain 501. There is no public profile mutation, list, routine consent or screening activation here. Candidate inventory is 92 application routes, 34 authenticated human JSON (11 GET and 23 POST), six restricted guest POST and two technical POST.
