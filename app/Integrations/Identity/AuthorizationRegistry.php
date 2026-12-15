@@ -16,7 +16,7 @@ final class AuthorizationRegistry
         'P02' => ['0000000000000002', 'WARGA_SELF', 'warga-p02@example.test', null],
         'P03' => ['0000000000000003', 'WARGA_SELF', 'warga-p03@example.test', null],
         'A01' => ['0000000000000101', 'KADER_RECORDED_SUBJECT', 'kader@example.test', null],
-        'C01' => ['0000000000000201', 'GUARDIAN', 'guardian-f2@example.test', 'MOTHER'],
+        'C01' => ['0000000000000201', 'GUARDIAN', 'warga@example.test', 'MOTHER'],
     ];
 
     private array $subjects = [];
@@ -26,7 +26,7 @@ final class AuthorizationRegistry
         if (count($rows) !== count(self::SUBJECTS)) throw new InvalidArgumentException('Invalid synthetic subject set.');
         $identities = [];
         foreach (CatalogFormat::unique($rows, 'subject_ref') as $ref => $row) {
-            CatalogFormat::exact($row, ['subject_ref','synthetic_identity','mode','account_alias','relationship','guardian_identity']);
+            CatalogFormat::exact($row, ['subject_ref','synthetic_identity','mode','account_alias','relationship','child_identity','guardian_subject_ref']);
             $id = $row['synthetic_identity'];
             $mode = $row['mode'];
             $alias = $row['account_alias'];
@@ -39,10 +39,10 @@ final class AuthorizationRegistry
                 throw new InvalidArgumentException('Invalid synthetic eligibility catalog.');
             }
             if ($mode === 'GUARDIAN') {
-                if (!is_array($row['guardian_identity'])) throw new InvalidArgumentException('Missing synthetic child identity.');
-                $child = IdentityData::fromArray($row['guardian_identity'], $today);
-                if ($child->syntheticIdentity !== $id) throw new InvalidArgumentException('Child identity mismatch.');
-            } elseif ($row['guardian_identity'] !== null) throw new InvalidArgumentException('Unexpected child identity.');
+                if (!is_array($row['child_identity'])) throw new InvalidArgumentException('Missing synthetic child identity.');
+                $child = IdentityData::fromArray($row['child_identity'], $today);
+                if ($child->syntheticIdentity !== $id || $row['guardian_subject_ref'] !== 'P01' || $child->name !== 'Demo Child C01' || $child->birthDate !== '2019-05-01' || $child->sex !== 'F' || $row['child_identity'] !== ['synthetic_identity'=>$id,'name'=>'Demo Child C01','birth_date'=>'2019-05-01','sex'=>'F']) throw new InvalidArgumentException('Child identity mismatch.');
+            } elseif ($row['child_identity'] !== null || $row['guardian_subject_ref'] !== null) throw new InvalidArgumentException('Unexpected child identity.');
             $identities[$id] = true;
             $this->subjects[$ref] = $row;
         }
