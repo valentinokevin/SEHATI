@@ -234,3 +234,23 @@ This section supersedes earlier 501 statements for exactly three routes. See [th
 - On commit, 201 returns `data.event_id`, `data.status=accepted`, `data.quality` and `simulated=true`. Current authorization is mandatory for 200 duplicate. A conflict returns 409, invalid input 422, too large 413, unsupported content type 415, invalid credentials 401, forbidden scope 403, throttled 429 with Retry-After and unavailable protection 503. A lost response permits retransmitting the identical event. Keep the original event ID and immutable values.
 - GET `/api/v1/visits/{visit}/measurements` and GET `/api/v1/visits/{visit}/validation` return private no-store active workflow progress. Only the first can include values and derived BMI for bound self or the assigned active doctor. Kader receives status only. Dokter cannot use validation. Warga requires a current durable session and binding. No implicit guardian or historical access. Measurement completeness has no effect on Visit status.
 - Sync, replacement attempts, manual fallback, EWS and downstream decisions remain outside this activation.
+
+## F3.3 managed measurements and Kader assistance
+
+All human routes below enforce same-origin session authentication, CSRF on POST, resource and role checks, durable session and private no-store responses. Send a JSON object with the listed fields and no extras. UUID fields are lowercase. See [F3.3 checkpoint](F3_3_CHECKPOINT.md) for the legacy boundary and timeout operation.
+
+| Method and path | Scope | JSON fields or behavior |
+|---|---|---|
+| POST `/api/v1/visits/{visit}/measurement-attempts` | Bound Warga or assigned Kader | `request_id` UUID, `device_id` positive integer, `group`. Returns attempt ID, number (0–2), state and UTC deadline. Reuse the same UUID to retry the start request after uncertain delivery. |
+| POST `/api/v1/iot/measurements` | Existing scoped simulated Device bearer | F3.2 envelope plus `retry_attempt_id` for each managed event. For a pair, `acquisition_id` equals the attempt ID. Submitted values and event IDs retain F3.2 rules. The server supplies `prior_event_id`. |
+| GET `/api/v1/visits/{visit}/validation` | Existing Warga/Kader scope | Adds latest attempt state per group. Deadlines are exclusive. |
+| POST `/api/v1/visits/{visit}/manual-measurements` | Assigned Kader | `request_id` UUID, `group`, `reason` equal to `SENSOR_EXHAUSTED`, and `values` object mapping the group's exact parameter keys to decimal strings in their canonical units. A pair requires both readings. Returns 201 or 200 on identical replay. |
+| POST `/api/v1/visits/{visit}/assistance` | Owned or assigned open Visit | `request_id` UUID and `reason` equal to `REQUEST_KADER`. Can be requested during PENDING without sensor data or booking. |
+| GET `/api/v1/kiosks/{kiosk}/assistance` | Assigned Kader | Up to 100 REQUESTED or ACKNOWLEDGED requests with IDs, reason, status and request time. |
+| POST `/api/v1/kiosks/{kiosk}/assistance` | Assigned Kader | `request_id` from the inbox and `action` equal to `ACKNOWLEDGE` or `RESOLVE`. The server records the actor and timestamp. |
+
+Groups are `BLOOD_PRESSURE`, `PULSE_OXIMETER`, `temperature`, `weight` and `height`. No additional attempt is allowed after success or exhaustion. A late new event receives 409. A previously committed exact event can still receive 200 with current authority. Follow the deadline and wait for reconciliation before requesting a retry after silence. Preserve separate event IDs for separate components and use a new request UUID for each new attempt.
+
+A managed pair becomes effective only when both lineage heads belong to the same successful sensor attempt or the same atomic Kader manual submission. While the pair is incomplete, a withheld technically VALID component appears as missing in validation and is omitted from detailed measurements. Failure and exhaustion outcomes still appear with null values. The incomplete acquisition family is reported separately. Historical sensor events retain their original quality. F3.2 legacy projection remains compatible.
+
+Screening withdrawal, cancellation, and release close outstanding attempts as `CANCELLED` under the screening transaction. This state records an audit entry and preserves existing events. It creates neither an unavailable measurement nor an assistance request. Subsequent device submissions still require current screening authority.

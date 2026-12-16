@@ -119,13 +119,17 @@ Route::prefix('api/v1')->middleware('auth')->group(function () {
     Route::post('visits/{visit}/symptoms', App\Http\Controllers\Api\V1\ScreeningController::class)
         ->whereUuid('visit')->middleware('role:WARGA')->name('api.v1.f31.symptoms');
     Route::post('patients', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::post('visits/{visit}/measurement-attempts', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])
+        ->defaults('measurement_action', 'open')->middleware(['role:WARGA,KADER', AuthorizeResource::class.':visit,view']);
+    Route::post('kiosks/{kiosk}/assistance', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])
+        ->defaults('measurement_action', 'transition')->middleware(['role:KADER', AuthorizeResource::class.':kiosk,assistance']);
     Route::get('visits/{visit}/measurements', [App\Http\Controllers\Api\V1\MeasurementController::class, 'measurements'])->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
     Route::get('visits/{visit}/validation', [App\Http\Controllers\Api\V1\MeasurementController::class, 'validation'])->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,view');
-    Route::post('visits/{visit}/manual-measurements', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:KADER')->middleware(AuthorizeResource::class.':visit,manualMeasurement');
+    Route::post('visits/{visit}/manual-measurements', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])->defaults('measurement_action', 'manual')->middleware('role:KADER')->middleware(AuthorizeResource::class.':visit,manualMeasurement');
     Route::get('visits/{visit}/ews', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
-    Route::post('visits/{visit}/assistance', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,assistance');
+    Route::post('visits/{visit}/assistance', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])->defaults('measurement_action', 'request')->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,assistance');
     Route::get('visits/{visit}/review', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,readReview');
-    Route::get('kiosks/{kiosk}/assistance', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:KADER')->middleware(AuthorizeResource::class.':kiosk,assistance');
+    Route::get('kiosks/{kiosk}/assistance', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])->defaults('measurement_action', 'list')->middleware('role:KADER')->middleware(AuthorizeResource::class.':kiosk,assistance');
     Route::get('slots', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
     Route::post('appointments', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':booking,book');
     Route::get('appointments/{appointment}/session', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,DOKTER')->middleware(AuthorizeResource::class.':appointment,session');

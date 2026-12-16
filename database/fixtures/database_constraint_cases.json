@@ -714,5 +714,60 @@
     "changes": {
       "metadata": "[]"
     }
+  },
+  "ck_retry_group": {
+    "record": "attempt",
+    "changes": {
+      "measurement_group": ""
+    }
+  },
+  "ck_retry_number": {
+    "record": "attempt",
+    "changes": {
+      "attempt_number": 3
+    }
+  },
+  "ck_retry_status": {
+    "record": "attempt",
+    "changes": {
+      "status": "INVALID",
+      "finished_at": "2026-12-11T06:00:10+00:00"
+    }
+  },
+  "ck_retry_deadline": {
+    "record": "attempt",
+    "changes": {
+      "deadline_at": "2026-12-11T06:00:31+00:00"
+    }
+  },
+  "ck_retry_finished": {
+    "record": "attempt",
+    "changes": {
+      "finished_at": "2026-12-11T06:00:05+00:00"
+    }
+  },
+  "ck_retry_completion_time": {
+    "record": "attempt",
+    "changes": {
+      "status": "FAILED",
+      "finished_at": "2026-12-11T06:00:30+00:00"
+    }
+  },
+  "ck_retry_timeout_time": {
+    "record": "attempt",
+    "changes": {
+      "status": "TIMED_OUT",
+      "finished_at": "2026-12-11T06:00:29+00:00"
+    }
+  },
+  "ck_measurement_retry_source": {
+    "record": "m2",
+    "changes": {
+      "source": "MANUAL",
+      "retry_attempt_id": {
+        "ref": "attempt",
+        "key": "id"
+      }
+    }
   }
 }

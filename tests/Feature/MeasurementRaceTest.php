@@ -156,6 +156,7 @@ final class MeasurementRaceTest extends MeasurementScenario
         $this->travel(61)->seconds();
         $this->accept();
         $this->send($this->w, $this->endpoint('start'), ['context_id' => $this->id, 'expected_version' => 1])->assertOk();
+        DB::table('visits')->where('id', $this->visit)->update(['managed_measurements' => false]);
         $new = $this->sample('diastolic', ['acquisition_id' => $old['acquisition_id']]);
         self::assertSame([403, 403], $this->contend('kiosks', 'id', $this->kiosk,
             [$this->technical($new), $this->technical($old, true)]));

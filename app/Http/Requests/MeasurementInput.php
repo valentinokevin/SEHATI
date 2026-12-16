@@ -27,7 +27,7 @@ final class MeasurementInput
             Guard::require(preg_match($pattern, $raw, $m, 0, $offset) === 1);
             $offset += strlen($m[0]);
             $key = json_decode($m[1]);
-            Guard::require(in_array($key, [...self::REQUIRED, 'kiosk_id', 'acquisition_id', 'error_code'], true)
+            Guard::require(in_array($key, [...self::REQUIRED, 'kiosk_id', 'acquisition_id', 'retry_attempt_id', 'error_code'], true)
                 && !array_key_exists($key, $fields));
             $v = $m[2];
             if ($key === 'value') {
@@ -41,7 +41,7 @@ final class MeasurementInput
             }
         } while ($m[3] === ',');
         Guard::require($offset === strlen($raw) && !array_diff(self::REQUIRED, array_keys($fields)));
-        foreach (['event_id', 'visit_id', 'acquisition_id'] as $key) {
+        foreach (['event_id', 'visit_id', 'acquisition_id', 'retry_attempt_id'] as $key) {
             if (isset($fields[$key])) {
                 Guard::require(Str::isUuid($fields[$key]));
                 $fields[$key] = strtolower($fields[$key]);
@@ -73,7 +73,7 @@ final class MeasurementInput
         return $fields;
     }
 
-    private static function decimal(string $raw): string
+    public static function decimal(string $raw): string
     {
         Guard::require(preg_match('/^(-?)([0-9]{1,8})(?:\.([0-9]{1,4})0*)?$/D', $raw, $m) === 1);
         $value = $m[2].'.'.str_pad($m[3] ?? '', 4, '0');

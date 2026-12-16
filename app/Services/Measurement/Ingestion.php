@@ -75,7 +75,8 @@ final class Ingestion
             'source' => 'SIMULATED', 'method' => 'SIMULATED_'.$device->device_type->value,
             'quality' => $data['quality'], 'error_reason' => $data['error_code'] ?? null,
         ];
-        $row['payload_hash'] = hash('sha256', json_encode(['v1', $device->kiosk_id, $row], JSON_THROW_ON_ERROR));
+        $identity = isset($data['retry_attempt_id']) ? $row + ['retry_attempt_id' => $data['retry_attempt_id']] : $row;
+        $row['payload_hash'] = hash('sha256', json_encode(['v1', $device->kiosk_id, $identity], JSON_THROW_ON_ERROR));
         // Look up replay evidence only inside this authorized scope.
         // The global PK handles collisions elsewhere as generic conflicts.
         $existing = DB::table('measurements')->where('id', $row['id'])
@@ -83,7 +84,9 @@ final class Ingestion
         if ($existing) {
             Guard::require(hash_equals($existing->payload_hash, $row['payload_hash']), 409);
         } else {
-            self::checkAttempt($row);
+            Guard::require(isset($data['retry_attempt_id']) || !$g->visit->managed_measurements, 409);
+            $attempt = Attempts::claim($row, $data['retry_attempt_id'] ?? null, $received);
+            self::checkAttempt($row, $attempt?->id);
             DB::table('measurements')->insert($row + ['received_at' => gmdate('c', $received)]);
             DB::table('audit_logs')->insert([
                 'actor_type' => 'DEVICE', 'actor_device_id' => $device->id,
@@ -91,6 +94,9 @@ final class Ingestion
                 'resource_id' => $row['id'], 'correlation_id' => $g->session->id,
                 'occurred_at' => now()->toIso8601String(), 'metadata' => '{"simulated":true}',
             ]);
+            if ($attempt) {
+                Attempts::result($g, $attempt);
+            }
         }
         Guard::require($token->expires_at->gt(now()), 401);
 
@@ -98,10 +104,10 @@ final class Ingestion
     }
 
     // The Visit lock serializes different event IDs. A pair reserves both slots.
-    private static function checkAttempt(array $row): void
+    private static function checkAttempt(array $row, ?string $attempt): void
     {
         $p = $row['parameter'];
-        $visit = DB::table('measurements')->where('visit_id', $row['visit_id']);
+        $visit = DB::table('measurements')->where('visit_id', $row['visit_id'])->where('retry_attempt_id', $attempt);
         Guard::require(!(clone $visit)->where('parameter', $p)->exists(), 409);
         $pair = Catalog::pair($p);
         if (!$pair) {
@@ -112,7 +118,7 @@ final class Ingestion
         foreach ($members as $member) {
             Guard::require($member->visit_id === $row['visit_id'] && $member->device_id === $row['device_id'], 403);
             Guard::require(in_array($member->parameter, $pair, true) && $member->source === $row['source']
-                && $member->method === $row['method'] && strtotime($member->measured_at) === strtotime($row['measured_at']), 409);
+                && $member->retry_attempt_id === $attempt && $member->method === $row['method'] && strtotime($member->measured_at) === strtotime($row['measured_at']), 409);
         }
         Guard::require($visit->whereIn('parameter', $pair)->count() === $members->count(), 409);
     }

@@ -1371,5 +1371,31 @@
     "technical": null,
     "throttle": false,
     "uri": "api/v1/visits/{visit}/cancel"
+  },
+  {
+    "auth": true,
+    "group": "web",
+    "guest": false,
+    "history": false,
+    "method": "POST",
+    "name": null,
+    "resource": "visit,view",
+    "role": "WARGA,KADER",
+    "technical": null,
+    "throttle": false,
+    "uri": "api/v1/visits/{visit}/measurement-attempts"
+  },
+  {
+    "auth": true,
+    "group": "web",
+    "guest": false,
+    "history": false,
+    "method": "POST",
+    "name": null,
+    "resource": "kiosk,assistance",
+    "role": "KADER",
+    "technical": null,
+    "throttle": false,
+    "uri": "api/v1/kiosks/{kiosk}/assistance"
   }
 ]

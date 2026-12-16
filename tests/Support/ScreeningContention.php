@@ -23,7 +23,7 @@ trait ScreeningContention
                 $worker = new Process([PHP_BINARY, base_path('tests/Support/screening_worker.php')], base_path());
                 $workers[] = $worker;
                 $worker->setInput(json_encode(['cookie' => $b['cookie'] ?? null, 'csrf' => $b['csrf'] ?? null, 'bearer' => $b['bearer'] ?? null, 'uri' => self::BASE.$uri, 'body' => $body,
-                    'review_database' => $this->reviewDatabase ?? null, 'at' => now()->timestamp, 'advance' => $request[3] ?? 0], JSON_THROW_ON_ERROR));
+                    'review_database' => $this->reviewDatabase ?? null, 'at' => now()->timestamp + ($request[4] ?? 0), 'advance' => $request[3] ?? 0], JSON_THROW_ON_ERROR));
                 $worker->setTimeout(15)->start();
                 $deadline = hrtime(true) + 6_000_000_000;
                 $blocked = false;

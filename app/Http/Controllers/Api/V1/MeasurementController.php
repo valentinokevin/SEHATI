@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Requests\MeasurementAction;
 use App\Services\Identity\IdentityServiceException;
-use App\Services\Measurement\{Ingestion, Progress};
+use App\Services\Measurement\{Ingestion, Progress, Workflow};
 use App\Services\Patient\PatientServiceException as Guard;
 use Illuminate\Http\{JsonResponse, Request};
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,14 @@ final class MeasurementController
     public function validation(Request $request, Progress $progress): JsonResponse
     {
         return $this->respond(fn () => $progress->read($request, false));
+    }
+
+    public function workflow(Request $request, Workflow $workflow): JsonResponse
+    {
+        $operation = $request->route()->defaults['measurement_action'];
+
+        return $this->respond(fn () => $workflow->run($request, $operation,
+            $operation === 'list' ? [] : MeasurementAction::parse($request, $operation)));
     }
 
     private function respond(callable $operation): JsonResponse

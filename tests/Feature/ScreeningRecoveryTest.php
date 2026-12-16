@@ -54,7 +54,7 @@ final class ScreeningRecoveryTest extends ScreeningScenario
         }
         self::assertSame($this->id, collect($d['withdrawal_locators'])->firstWhere('purpose', 'SCREENING')['kiosk_session_id']);
         $this->send($fresh, $this->withdraw(), ['reason' => 'WITHDRAWN'])->assertOk();
-        $this->send($fresh, $this->endpoint('assistance'), [])->assertStatus(501);
+        $this->send($fresh, $this->endpoint('assistance'), [])->assertUnprocessable();
     }
 
     public function test_decline_exhaustion(): void
@@ -112,7 +112,7 @@ final class ScreeningRecoveryTest extends ScreeningScenario
         }
         $this->send($this->w, $this->withdraw(), $body, ['HTTP_X_FORWARDED_FOR' => '192.0.2.91'])->assertStatus(429)->assertHeader('Retry-After', '60');
         $this->send($this->w, self::READ)->assertOk();
-        $this->send($this->w, $this->endpoint('assistance'), [])->assertStatus(501);
+        $this->send($this->w, $this->endpoint('assistance'), [])->assertUnprocessable();
         $this->travel(60)->seconds();
         $this->send($this->w, $this->withdraw(), $body)->assertOk();
     }
