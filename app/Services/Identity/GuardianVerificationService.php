@@ -73,7 +73,7 @@ final class GuardianVerificationService
         $t=now()->timestamp;$date=IdentityRules::serviceDate($issued);
         $day=DB::table('kiosk_service_days')->where('kiosk_id',$k->id)->where('service_date',$date)->lockForUpdate()->first();
         $t=now()->timestamp;
-        if($k->status!=='ACTIVE'||!$day||$day->screening_enabled!==true||$t<$issued||IdentityRules::serviceDate($t)!==$date
+        if($k->status!=='ACTIVE'||!$day||$day->screening_enabled!==true || $day->closure_reason!==null||$t<$issued||IdentityRules::serviceDate($t)!==$date
             ||!IdentityRules::screeningHours($issued)||($admission&&!IdentityRules::screeningHours($t)))throw new IdentityServiceException(409);
     }
     /** Lock kiosk then context; require dedicated durable provenance. */

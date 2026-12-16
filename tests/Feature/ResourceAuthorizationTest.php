@@ -221,8 +221,8 @@ final class ResourceAuthorizationTest extends TestCase
         $this->getJson('/api/v1/visits/not-a-uuid/ews')->assertNotFound();
         $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements', ['role'=>'KADER'])->assertForbidden();
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions', ['role'=>'DOKTER'])->assertForbidden();
-        $this->postJson('/api/v1/visits',['patient_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(501);
-        $this->postJson('/api/v1/visits',['patient_id'=>$this->otherP->id,'kiosk_id'=>$this->kiosk->id])->assertForbidden();
+        $this->postJson('/api/v1/visits',['patient_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
+        $this->postJson('/api/v1/visits',['patient_id'=>$this->otherP->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
         $this->postJson('/api/v1/appointments',['visit_id'=>$this->v->id,'slot_id'=>1])->assertStatus(501);
         $this->postJson('/api/v1/appointments',['visit_id'=>$this->otherV->id,'slot_id'=>1])->assertForbidden();
         $this->postJson('/api/v1/appointments',['visit_id'=>'bad'])->assertUnprocessable();

@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Check F2.3 body limits before the framework's JSON normalization.
         $middleware->prepend(App\Http\Middleware\PatientIpThrottle::class);
+        $middleware->prepend(App\Http\Middleware\ScreeningThrottle::class);
         $middleware->append(App\Http\Middleware\IdentityIpThrottle::class);
         $middleware->alias([
             'role' => App\Http\Middleware\RequireRole::class,

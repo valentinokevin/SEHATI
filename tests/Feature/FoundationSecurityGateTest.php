@@ -77,7 +77,7 @@ final class FoundationSecurityGateTest extends TestCase
 
     public function test_exact_application_route_inventory_and_middleware_boundaries(): void
     {
-        $router=app('router'); $expected=$this->inventory(); $this->assertCount(92,$expected);
+        $router=app('router'); $expected=$this->inventory(); $this->assertCount(105,$expected);
         $routes=Route::getRoutes()->getRoutes();
         $seen=[];
         foreach ($expected as $e) {
@@ -118,7 +118,7 @@ final class FoundationSecurityGateTest extends TestCase
             $guard=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeTechnicalRequest::class.':')));
             $this->assertSame($e['technical']===null?[]:[AuthorizeTechnicalRequest::class.':'.($e['technical']===Tokens::MEASURE?'measurement':'sync')],$guard);
         }
-        $this->assertCount(92,$seen);
+        $this->assertCount(105,$seen);
         $restricted=array_values(array_filter($expected,fn($e)=>($e['restricted_guest']??false)===true));
         $this->assertCount(6,$restricted);
         foreach($restricted as $e){$this->assertFalse($e['auth']);$this->assertNull($e['role']);$this->assertSame('POST',$e['method']);}
@@ -133,8 +133,8 @@ final class FoundationSecurityGateTest extends TestCase
     }
     public function test_all_thirty_four_human_json_endpoints_reject_guest_without_accept_header(): void
     {
-        $rows=$this->apiRows(); $this->assertCount(34,$rows);
-        $this->assertCount(11,array_filter($rows,fn($r)=>$r['method']==='GET'));
+        $rows=$this->apiRows(); $this->assertCount(47,$rows);
+        $this->assertCount(13,array_filter($rows,fn($r)=>$r['method']==='GET'));
         $this->assertCount(2,array_filter($this->inventory(),fn($r)=>$r['technical']!==null && $r['method']==='POST'));
         foreach ($rows as $r) $this->jsonError($this->call($r['method'],$this->path($r)),401);
         $this->get('/login')->assertOk(); $this->get('/warga/home')->assertOk();
@@ -160,6 +160,8 @@ final class FoundationSecurityGateTest extends TestCase
                     $res=$this->get($this->path($r));
                     $this->jsonError($res,403);
                     $res->assertJsonPath('code','REAUTH_REQUIRED');
+                } elseif (str_starts_with((string)$r['name'],'api.v1.f31.')) {
+                    $this->jsonError($this->call($r['method'],$this->path($r)),$r['history']?403:401);
                 } elseif ($r['name']==='api.v1.screening.symptoms.validate') {
                     // Array sessions cannot authorize sensitive F2.3 operations.
                     $this->jsonError($this->post($this->path($r)),401);
@@ -181,7 +183,7 @@ final class FoundationSecurityGateTest extends TestCase
         $w=$this->account(); $this->get('/login')->assertOk(); $this->retainCookie();
         $this->post('/warga/login',PortalLoginFixture::payload($w,self::PASSWORD)+['_token'=>session()->token()])->assertRedirect('/dashboard');
         $this->retainCookie();
-        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(23,$posts);
+        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(34,$posts);
         foreach ($posts as $r) $this->jsonError($this->post($this->path($r),[]),419);
         foreach ($this->inventory() as $r) if(($r['restricted_guest']??false)===true)$this->jsonError($this->post($this->path($r),[]),419);
         $this->jsonError($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>'incorrect']),419);
@@ -246,7 +248,8 @@ final class FoundationSecurityGateTest extends TestCase
     {
         $w=$this->account(); $other=$this->account(); [,,$v]=$this->graph($w); [,,$foreign]=$this->graph($other);
         $this->login($w);
-        foreach (['symptoms','assistance'] as $action) {
+        foreach ([$v,$foreign] as $target) $this->jsonError($this->post('/api/v1/visits/'.$target->id.'/symptoms',[]),401);
+        foreach (['assistance'] as $action) {
             $this->placeholder($this->post('/api/v1/visits/'.$v->id.'/'.$action,[]));
             $this->jsonError($this->post('/api/v1/visits/'.$foreign->id.'/'.$action,[]),403);
         }
@@ -265,7 +268,10 @@ final class FoundationSecurityGateTest extends TestCase
         $assignment=KaderAssignmentFactory::new()->create(['user_id'=>$kader->id,'kiosk_id'=>$k->id]);
         $this->login($kader);
         $urls=['/api/v1/visits/'.$v->id.'/manual-measurements','/api/v1/visits/'.$v->id.'/symptoms','/api/v1/visits/'.$v->id.'/assistance'];
-        foreach ($urls as $url) $this->placeholder($this->post($url,[]));
+        foreach ($urls as $url) {
+            if (str_ends_with($url,'/symptoms')) $this->jsonError($this->post($url,[]),403);
+            else $this->placeholder($this->post($url,[]));
+        }
         $this->placeholder($this->get('/api/v1/kiosks/'.$k->id.'/assistance'));
         $assignment->forceFill(['is_active'=>false])->save();
         foreach ($urls as $url) $this->jsonError($this->post($url,[]),403);

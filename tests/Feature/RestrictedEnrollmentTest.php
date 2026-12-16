@@ -57,6 +57,8 @@ final class RestrictedEnrollmentTest extends TestCase
                 $this->pairs=array_values(array_unique($this->pairs));$this->users=array_values(array_unique($this->users));$this->sessions=array_values(array_unique($this->sessions));
                 $limiter=new RateLimiter(Cache::store('database'));
                 $scopes=['enrollment:ip:'.hash('sha256',inet_pton('127.0.0.1')),'ip:'.hash('sha256',inet_pton('127.0.0.1'))];
+                // The paired guest probes POST /visits, charged before authentication.
+                $scopes[]='f31:ip:'.hash('sha256',inet_pton('127.0.0.1'));
                 foreach($this->sessions as $sid)$scopes[]='enrollment:session:'.hash('sha256',$sid);
                 foreach($this->pairs as $id)$scopes[]='enrollment:context:'.hash('sha256',$id);
                 foreach($this->users as $uid)$scopes[]='enrollment:actor:'.$uid;
