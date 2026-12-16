@@ -58,4 +58,17 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.sehatiClearSessionStorage === 'function') {
+        window.sehatiClearSessionStorage();
+    } else {
+        Object.keys(sessionStorage).forEach(k => {
+            if (k.startsWith('sehati_')) sessionStorage.removeItem(k);
+        });
+    }
+});
+</script>
+@endpush
 @endsection

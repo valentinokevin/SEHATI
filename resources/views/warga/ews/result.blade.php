@@ -7,9 +7,9 @@
         ? route('warga.sync.status')
         : url('/warga/sync/status');
 
-    $doctorStatusUrl = \Illuminate\Support\Facades\Route::has('warga.doctor.status')
-        ? route('warga.doctor.status')
-        : url('/warga/doctor/status');
+    $doctorStatusUrl = \Illuminate\Support\Facades\Route::has('warga.review.status')
+        ? route('warga.review.status')
+        : url('/warga/review/status');
 
     $telemedChooseUrl = \Illuminate\Support\Facades\Route::has('warga.telemedicine.choose')
         ? route('warga.telemedicine.choose')

@@ -23,7 +23,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="fw-bold" style="color: #0B4F4A;">Integrasi Verifikasi API Dukcapil</span>
+                    <span class="fw-bold" style="color: #0B4F4A;">Integrasi Simulasi Verifikasi API Dukcapil (Mode Simulasi)</span>
                     <span class="badge rounded-pill" style="background-color: #D1FADF; color: #027A48; font-size: 0.7rem;">&#9679; Terhubung</span>
                 </div>
                 <small class="text-secondary">Pilih metode pengisian identitas otomatis dari server Dukcapil Kemendagri:</small>
@@ -71,7 +71,7 @@
     </div>
 
     {{-- Kartu Formulir Utama (W04) --}}
-    <form id="wargaRegisterForm" action="{{ route('warga.profile.confirm') }}" method="GET" class="bg-white rounded-4 p-4 p-lg-5" style="border: 1px solid #E3ECEA; box-shadow: 0 4px 16px rgba(0,0,0,0.02);">
+    <div id="wargaRegisterForm" class="bg-white rounded-4 p-4 p-lg-5" style="border: 1px solid #E3ECEA; box-shadow: 0 4px 16px rgba(0,0,0,0.02);">
         <div id="dukcapilVerifiedAlert" class="alert alert-success d-none rounded-3 py-2 px-3 small mb-4">
             <strong>&#10003; Terverifikasi API Dukcapil:</strong> Data kependudukan berhasil disinkronkan. Silakan periksa kembali dan lengkapi nomor HP.
         </div>
@@ -168,7 +168,7 @@
                 </div>
             </div>
         </div>
-    </form>
+    </div>
 
     {{-- Baris Tombol Bawah --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-2">

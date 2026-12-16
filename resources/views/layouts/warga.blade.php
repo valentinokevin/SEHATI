@@ -209,7 +209,26 @@
             <div class="mt-1 text-muted" style="font-size: 0.72rem;">Demonstrasi akademik. Gunakan data sintetis saja. Bukan layanan medis nyata.</div>
         </div>
     </footer>
-
+<script>
+    window.sehatiClearSessionStorage = function () {
+        Object.keys(sessionStorage).forEach(function (key) {
+            if (key.startsWith('sehati_')) {
+                sessionStorage.removeItem(key);
+            }
+        });
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+        const logoutForm = document.querySelector('form[action="{{ route('logout') }}"]');
+        if (logoutForm) {
+            logoutForm.addEventListener('submit', function () {
+                window.sehatiClearSessionStorage();
+            });
+        }
+        @guest
+        window.sehatiClearSessionStorage();
+        @endguest
+    });
+    </script>
     @stack('scripts')
 </body>
 </html>

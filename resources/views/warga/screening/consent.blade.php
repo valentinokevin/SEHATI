@@ -12,7 +12,7 @@
             </span>
             <h1 class="h3 fw-bold font-serif-sehati mb-1" style="color: #0B4F4A;">Persetujuan Pemeriksaan Kesehatan</h1>
             <p class="mb-0 small" style="color: #4A6663; max-width: 520px;">
-                Silakan baca dan berikan persetujuan tindakan skrining kesehatan sebelum memulai pengukuran tanda vital menggunakan sensor IoT.
+                Silakan baca dan berikan persetujuan tindakan skrining kesehatan secara manual sebelum memulai pengukuran tanda vital.
             </p>
         </div>
         <div class="d-none d-sm-block">
@@ -30,8 +30,8 @@
                 </svg>
             </div>
             <div>
-                <div class="fw-bold small" style="color: #0B4F4A;">Lembar Persetujuan Tindakan Medis Ringkas</div>
-                <div class="text-secondary" style="font-size: 0.72rem;">Dokumen Standar Kemenkes RI &bull; Rekam Telemedisin Terpadu</div>
+                <div class="fw-bold small" style="color: #0B4F4A;">Lembar Persetujuan Tindakan Medis Ringkas (Simulasi)</div>
+                <div class="text-secondary" style="font-size: 0.72rem;">Alur Persetujuan Warga &bull; Mode Demonstrasi Antarmuka SEHATI</div>
             </div>
         </div>
 
@@ -89,7 +89,7 @@
                         </div>
                     </div>
                     <p class="small mb-0" style="color: #36524F; line-height: 1.55;">
-                        Seluruh data kesehatan disimpan secara aman, terenkripsi, dan hanya digunakan untuk keperluan layanan kesehatan Posyandu serta konsultasi dokter SEHATI sesuai standar SATUSEHAT Kemenkes RI.
+                        Data sesi hanya disimpan sementara pada sesi browser setelah Anda mencentang persetujuan di bawah ini, dan otomatis dihapus saat sesi ditutup atau berganti pasien.
                     </p>
                 </div>
             </div>
@@ -114,25 +114,28 @@
             </div>
         </div>
 
-        {{-- Kotak Pernyataan Persetujuan --}}
-        <label for="consentCheckbox" class="p-3 rounded-3 d-flex align-items-center gap-3 mb-0" style="background-color: #E7F4F1; cursor: pointer;">
-            <input type="checkbox" id="consentCheckbox" class="form-check-input m-0" checked style="width: 24px; height: 24px; accent-color: #0B4F4A;">
+        {{-- Kotak Pernyataan Persetujuan (TIDAK otomatis tercentang) --}}
+        <label for="consentCheckbox" class="p-3 rounded-3 d-flex align-items-center gap-3 mb-0" style="background-color: #E7F4F1; cursor: pointer; border: 1.5px solid #9EC8C0;">
+            <input type="checkbox" id="consentCheckbox" class="form-check-input m-0" style="width: 24px; height: 24px; accent-color: #0B4F4A;">
             <span class="fw-bold small" style="color: #0B4F4A;">
-                Saya (warga / wali pendamping) telah membaca, memahami, dan menyetujui dilakukannya pemeriksaan kesehatan ini.
+                Saya (warga / wali pendamping) telah membaca, memahami, dan menyetujui dilakukannya pemeriksaan kesehatan ini secara sadar.
             </span>
         </label>
+        <div id="consentWarningText" class="small text-danger mt-2">
+            * Silakan centang kotak persetujuan di atas terlebih dahulu untuk mengaktifkan tombol lanjut.
+        </div>
     </div>
 
     {{-- Baris Tombol Bawah --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-1">
-        <a href="{{ route('warga.home') }}" class="btn px-4 py-2 rounded-pill fw-semibold" style="background-color: #E7F4F1; color: #B42318;">
+        <a href="{{ route('warga.home') }}" id="cancelConsentBtn" class="btn px-4 py-2 rounded-pill fw-semibold" style="background-color: #E7F4F1; color: #B42318;">
             &#10005; Batalkan Pemeriksaan
         </a>
 
-        <a id="consentNextBtn" href="{{ route('warga.screening.plan') }}" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
+        <button type="button" id="consentNextBtn" disabled class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2 opacity-50">
             <span>Saya Setuju &amp; Lanjut</span>
             <span aria-hidden="true">&rarr;</span>
-        </a>
+        </button>
     </div>
 </div>
 
@@ -141,13 +144,52 @@
 document.addEventListener('DOMContentLoaded', () => {
     const chk = document.getElementById('consentCheckbox');
     const nextBtn = document.getElementById('consentNextBtn');
+    const warningText = document.getElementById('consentWarningText');
+    const cancelBtn = document.getElementById('cancelConsentBtn');
+
+    function clearWargaSessionData() {
+        Object.keys(sessionStorage).forEach(k => {
+            if (k.startsWith('sehati_')) sessionStorage.removeItem(k);
+        });
+    }
 
     chk.addEventListener('change', () => {
         if (chk.checked) {
-            nextBtn.classList.remove('disabled');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50');
+            warningText.classList.add('d-none');
         } else {
-            nextBtn.classList.add('disabled');
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50');
+            warningText.classList.remove('d-none');
         }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        clearWargaSessionData();
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (!chk.checked) return;
+
+        sessionStorage.setItem('sehati_consent_granted', 'true');
+
+        // Promosikan draf registrasi & keluhan hanya SETELAH user menyetujui consent
+        const draftReg = sessionStorage.getItem('sehati_draft_registration');
+        if (draftReg) {
+            const parsedReg = JSON.parse(draftReg);
+            parsedReg.consented = true;
+            sessionStorage.setItem('sehati_warga_profile', JSON.stringify(parsedReg));
+            sessionStorage.removeItem('sehati_draft_registration');
+        }
+
+        const draftComplaints = sessionStorage.getItem('sehati_draft_complaints');
+        if (draftComplaints) {
+            sessionStorage.setItem('sehati_complaints', draftComplaints);
+            sessionStorage.removeItem('sehati_draft_complaints');
+        }
+
+        window.location.href = "{{ route('warga.screening.plan') }}";
     });
 });
 </script>

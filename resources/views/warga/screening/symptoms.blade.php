@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const consentUrl = "{{ route('warga.screening.consent') }}";
     const emergencyUrl = "{{ route('warga.emergency.help') }}";
 
-    function syncSymptomsState() {
+function syncSymptomsState() {
         const selectedChips = Array.from(document.querySelectorAll('.symptom-chip.active')).map(el => el.textContent.trim());
         const otherVal = document.querySelector('#otherSymptomBox input')?.value.trim();
         if (otherVal) selectedChips.push(otherVal);
@@ -221,13 +221,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const severity = document.querySelector('.severity-btn.active .fw-bold')?.textContent.trim() || 'Sedang';
         const hasDanger = Array.from(redChecks).some(c => c.checked);
 
-        sessionStorage.setItem('sehati_complaints', JSON.stringify({
+        const payload = {
             list: allComplaints,
             primary: allComplaints.join(', '),
             duration: duration,
             severity: severity,
             hasDanger: hasDanger
-        }));
+        };
+
+        // Simpan sebagai draf pra-consent terlebih dahulu; baru aktif sebagai sehati_complaints setelah consent
+        sessionStorage.setItem('sehati_draft_complaints', JSON.stringify(payload));
+        if (sessionStorage.getItem('sehati_consent_granted') === 'true' || hasDanger) {
+            sessionStorage.setItem('sehati_complaints', JSON.stringify(payload));
+        }
 
         if (hasDanger) {
             sessionStorage.setItem('sehati_ews_level', 'merah');
@@ -258,3 +264,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 @endpush
+@endsection
