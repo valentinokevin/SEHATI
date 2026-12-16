@@ -1,4 +1,4 @@
-{{-- Rahmadevi: W04; pertahankan route dan kontrak. --}}
+﻿{{-- Rahmadevi: W04; pertahankan route dan kontrak. --}}
 @extends('layouts.warga')
 @section('title', $screen['title'])
 
@@ -70,11 +70,13 @@
         </div>
     </div>
 
-    {{-- Kartu Formulir Utama (W04) --}}
+    {{-- Kartu Formulir Utama (W04 - Tanpa form GET agar data pribadi tidak masuk ke URL) --}}
     <div id="wargaRegisterForm" class="bg-white rounded-4 p-4 p-lg-5" style="border: 1px solid #E3ECEA; box-shadow: 0 4px 16px rgba(0,0,0,0.02);">
         <div id="dukcapilVerifiedAlert" class="alert alert-success d-none rounded-3 py-2 px-3 small mb-4">
-            <strong>&#10003; Terverifikasi API Dukcapil:</strong> Data kependudukan berhasil disinkronkan. Silakan periksa kembali dan lengkapi nomor HP.
+            <strong>&#10003; Terverifikasi API Dukcapil (Simulasi):</strong> Data kependudukan berhasil disinkronkan. Silakan periksa kembali dan lengkapi nomor HP.
         </div>
+
+        <div id="registerValidationAlert" class="alert alert-danger d-none rounded-3 py-2 px-3 small mb-4"></div>
 
         <div class="row g-4">
             {{-- Nama Lengkap --}}
@@ -172,8 +174,8 @@
 
     {{-- Baris Tombol Bawah --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-2">
-        <small class="text-secondary" style="font-size: 0.76rem;">Data disimpan aman &amp; otomatis tersinkronisasi ke basis data SATUSEHAT Kemenkes RI.</small>
-        <button type="submit" form="wargaRegisterForm" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
+        <small class="text-secondary" style="font-size: 0.76rem;">Data tidak dikirim melalui URL dan baru disimpan ke sesi setelah persetujuan (consent).</small>
+        <button type="button" id="submitRegisterBtn" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
             <span>Submit Informasi Pribadi</span>
             <span aria-hidden="true">&rarr;</span>
         </button>
@@ -209,10 +211,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const regNik = document.getElementById('regNik');
     const regTglLahir = document.getElementById('regTglLahir');
     const regAlamat = document.getElementById('regAlamat');
+    const regHp = document.getElementById('regHp');
+    const regWaliNama = document.getElementById('regWaliNama');
+    const regWaliHp = document.getElementById('regWaliHp');
     const jkLaki = document.getElementById('jkLaki');
     const jkPerempuan = document.getElementById('jkPerempuan');
     const usiaHint = document.getElementById('usiaHint');
     const verifiedAlert = document.getElementById('dukcapilVerifiedAlert');
+    const validationAlert = document.getElementById('registerValidationAlert');
+    const submitBtn = document.getElementById('submitRegisterBtn');
 
     function updateUsiaHint() {
         if (!regTglLahir.value) return;
@@ -272,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             triggerScanBtn.disabled = false;
             triggerScanBtn.textContent = 'Scan Ulang e-KTP';
-            scanStatusText.innerHTML = '<span class="text-success fw-semibold">&#10003; e-KTP berhasil dipindai! Data terisi otomatis dari API Dukcapil.</span>';
+            scanStatusText.innerHTML = '<span class="text-success fw-semibold">&#10003; e-KTP berhasil dipindai! Data terisi otomatis dari API Dukcapil (Simulasi).</span>';
         }, 850);
     });
 
@@ -299,8 +306,66 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             verifyManualBtn.disabled = false;
             verifyManualBtn.textContent = 'Cek Data Dukcapil';
-            manualFeedback.innerHTML = '<span class="text-success fw-semibold">&#10003; Data ditemukan di Dukcapil dan otomatis disalin ke formulir.</span>';
+            manualFeedback.innerHTML = '<span class="text-success fw-semibold">&#10003; Data ditemukan di Dukcapil (Simulasi) dan otomatis disalin ke formulir.</span>';
         }, 750);
+    });
+
+    function readPreConsentBag() {
+        try {
+            const raw = window.name || '';
+            if (raw.startsWith('SEHATI_PRECONSENT:')) {
+                return JSON.parse(raw.slice('SEHATI_PRECONSENT:'.length)) || {};
+            }
+        } catch (e) {}
+        return {};
+    }
+
+    function writePreConsentBag(bag) {
+        try {
+            window.name = 'SEHATI_PRECONSENT:' + JSON.stringify(bag);
+        } catch (e) {}
+    }
+
+    submitBtn.addEventListener('click', () => {
+        const nama = regNama.value.trim();
+        const nik = regNik.value.replace(/\D/g, '');
+        const tglLahir = regTglLahir.value.trim();
+        const jkVal = jkLaki.checked ? 'Laki-laki' : (jkPerempuan.checked ? 'Perempuan' : '');
+        const alamat = regAlamat.value.trim();
+        const hp = regHp.value.trim();
+
+        const missing = [];
+        if (!nama) missing.push('Nama Lengkap');
+        if (nik.length !== 16) missing.push('NIK (wajib 16 digit angka)');
+        if (!tglLahir) missing.push('Tanggal Lahir');
+        if (!jkVal) missing.push('Jenis Kelamin');
+        if (!alamat) missing.push('Alamat / Dusun');
+        if (!hp) missing.push('Nomor Kontak / HP');
+
+        if (missing.length > 0) {
+            validationAlert.innerHTML = '<strong>Lengkapi data wajib terlebih dahulu:</strong> ' + missing.join(', ') + '.';
+            validationAlert.classList.remove('d-none');
+            validationAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        validationAlert.classList.add('d-none');
+
+        const bag = readPreConsentBag();
+        bag.registration = {
+            nama: nama,
+            nik: nik,
+            tgl_lahir: tglLahir,
+            jk: jkVal,
+            address: alamat,
+            phone: hp,
+            guardian: regWaliNama.value.trim() || 'Tidak Ada / Mandiri',
+            guardian_phone: regWaliHp.value.trim()
+        };
+        writePreConsentBag(bag);
+
+        // Navigasi bersih tanpa parameter query string di URL dan tanpa sessionStorage pra-consent
+        window.location.href = "{{ route('warga.profile.confirm') }}";
     });
 });
 </script>

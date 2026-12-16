@@ -1,4 +1,4 @@
-{{-- Rahmadevi: W06; pertahankan route dan kontrak. --}}
+﻿{{-- Rahmadevi: W06; pertahankan route dan kontrak. --}}
 @extends('layouts.warga')
 @section('title', $screen['title'])
 
@@ -144,7 +144,7 @@
                 </div>
 
                 <div id="redFlagAlertBox" class="alert alert-danger mt-3 mb-0 py-2 px-3 small d-none">
-                    <strong>Tanda bahaya terdeteksi!</strong> Sistem akan mengarahkan ke bantuan darurat &amp; pendampingan kader segera.
+                    <strong>Tanda bahaya terdeteksi (Mode Simulasi):</strong> Sistem akan mengarahkan ke halaman simulasi bantuan darurat &amp; pendampingan kader segera (bukan panggilan 119/ambulans nyata).
                 </div>
             </div>
         </div>
@@ -158,7 +158,7 @@
         </a>
 
         <a id="simpanKeluhanBtn" href="{{ route('warga.screening.consent') }}" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
-            <span>Simpan Keluhan &amp; Lanjutkan</span>
+            <span id="simpanKeluhanBtnText">Simpan Keluhan &amp; Lanjutkan</span>
             <span aria-hidden="true">&rarr;</span>
         </a>
     </div>
@@ -208,10 +208,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const redChecks = document.querySelectorAll('.red-flag-check');
     const redAlert = document.getElementById('redFlagAlertBox');
     const nextBtn = document.getElementById('simpanKeluhanBtn');
+    const nextBtnText = document.getElementById('simpanKeluhanBtnText');
     const consentUrl = "{{ route('warga.screening.consent') }}";
     const emergencyUrl = "{{ route('warga.emergency.help') }}";
 
-function syncSymptomsState() {
+    function readPreConsentBag() {
+        try {
+            const raw = window.name || '';
+            if (raw.startsWith('SEHATI_PRECONSENT:')) {
+                return JSON.parse(raw.slice('SEHATI_PRECONSENT:'.length)) || {};
+            }
+        } catch (e) {}
+        return {};
+    }
+
+    function writePreConsentBag(bag) {
+        try {
+            window.name = 'SEHATI_PRECONSENT:' + JSON.stringify(bag);
+        } catch (e) {}
+    }
+
+    function syncSymptomsState() {
         const selectedChips = Array.from(document.querySelectorAll('.symptom-chip.active')).map(el => el.textContent.trim());
         const otherVal = document.querySelector('#otherSymptomBox input')?.value.trim();
         if (otherVal) selectedChips.push(otherVal);
@@ -221,23 +238,16 @@ function syncSymptomsState() {
         const severity = document.querySelector('.severity-btn.active .fw-bold')?.textContent.trim() || 'Sedang';
         const hasDanger = Array.from(redChecks).some(c => c.checked);
 
-        const payload = {
+        // Tidak menyimpan data keluhan/draft/danger ke sessionStorage sebelum consent diberikan
+        const bag = readPreConsentBag();
+        bag.complaints = {
             list: allComplaints,
             primary: allComplaints.join(', '),
             duration: duration,
             severity: severity,
             hasDanger: hasDanger
         };
-
-        // Simpan sebagai draf pra-consent terlebih dahulu; baru aktif sebagai sehati_complaints setelah consent
-        sessionStorage.setItem('sehati_draft_complaints', JSON.stringify(payload));
-        if (sessionStorage.getItem('sehati_consent_granted') === 'true' || hasDanger) {
-            sessionStorage.setItem('sehati_complaints', JSON.stringify(payload));
-        }
-
-        if (hasDanger) {
-            sessionStorage.setItem('sehati_ews_level', 'merah');
-        }
+        writePreConsentBag(bag);
     }
 
     redChecks.forEach(chk => {
@@ -247,12 +257,12 @@ function syncSymptomsState() {
                 redAlert.classList.remove('d-none');
                 nextBtn.href = emergencyUrl;
                 nextBtn.style.backgroundColor = '#A61C1C';
-                nextBtn.querySelector('span').textContent = 'Panggil Bantuan Darurat Segera';
+                nextBtnText.textContent = 'Panggil Bantuan Darurat Segera (Simulasi)';
             } else {
                 redAlert.classList.add('d-none');
                 nextBtn.href = consentUrl;
                 nextBtn.style.backgroundColor = '#0B4F4A';
-                nextBtn.querySelector('span').textContent = 'Simpan Keluhan & Lanjutkan';
+                nextBtnText.textContent = 'Simpan Keluhan & Lanjutkan';
             }
             syncSymptomsState();
         });

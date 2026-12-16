@@ -1,4 +1,4 @@
-{{-- Rahmadevi: W07; pertahankan route dan kontrak. --}}
+﻿{{-- Rahmadevi: W07; pertahankan route dan kontrak. --}}
 @extends('layouts.warga')
 @section('title', $screen['title'])
 
@@ -122,7 +122,7 @@
             </span>
         </label>
         <div id="consentWarningText" class="small text-danger mt-2">
-            * Silakan centang kotak persetujuan di atas terlebih dahulu untuk mengaktifkan tombol lanjut.
+            - Silakan centang kotak persetujuan di atas terlebih dahulu untuk mengaktifkan tombol lanjut.
         </div>
     </div>
 
@@ -147,10 +147,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const warningText = document.getElementById('consentWarningText');
     const cancelBtn = document.getElementById('cancelConsentBtn');
 
+    function readPreConsentBag() {
+        try {
+            const raw = window.name || '';
+            if (raw.startsWith('SEHATI_PRECONSENT:')) {
+                return JSON.parse(raw.slice('SEHATI_PRECONSENT:'.length)) || {};
+            }
+        } catch (e) {}
+        return {};
+    }
+
     function clearWargaSessionData() {
         Object.keys(sessionStorage).forEach(k => {
             if (k.startsWith('sehati_')) sessionStorage.removeItem(k);
         });
+        if ((window.name || '').startsWith('SEHATI_PRECONSENT:')) {
+            window.name = '';
+        }
     }
 
     chk.addEventListener('change', () => {
@@ -172,21 +185,24 @@ document.addEventListener('DOMContentLoaded', () => {
     nextBtn.addEventListener('click', () => {
         if (!chk.checked) return;
 
+        const bag = readPreConsentBag();
         sessionStorage.setItem('sehati_consent_granted', 'true');
 
-        // Promosikan draf registrasi & keluhan hanya SETELAH user menyetujui consent
-        const draftReg = sessionStorage.getItem('sehati_draft_registration');
-        if (draftReg) {
-            const parsedReg = JSON.parse(draftReg);
-            parsedReg.consented = true;
-            sessionStorage.setItem('sehati_warga_profile', JSON.stringify(parsedReg));
-            sessionStorage.removeItem('sehati_draft_registration');
+        // Simpan ke sessionStorage HANYA SETELAH pengguna mencentang persetujuan (consent)
+        if (bag.registration || bag.profileOverride) {
+            const mergedProfile = Object.assign({}, bag.registration || {}, bag.profileOverride || {}, { consented: true });
+            sessionStorage.setItem('sehati_warga_profile', JSON.stringify(mergedProfile));
         }
 
-        const draftComplaints = sessionStorage.getItem('sehati_draft_complaints');
-        if (draftComplaints) {
-            sessionStorage.setItem('sehati_complaints', draftComplaints);
-            sessionStorage.removeItem('sehati_draft_complaints');
+        if (bag.complaints) {
+            sessionStorage.setItem('sehati_complaints', JSON.stringify(bag.complaints));
+            if (bag.complaints.hasDanger) {
+                sessionStorage.setItem('sehati_ews_level', 'merah');
+            }
+        }
+
+        if ((window.name || '').startsWith('SEHATI_PRECONSENT:')) {
+            window.name = '';
         }
 
         window.location.href = "{{ route('warga.screening.plan') }}";

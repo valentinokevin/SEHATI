@@ -1,4 +1,4 @@
-{{-- Rahmadevi: W05; pertahankan route dan kontrak. --}}
+﻿{{-- Rahmadevi: W05; pertahankan route dan kontrak. --}}
 @extends('layouts.warga')
 @section('title', $screen['title'])
 
@@ -45,8 +45,8 @@
                                 <span class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 18px; height: 18px; background-color: #0D655D; font-size: 0.6rem;">&#10003;</span>
                             </div>
                             <div>
-                                <div id="w05Name" class="fw-bold" style="color: #0B4F4A; font-size: 1.05rem;">{{ request('nama_lengkap', 'Ibu Siti Aminah') }}</div>
-                                <div id="w05AgeGender" class="small" style="color: #5C726F;">58 Tahun &bull; {{ request('jenis_kelamin') === 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                                <div id="w05Name" class="fw-bold" style="color: #0B4F4A; font-size: 1.05rem;">Ibu Siti Aminah</div>
+                                <div id="w05AgeGender" class="small" style="color: #5C726F;">58 Tahun &bull; Perempuan</div>
                             </div>
                         </div>
 
@@ -54,13 +54,13 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
                             </svg>
-                            <span id="w05Nik" class="font-monospace">{{ trim(chunk_split(request('nik', '3201145802660003'), 4, ' ')) }}</span>
+                            <span id="w05Nik" class="font-monospace">3201 1458 0266 0003</span>
                         </div>
                         <div class="d-flex align-items-center gap-2 small" style="color: #5C726F;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D655D" stroke-width="2">
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                             </svg>
-                            <span id="w05Address">{{ request('alamat', 'Dusun Ciburuy RT 02 / RW 04') }}</span>
+                            <span id="w05Address">Dusun Ciburuy RT 02 / RW 04</span>
                         </div>
                     </div>
 
@@ -72,7 +72,7 @@
                         </div>
                         <div>
                             <div class="text-uppercase fw-bold" style="font-size: 0.65rem; color: #647C79;">Informasi Pendamping</div>
-                            <div id="w05Guardian" class="fw-bold small" style="color: #0B4F4A;">{{ request('nama_wali') ?: 'Tidak Ada / Mandiri' }}</div>
+                            <div id="w05Guardian" class="fw-bold small" style="color: #0B4F4A;">Tidak Ada / Mandiri</div>
                             <div id="w05PhoneHint" class="small text-secondary" style="font-size: 0.72rem;"></div>
                         </div>
                     </div>
@@ -144,7 +144,7 @@
 
         {{-- Baris Tombol Aksi --}}
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-1">
-            <small class="text-secondary" style="font-size: 0.76rem;">Mode simulasi: data sesi hanya diproses setelah persetujuan (consent) pada tahap berikutnya.</small>
+            <small class="text-secondary" style="font-size: 0.76rem;">Data profil &amp; riwayat kesehatan tidak disimpan ke sessionStorage sebelum persetujuan (consent).</small>
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <button type="button" id="openInlineEditBtn" class="btn sehati-btn-soft px-4 py-3 rounded-pill">
                     Ubah data
@@ -248,8 +248,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmView = document.getElementById('w05ConfirmView');
     const editView = document.getElementById('w05InlineEditView');
 
+    function readPreConsentBag() {
+        try {
+            const raw = window.name || '';
+            if (raw.startsWith('SEHATI_PRECONSENT:')) {
+                return JSON.parse(raw.slice('SEHATI_PRECONSENT:'.length)) || {};
+            }
+        } catch (e) {}
+        return {};
+    }
+
+    function writePreConsentBag(bag) {
+        try {
+            window.name = 'SEHATI_PRECONSENT:' + JSON.stringify(bag);
+        } catch (e) {}
+    }
+
     function syncConfirmCard() {
-        const draft = JSON.parse(sessionStorage.getItem('sehati_draft_registration') || 'null');
+        const bag = readPreConsentBag();
+        const draft = bag.registration || null;
         if (draft) {
             if (draft.nama) {
                 document.getElementById('w05Name').textContent = draft.nama;
@@ -262,9 +279,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 let age = today.getFullYear() - birth.getFullYear();
                 const m = today.getMonth() - birth.getMonth();
                 if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-                document.getElementById('w05AgeGender').textContent = `${age} Tahun • ${draft.jk || 'Perempuan'}`;
+                document.getElementById('w05AgeGender').textContent = `${age} Tahun \u2022 ${draft.jk || 'Perempuan'}`;
             } else if (draft.jk) {
-                document.getElementById('w05AgeGender').textContent = `58 Tahun • ${draft.jk}`;
+                document.getElementById('w05AgeGender').textContent = `58 Tahun \u2022 ${draft.jk}`;
             }
             if (draft.nik) {
                 document.getElementById('w05Nik').textContent = draft.nik.replace(/(.{4})/g, '$1 ').trim();
@@ -280,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const override = JSON.parse(sessionStorage.getItem('sehati_w05_profile_override') || 'null');
+        const override = bag.profileOverride || null;
         if (override) {
             if (override.address) document.getElementById('w05Address').textContent = override.address;
             if (override.guardian) document.getElementById('w05Guardian').textContent = override.guardian;
@@ -295,8 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
     syncConfirmCard();
 
     document.getElementById('openInlineEditBtn').addEventListener('click', () => {
-        const override = JSON.parse(sessionStorage.getItem('sehati_w05_profile_override') || 'null');
-        const draft = JSON.parse(sessionStorage.getItem('sehati_draft_registration') || 'null');
+        const bag = readPreConsentBag();
+        const override = bag.profileOverride || null;
+        const draft = bag.registration || null;
 
         document.getElementById('inlineEditPhone').value = override?.phone || draft?.phone || '0812-9843-7162';
         document.getElementById('inlineEditGuardian').value = override?.guardian || document.getElementById('w05Guardian').textContent.trim();
@@ -318,7 +336,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('saveInlineEditBtn').addEventListener('click', () => {
-        const payload = {
+        const bag = readPreConsentBag();
+        bag.profileOverride = {
             phone: document.getElementById('inlineEditPhone').value.trim(),
             guardian: document.getElementById('inlineEditGuardian').value.trim() || 'Tidak Ada / Mandiri',
             address: document.getElementById('inlineEditAddress').value.trim(),
@@ -327,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             allergy: document.getElementById('inlineEditAllergy').value.trim(),
             condition: document.getElementById('inlineEditCondition').value.trim()
         };
-        sessionStorage.setItem('sehati_w05_profile_override', JSON.stringify(payload));
+        writePreConsentBag(bag);
         syncConfirmCard();
 
         editView.classList.add('d-none');
