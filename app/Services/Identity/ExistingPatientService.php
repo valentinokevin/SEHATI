@@ -46,6 +46,7 @@ final class ExistingPatientService
         if(!in_array($m['mode'],['WARGA_SELF','KADER_RECORDED_SUBJECT'],true))throw new IdentityServiceException(403);
         if($confirm&&($expectedPatient===null||!Str::isUuid($expectedPatient)))throw new IdentityServiceException(422);
         $result=IdentityTransactions::run(function()use($r,$m,$context,$consent,$verification,$expectedPatient,$confirm){
+            DB::statement("SET LOCAL lock_timeout = '3s'");
             $this->contexts->actor($r);
             $v=$this->verification->lockUsable($r,$m,$consent,$verification);
             if($v===null)return null;
@@ -65,11 +66,14 @@ final class ExistingPatientService
             if($patient->id!==$expectedPatient)throw new IdentityServiceException(403);
             $stamp=IdentityRules::stamp($t);
             // All three rows locked and checked by lockUsable. Conditional updates also fail closed.
+            \App\Services\Kiosk\Operations::exclusive($patient->id,$context);
             $s=DB::table('kiosk_sessions')->where('id',$context)->whereNull('patient_profile_id')->whereNull('visit_id')->whereNull('appointment_id')->whereNull('closed_at')->update(['patient_profile_id'=>$patient->id,'updated_at'=>$stamp]);
             $c=DB::table('consents')->where('id',$consent)->where('kiosk_session_id',$context)->whereNull('patient_profile_id')->whereNull('visit_id')->whereNull('revoked_at')->where('accepted',true)->update(['patient_profile_id'=>$patient->id,'updated_at'=>$stamp]);
             $a=DB::table('identity_verifications')->where('id',$verification)->where('kiosk_session_id',$context)->where('consent_id',$consent)->where('actor_user_id',$m['bound_actor'])->where('synthetic_identity',$patient->synthetic_identity)->whereNull('patient_profile_id')->whereNull('consumed_at')->where('status','VERIFIED')->where('outcome_code','SUCCESS')->update(['patient_profile_id'=>$patient->id,'consumed_at'=>$stamp,'updated_at'=>$stamp]);
             if($s!==1||$c!==1||$a!==1)throw new IdentityServiceException(409);
             DB::table('audit_logs')->insert(['actor_type'=>'HUMAN','actor_user_id'=>$m['bound_actor'],'actor_device_id'=>null,'action'=>'PATIENT_CONFIRMED','resource_type'=>'patient_profile','resource_id'=>$patient->id,'correlation_id'=>$context,'occurred_at'=>$stamp,'metadata'=>json_encode(['context_id'=>$context,'verification_id'=>$verification],JSON_THROW_ON_ERROR)]);
+            $this->contexts->actor($r);
+            if(now()->timestamp>=IdentityRules::epoch($v->expires_at))throw new IdentityServiceException(409);
             return ['patient_id'=>$patient->id,'next_action'=>'WAIT_PATIENT_PROFILE_MODULE','simulated'=>true];
         });
         if($result===null)throw new IdentityServiceException(409);

@@ -117,7 +117,7 @@ final class PreVisitContextService
             $day=DB::table('kiosk_service_days')->where('kiosk_id',$kiosk)->where('service_date',$date)->lockForUpdate()->first();
             $t=now()->timestamp; $m['issued_at']=$t;
             if (IdentityRules::serviceDate($t)!==$date) throw new IdentityServiceException(409);
-            if ($k->status!=='ACTIVE' || $open || !$day || $day->screening_enabled!==true || !IdentityRules::screeningHours($t)) throw new IdentityServiceException(409);
+            if ($k->status!=='ACTIVE' || $open || !$day || $day->screening_enabled!==true || $day->closure_reason!==null || !IdentityRules::screeningHours($t)) throw new IdentityServiceException(409);
             if((int)$this->actor($r)->id!==$issuer)throw new IdentityServiceException(403);
             // Encrypt before commit: encryption failure rolls back reservation.
             $token=$participant===null?null:IdentityHandoff::issue($m);

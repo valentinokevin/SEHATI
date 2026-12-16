@@ -61,6 +61,7 @@ final class NewPatientRegistrationService
             $this->contexts->actor($r);$t=now()->timestamp;
             if($t>=IdentityRules::epoch($v->expires_at)||$t<IdentityRules::epoch($v->verified_at)||(int)$this->contexts->actor($r)->id!==$m['bound_actor'])throw new IdentityServiceException(409);
             $stamp=IdentityRules::stamp($t);
+            \App\Services\Kiosk\Operations::exclusive($id,$context);
             $s=DB::table('kiosk_sessions')->where('id',$context)->whereNull('patient_profile_id')->whereNull('visit_id')->whereNull('appointment_id')->whereNull('closed_at')->update(['patient_profile_id'=>$id,'updated_at'=>$stamp]);
             $c=DB::table('consents')->where('id',$consent)->where('kiosk_session_id',$context)->whereNull('patient_profile_id')->whereNull('visit_id')->whereNull('revoked_at')->where('accepted',true)->update(['patient_profile_id'=>$id,'updated_at'=>$stamp]);
             $a=DB::table('identity_verifications')->where('id',$verification)->where('kiosk_session_id',$context)->where('consent_id',$consent)->where('actor_user_id',$m['bound_actor'])->where('synthetic_identity',$identity->syntheticIdentity)->whereNull('patient_profile_id')->whereNull('consumed_at')->where('status','VERIFIED')->where('outcome_code','SUCCESS')->update(['patient_profile_id'=>$id,'consumed_at'=>$stamp,'updated_at'=>$stamp]);

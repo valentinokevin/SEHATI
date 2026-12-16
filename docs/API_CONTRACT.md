@@ -179,3 +179,49 @@ Route `api.v1.screening.symptoms.validate` requires CSRF via a header and no his
 Map values may only be true, false or null. Empty maps and missing keys imply no per-code answers. Aggregate answers are never expanded. Do not send identifiers, Kader observations, consent, timestamps of recording, role, diagnosis, evaluation or treatment. HTTP 200 is exactly `{"data":{"valid":true,"persisted":false,"simulated":true}}`. It confirms structure only. No echo, draft, clinical assessment, permanent symptoms or consent follows.
 
 Errors carry a bounded `message`. Invalid payloads use 422 with `errors.request`, excessive size 413, unsupported media 415, failed CSRF 419, missing or expired authentication 401, forbidden scope 403, required history 403 with `code=REAUTH_REQUIRED`, malformed UUID 404, state or lock conflict 409, exhaustion 429 with `Retry-After`, unavailable safeguards 503 and unexpected failures 500. Early limits and middleware may reject before the handler. Authorized generic patient, Visit and Visit symptom actions remain 501. There is no public profile mutation, list, routine consent or screening activation here. Candidate inventory is 92 application routes, 34 authenticated human JSON (11 GET and 23 POST), six restricted guest POST and two technical POST.
+
+## F3.1.1–6 · Self-screening candidate
+
+This section updates the earlier placeholder inventory for a local synthetic backend. The 15 actions below use the web session and names prefixed with `api.v1.f31.`. Routes are relative to `/api/v1/`. The two existing Visit POSTs replace their older placeholder input contracts. The remaining 13 operations are additions. See [implementation and evidence](F3_1_KIOSK_VISIT_CONSENT.md).
+
+Use separate same-origin browser profiles for Kader and Warga. Send an empty GET or a UTF-8 JSON object POST of up to 16,384 bytes with the current `X-CSRF-TOKEN` header. Omit query strings. Use lowercase UUIDs from authorized responses, integer versions and revisions, and literal booleans. No caller supplies attribution. Only the fields listed are accepted. All confirmations require true. Changes and answers use the F2.3 vocabularies above. Return envelopes use `data` with `simulated=true`. Successful operations return 200 unless indicated. Errors use a private JSON message with 401, 403, 404, 409, 413, 415, 419, 422, 429 or 5xx according to cause. Respect Retry-After. Re-read authorized state on conflict or uncertain delivery. Never automatically repeat writes.
+
+| Role and action | Method and path | Input and effect |
+|---|---|---|
+| Assigned Kader · operations | GET kiosks/{kiosk}/operations | Status, connectivity and observation time, device type, readiness, authorization and simulation, day flags and hours, occupancy and exact open context if present |
+| Assigned Kader · activate | POST kiosks/{kiosk}/activate | confirmed. Activate a free inactive kiosk during a valid service day |
+| Assigned Kader · close | POST kiosks/{kiosk}/close | confirmed. Close only a free active kiosk |
+| Assigned Kader · handover | POST kiosk-sessions/{context}/handover | reason from SESSION_LOST, SERVICE_INTERRUPTED, ABANDONED. Release proven linked usage and cancel any live Visit atomically |
+| Original assigned Kader · codes | POST kiosk-sessions/{context}/binding-codes | confirmed. 201 with binding_code and expires_at for one supervised exchange. Replaces prior browser authority |
+| Warga · resolve | POST identity/patients/resolve | context_id, consent_id, verification_id from current F2 self flow. Returns masked_profile |
+| Warga · confirm | POST identity/patients/confirm | Same fields plus patient_id from the masked result and confirmed. Consumes verification once |
+| Warga · bind | POST screening/contexts | context_id, confirmed, plus binding_code for enrollment, lost authority or rebind. Use exact source for transfer or exact destination for supervised rebind |
+| Warga · context | GET screening/context | Current scoped state or unbound original-giver withdrawal locators. No medical values. A stale or lost binding can require fresh login |
+| Warga · accept | POST visits | context_id, decision_ref, policy_version, accepted=true and optional answers. 201 with one PENDING Visit, consent and optional revision 1 |
+| Warga · decline | POST screening/contexts/{context}/decline | decision_ref, policy_version, accepted=false. Records decline and releases without a Visit |
+| Warga · withdraw | POST screening/contexts/{context}/withdraw | reason WITHDRAWN for an accepted decision or ABANDONED before decision. Separate IDENTITY withdrawal stays at identity/consents/{consent}/revoke |
+| Warga · start | POST visits/{visit}/start | context_id, expected_version and optional changes only to create version 1 from 0. Requires current history proof. Check returned status and plan even on HTTP 200 |
+| Warga · symptoms | POST visits/{visit}/symptoms | context_id, expected_revision, answers. 201 appends a complete revision to PENDING or IN_PROGRESS |
+| Warga · cancel | POST visits/{visit}/cancel | context_id and reason SELF_CANCELLED or SERVICE_INTERRUPTED. Cancels and releases. Does not revoke a consent |
+
+For self identity use existing reservation, handoff, IDENTITY acceptance and verification first. After enrollment obtain a fresh normal login and supervised code. Confirm history before establishing sensitive context. If history confirmation rotates the session after selection, request a fresh code and explicitly rebind. Warga must check the returned context_id because transfer creates a different session. Only a pending interaction returns a decision_ref and notice. W07 must show the entire server notice for `screening-demo-v1`, with no preselected decision, separate accept and decline controls, and independent help. Reject an unknown version or altered text. Use the same reference and version for the explicit decision. Loss of the page or no answer is never a decline.
+
+> Saya menyetujui pemrosesan data simulasi keluhan, profil kesehatan, dan hasil pengukuran yang saya berikan untuk pelaksanaan skrining kesehatan dalam prototipe SEHATI. Saya memahami bahwa skrining ini merupakan simulasi, bukan diagnosis atau pengganti pemeriksaan tenaga kesehatan. Saya dapat menolak atau menarik persetujuan untuk pemrosesan rutin selanjutnya. Penarikan persetujuan tidak menghapus riwayat pemeriksaan yang telah tercatat. Permintaan bantuan tidak mensyaratkan persetujuan skrining rutin.
+
+### F3.1 recovery and rate limits
+
+The binding response and GET `screening/context` use the same bound view. Treat `allowed_actions` as a point-in-time list for the selected context. Every POST rechecks authorization, state and inputs. A bound view includes context_id, identity_consent_id, visit_id, status and consent_id. Visit and screening consent fields can be null.
+
+| Bound state | Actions and response |
+|---|---|
+| All valid bindings | WITHDRAW_IDENTITY uses the existing IDENTITY revoke endpoint |
+| Before decision | ACCEPT_SCREENING during admission hours only. DECLINE_SCREENING and ABANDON require safe release. Includes decision_ref, policy_version and notice |
+| PENDING or IN_PROGRESS | APPEND_SYMPTOMS. WITHDRAW_SCREENING and CANCEL_VISIT require safe release. Linked assistance prevents release |
+| PENDING during admission | REAUTHENTICATE_HISTORY if proof is missing or expired. With current proof, SUBMIT_INITIAL_PROFILE for a missing snapshot or START_VISIT for an eligible existing profile. Both use the existing start command. Unresolved eligibility gives no start action |
+| IN_PROGRESS | The operational plan has only version, required, optional and simulated. A malformed or unsupported stored contract or mismatched snapshot fails closed |
+
+An unbound authenticated self receives `bound=false`, an empty action list and `withdrawal_locators` restricted to that giver's accepted, unrevoked decisions. Each has only id, purpose and kiosk_session_id. Use the purpose-specific withdrawal endpoint. A locator neither selects a patient nor restores authority. After rotation or lost delivery, read current state, obtain supervised rebinding when required and re-read before deciding whether any further command is necessary. Never create another Visit to recover a plan. The checklist comes from the frozen Visit contract validated against its historical snapshot. It omits profile labels, rationale, clinical answers, snapshot references and history. Obtain any necessary protected version or health data through the existing history gate. Clear stale browser state on rotation or context loss. Frontend behavior remains unverified.
+
+Each matched request charges one IP bucket based on the direct peer. In a 60-second window, POST decline, withdraw (including abandonment), cancel and handover share 10 per IP and 5 per actor. GET screening/context (including its HEAD equivalent) uses 30 per IP and the existing shared read limit of 30 per actor. Other F3.1 requests share 60 per IP. Actor limits remain 10 for kiosk mutations, 10 for Visit mutations, 10 for symptom revisions and 5 combined for issuance, binding, resolution and confirmation. Honor Retry-After on 429. A counter failure returns 503. Issuing a replacement code or rebinding still requires ordinary capacity. Assistance is outside these budgets.
+
+No browser presentation, clinical validation or production consent has been established.
