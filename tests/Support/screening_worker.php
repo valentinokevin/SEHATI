@@ -33,6 +33,10 @@ try {
     $db = DB::connection();
     $pid = $db->selectOne('select pg_backend_pid() as pid')->pid;
     fwrite(STDOUT, $pid."\n");
+    if ($in['uri'] === '/api/v1/__test_measurement_timeouts') {
+        echo \Illuminate\Support\Facades\Artisan::call('sehati:measurement-timeouts');
+        exit;
+    }
     if ($in['advance']) {
         DB::listen(function ($q) use ($in) {
             if (str_contains($q->sql, 'from "kiosks"') && str_contains($q->sql, 'for update')) {

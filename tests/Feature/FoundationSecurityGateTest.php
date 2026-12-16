@@ -77,7 +77,7 @@ final class FoundationSecurityGateTest extends TestCase
 
     public function test_exact_application_route_inventory_and_middleware_boundaries(): void
     {
-        $router=app('router'); $expected=$this->inventory(); $this->assertCount(105,$expected);
+        $router=app('router'); $expected=$this->inventory(); $this->assertCount(107,$expected);
         $routes=Route::getRoutes()->getRoutes();
         $seen=[];
         foreach ($expected as $e) {
@@ -118,7 +118,7 @@ final class FoundationSecurityGateTest extends TestCase
             $guard=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeTechnicalRequest::class.':')));
             $this->assertSame($e['technical']===null?[]:[AuthorizeTechnicalRequest::class.':'.($e['technical']===Tokens::MEASURE?'measurement':'sync')],$guard);
         }
-        $this->assertCount(105,$seen);
+        $this->assertCount(107,$seen);
         $restricted=array_values(array_filter($expected,fn($e)=>($e['restricted_guest']??false)===true));
         $this->assertCount(6,$restricted);
         foreach($restricted as $e){$this->assertFalse($e['auth']);$this->assertNull($e['role']);$this->assertSame('POST',$e['method']);}
@@ -133,7 +133,7 @@ final class FoundationSecurityGateTest extends TestCase
     }
     public function test_all_thirty_four_human_json_endpoints_reject_guest_without_accept_header(): void
     {
-        $rows=$this->apiRows(); $this->assertCount(47,$rows);
+        $rows=$this->apiRows(); $this->assertCount(49,$rows);
         $this->assertCount(13,array_filter($rows,fn($r)=>$r['method']==='GET'));
         $this->assertCount(2,array_filter($this->inventory(),fn($r)=>$r['technical']!==null && $r['method']==='POST'));
         foreach ($rows as $r) $this->jsonError($this->call($r['method'],$this->path($r)),401);
@@ -183,7 +183,7 @@ final class FoundationSecurityGateTest extends TestCase
         $w=$this->account(); $this->get('/login')->assertOk(); $this->retainCookie();
         $this->post('/warga/login',PortalLoginFixture::payload($w,self::PASSWORD)+['_token'=>session()->token()])->assertRedirect('/dashboard');
         $this->retainCookie();
-        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(34,$posts);
+        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(36,$posts);
         foreach ($posts as $r) $this->jsonError($this->post($this->path($r),[]),419);
         foreach ($this->inventory() as $r) if(($r['restricted_guest']??false)===true)$this->jsonError($this->post($this->path($r),[]),419);
         $this->jsonError($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>'incorrect']),419);
@@ -250,7 +250,7 @@ final class FoundationSecurityGateTest extends TestCase
         $this->login($w);
         foreach ([$v,$foreign] as $target) $this->jsonError($this->post('/api/v1/visits/'.$target->id.'/symptoms',[]),401);
         foreach (['assistance'] as $action) {
-            $this->placeholder($this->post('/api/v1/visits/'.$v->id.'/'.$action,[]));
+            $this->jsonError($this->post('/api/v1/visits/'.$v->id.'/'.$action,[]),415);
             $this->jsonError($this->post('/api/v1/visits/'.$foreign->id.'/'.$action,[]),403);
         }
         $foreignResponse=$this->get('/api/v1/visits/'.$foreign->id.'/ews');
@@ -270,9 +270,9 @@ final class FoundationSecurityGateTest extends TestCase
         $urls=['/api/v1/visits/'.$v->id.'/manual-measurements','/api/v1/visits/'.$v->id.'/symptoms','/api/v1/visits/'.$v->id.'/assistance'];
         foreach ($urls as $url) {
             if (str_ends_with($url,'/symptoms')) $this->jsonError($this->post($url,[]),403);
-            else $this->placeholder($this->post($url,[]));
+            else $this->jsonError($this->post($url,[]),415);
         }
-        $this->placeholder($this->get('/api/v1/kiosks/'.$k->id.'/assistance'));
+        $this->jsonError($this->get('/api/v1/kiosks/'.$k->id.'/assistance'),401);
         $assignment->forceFill(['is_active'=>false])->save();
         foreach ($urls as $url) $this->jsonError($this->post($url,[]),403);
         $this->jsonError($this->get('/api/v1/kiosks/'.$k->id.'/assistance'),403);

@@ -23,7 +23,7 @@ final class DatabaseIntegrityTest extends TestCase
         parent::setUp();
         $this->db = SeedSafety::testing();
         $this->contract = json_decode(file_get_contents(database_path('fixtures/database_schema_contract.json')), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertCount(32, $this->contract['tables']);
+        $this->assertCount(33, $this->contract['tables']);
         $this->assertSame(0, $this->db->transactionLevel());
         $this->db->beginTransaction();
         $this->started = true;
@@ -86,6 +86,14 @@ final class DatabaseIntegrityTest extends TestCase
         $screeningConsent = $this->make(Consent::class, ['kiosk_session_id'=>$session->id,'actor_user_id'=>$k->id,'consenter_user_id'=>$w->id,'consenter_capacity'=>'SELF','patient_profile_id'=>$patient->id,'visit_id'=>$visit->id,'purpose'=>'SCREENING','policy_version'=>'demo-1','accepted'=>true,'decided_at'=>$t]);
         $symptom = $this->make(VisitSymptom::class, ['visit_id'=>$visit->id,'recorded_by_user_id'=>$k->id,'revision'=>1,'symptoms'=>(object)[],'danger_signs'=>(object)['demo'=>false],'observed_at'=>$t]);
         $m1 = $this->make(Measurement::class, ['visit_id'=>$visit->id,'device_id'=>$device->id,'parameter'=>'spo2','unit'=>'%','source'=>'SIMULATED','method'=>'demo','quality'=>'RETRY_REQUIRED','error_reason'=>'synthetic retry','measured_at'=>$t,'payload_hash'=>$hash]);
+        $attempt = new class extends Model {
+            protected $table = 'measurement_retry_attempts';
+            public $incrementing = false;
+            public $timestamps = false;
+        };
+        $attempt->forceFill(['id' => (string) Str::uuid(), 'visit_id' => $visit->id, 'device_id' => $device->id,
+            'requested_by_user_id' => $w->id, 'measurement_group' => 'PULSE_OXIMETER', 'attempt_number' => 0,
+            'started_at' => $t, 'deadline_at' => '2026-12-11T06:00:30+00:00'])->save();
         $eventId = (string) Str::uuid();
         $m2 = $this->make(Measurement::class, ['id'=>$eventId,'visit_id'=>$visit->id,'device_id'=>$device->id,'recorded_by_user_id'=>$k->id,'prior_event_id'=>$m1->id,'parameter'=>'spo2','value'=>'96.0000','unit'=>'%','source'=>'SIMULATED','method'=>'demo','quality'=>'VALID','measured_at'=>$t,'payload_hash'=>hash('sha256','retry')]);
         $assessment = $this->make(EwsAssessment::class, ['visit_id'=>$visit->id,'revision'=>1,'rule_version'=>'1.0-demo','completeness'=>'INCOMPLETE','evaluation_status'=>'PARTIAL','input_snapshot'=>(object)['rule_evaluations'=>[]],'missing_data'=>['temperature'],'assessed_at'=>$t]);
@@ -112,7 +120,7 @@ final class DatabaseIntegrityTest extends TestCase
         $this->db->table('cache')->insert(['key'=>'integrity-cache','value'=>'synthetic','expiration'=>0]);
         $this->db->table('cache_locks')->insert(['key'=>'integrity-lock','owner'=>'synthetic','expiration'=>0]);
         $this->db->table('personal_access_tokens')->insert(['tokenable_type'=>Device::class,'tokenable_id'=>$device->id,'name'=>'inert-test-hash','token'=>hash('sha256','synthetic-inert-no-token-issued')]);
-        return compact('w', 'k', 'd', 'doctor', 'patient', 'child', 'kiosk', 'assignment', 'device', 'health', 'day', 'otherDay', 'availability', 'visit', 'otherVisit', 'session', 'consent', 'verification', 'guardianSession', 'guardianConsent', 'guardian', 'screeningConsent', 'symptom', 'm1', 'm2', 'assessment', 'assessment2', 'finding', 'resolvedHelp', 'preHelp', 'booking', 'activeSession', 'consultation', 'review', 'review2', 'rx', 'item', 'rx2', 'referral', 'sync', 'humanAudit', 'deviceAudit');
+        return compact('w', 'k', 'd', 'doctor', 'patient', 'child', 'kiosk', 'assignment', 'device', 'health', 'day', 'otherDay', 'availability', 'visit', 'otherVisit', 'session', 'consent', 'verification', 'guardianSession', 'guardianConsent', 'guardian', 'screeningConsent', 'symptom', 'm1', 'm2', 'attempt', 'assessment', 'assessment2', 'finding', 'resolvedHelp', 'preHelp', 'booking', 'activeSession', 'consultation', 'review', 'review2', 'rx', 'item', 'rx2', 'referral', 'sync', 'humanAudit', 'deviceAudit');
     }
 
     private function row(Model $m): array
@@ -184,8 +192,8 @@ final class DatabaseIntegrityTest extends TestCase
             $pk = $this->db->select("SELECT a.attname AS name FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum=ANY(p.conkey) WHERE n.nspname='public' AND c.relname=? AND p.contype='p'", [$table]);
             $this->assertSame([$s['pk']], array_column($pk,'name'), $table);
         }
-        $this->assertSame(354,$count);
-        $this->assertCount(195, $this->contract['constraints']);
+        $this->assertSame(367,$count);
+        $this->assertCount(209, $this->contract['constraints']);
         $this->assertCount(12,$this->contract['baseline_constraints']);
         foreach ($this->contract['constraints'] + $this->contract['baseline_constraints'] as $name => $expected) {
             $r = $this->db->selectOne("SELECT p.contype AS kind,p.convalidated AS validated,p.condeferrable AS deferrable,p.confdeltype AS del,p.confupdtype AS upd, parent.relname AS parent, pn.nspname AS parent_schema, to_json(ARRAY(SELECT a.attname FROM unnest(p.conkey) WITH ORDINALITY k(num,ord) JOIN pg_attribute a ON a.attrelid=p.conrelid AND a.attnum=k.num ORDER BY k.ord))::text AS cols, to_json(ARRAY(SELECT a.attname FROM unnest(p.confkey) WITH ORDINALITY k(num,ord) JOIN pg_attribute a ON a.attrelid=p.confrelid AND a.attnum=k.num ORDER BY k.ord))::text AS parent_cols FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_class parent ON parent.oid=p.confrelid LEFT JOIN pg_namespace pn ON pn.oid=parent.relnamespace WHERE n.nspname='public' AND c.relname=? AND p.conname=?", [$expected['table'],$name]);
@@ -202,7 +210,7 @@ final class DatabaseIntegrityTest extends TestCase
                 $this->assertSame('a',$r->upd,$name);
             }
         }
-        $this->assertCount(73,$this->contract['indexes']);
+        $this->assertCount(79,$this->contract['indexes']);
         foreach ($this->contract['indexes'] as $name=>$expected) {
             $r=$this->db->selectOne("SELECT i.indisunique AS unique_flag,i.indisvalid AS valid,i.indisready AS ready,pg_get_expr(i.indpred,i.indrelid) AS predicate,to_json(ARRAY(SELECT a.attname FROM unnest(i.indkey) WITH ORDINALITY k(num,ord) JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.num ORDER BY k.ord))::text AS cols FROM pg_index i JOIN pg_class ix ON ix.oid=i.indexrelid JOIN pg_class c ON c.oid=i.indrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=? AND ix.relname=?",[$expected['table'],$name]);
             $this->assertNotNull($r,$name);
@@ -227,7 +235,7 @@ final class DatabaseIntegrityTest extends TestCase
                 $count++;
             }
         }
-        $this->assertSame(226,$count);
+        $this->assertSame(237,$count);
     }
 
     public function test_each_of_112_check_constraints_rejects_targeted_invalid_row(): void
@@ -235,7 +243,7 @@ final class DatabaseIntegrityTest extends TestCase
         $g=$this->graph();
         $cases=json_decode(file_get_contents(database_path('fixtures/database_constraint_cases.json')),true,512,JSON_THROW_ON_ERROR);
         $names=array_keys(array_filter($this->contract['constraints'],fn($c)=>$c['kind']==='c'));
-        $this->assertCount(112,$cases);
+        $this->assertCount(120,$cases);
         $this->assertEqualsCanonicalizing($names,array_keys($cases));
         foreach ($cases as $name=>$case) {
             $m=$g[$case['record']];
@@ -272,6 +280,7 @@ final class DatabaseIntegrityTest extends TestCase
             ['fk_appointments_05','booking',['availability_slot_id'=>$a['slot2']->id]],
             ['fk_appointments_06','booking',['kiosk_id'=>$a['kioskNoDay']->id]],
             ['fk_measurements_04','m2',['parameter'=>'pulse']],
+            ['fk_measurement_retry_attempt','m2',['visit_id'=>$g['otherVisit']->id,'prior_event_id'=>null,'retry_attempt_id'=>$g['attempt']->id]],
             ['fk_doctor_reviews_03','review2',['prior_review_id'=>$a['otherReview']->id]],
             ['fk_prescriptions_02','rx',['doctor_review_id'=>$a['otherReview']->id]],
             ['fk_prescriptions_04','rx2',['prior_prescription_id'=>$a['otherRx']->id]],

@@ -410,7 +410,7 @@ final class ScreeningTest extends ScreeningScenario
         }
         $this->send($guest, self::BASE."kiosks/$this->kiosk/operations")->assertStatus(429);
         $this->send($this->w, self::BASE.'screening/context')->assertOk();
-        $this->send($this->w, $this->endpoint('assistance'), [])->assertStatus(501);
+        $this->send($this->w, $this->endpoint('assistance'), [])->assertUnprocessable();
         $this->travel(61)->seconds();
         $this->send($this->w, self::BASE.'screening/context')->assertOk();
     }
@@ -419,7 +419,7 @@ final class ScreeningTest extends ScreeningScenario
     {
         $this->accept();
         $this->send($this->w, $this->endpoint('complete'), ['confirmed' => true])->assertNotFound();
-        $this->send($this->w, $this->endpoint('assistance'), [])->assertStatus(501);
+        $this->send($this->w, $this->endpoint('assistance'), [])->assertUnprocessable();
         foreach (['assistance_requests', 'measurements', 'ews_assessments'] as $table) {
             self::assertSame(0, DB::table($table)->count());
         }

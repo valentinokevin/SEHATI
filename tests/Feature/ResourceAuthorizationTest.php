@@ -235,10 +235,10 @@ final class ResourceAuthorizationTest extends TestCase
     public function test_kader_http_scope_rechecked_after_session_close(): void
     {
         $s=$this->activeSession(); $this->login($this->k);
-        $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertStatus(501);
+        $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertUnprocessable();
         $this->postJson('/api/v1/visits/'.$this->otherV->id.'/manual-measurements')->assertForbidden();
-        $this->getJson('/api/v1/kiosks/'.$this->kiosk->id.'/assistance')->assertStatus(501);
-        $this->getJson('/api/v1/kiosks/'.$this->otherKiosk->id.'/assistance')->assertForbidden();
+        $this->get('/api/v1/kiosks/'.$this->kiosk->id.'/assistance', ['Accept'=>'application/json'])->assertUnauthorized();
+        $this->get('/api/v1/kiosks/'.$this->otherKiosk->id.'/assistance', ['Accept'=>'application/json'])->assertForbidden();
         $this->getJson('/api/v1/visits/'.$this->v->id.'/review')->assertForbidden();
         $s->forceFill(['closed_at'=>now(),'closed_by_user_id'=>$this->k->id,'close_reason'=>'COMPLETED'])->save();
         $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertForbidden();

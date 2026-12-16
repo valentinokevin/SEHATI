@@ -39,15 +39,26 @@ final class Progress
                 && DB::table('doctor_profiles')->where('user_id', $actor->id)->sharedLock()->value('is_active') === true, 403);
         }
         $plan = VisitCare::operationalPlan($g);
-        $rows = DB::table('measurements')->where('visit_id', $visit)->orderBy('parameter')
-            ->get(['visit_id','device_id','parameter','value','unit','quality','acquisition_id','measured_at','source','method']);
+        $rows = [];
+        foreach (Catalog::PARAMETERS as $parameter => $_) {
+            $event = Attempts::effective($visit, $parameter);
+            if ($event) {
+                $rows[] = $event;
+            }
+        }
         $session->assertCurrent($request, $actor);
         Session::assertHeld($sid);
+        $attempts = DB::table('measurement_retry_attempts')->where('visit_id', $visit)->orderBy('attempt_number')->get()
+            ->keyBy('measurement_group')->all();
+        $data = self::summarize($visit, $plan, $rows, $details, $attempts);
+        if ($actor->role === Role::DOKTER) {
+            return $data;
+        }
 
-        return self::summarize($visit, $plan, $rows, $details);
+        return $data + ['attempts' => array_values(array_map(Attempts::view(...), $attempts))];
     }
 
-    public static function summarize(string $visit, array $plan, iterable $rows, bool $details): array
+    public static function summarize(string $visit, array $plan, iterable $rows, bool $details, array $attempts = []): array
     {
         $out = $plan + ['valid' => [], 'missing' => [], 'retry_required' => [], 'unavailable' => [], 'incomplete_acquisitions' => []];
         $byCode = $values = $records = [];
@@ -57,32 +68,48 @@ final class Progress
             Guard::require($spec && $row->visit_id === $visit && $row->unit === $spec[1]
                 && in_array($spec[2], $codes, true) && !isset($byCode[$spec[2]]), 409);
             $byCode[$spec[2]] = $row;
-            if ($details) {
-                $records[] = ['parameter' => $spec[2], 'quality' => $row->quality, 'unit' => $row->unit,
-                    'value' => $row->quality === 'VALID' ? $row->value : null, 'measured_at' => gmdate('c', strtotime($row->measured_at)),
-                    'simulated' => $row->source === 'SIMULATED'];
+        }
+        $suppressed = [];
+        foreach (Catalog::PAIRS as $family => [$first, $second]) {
+            $pair = [Catalog::PARAMETERS[$first][2], Catalog::PARAMETERS[$second][2]];
+            $a = $byCode[$pair[0]] ?? null;
+            $b = $byCode[$pair[1]] ?? null;
+            $attempt = $attempts[$family] ?? null;
+            if (!$a && !$b && !$attempt) {
+                continue;
+            }
+            if (self::validPair($a, $b, $attempt)) {
+                continue;
+            }
+            $out['incomplete_acquisitions'][] = $family;
+            if ($attempt || ($a->retry_attempt_id ?? null) || ($b->retry_attempt_id ?? null)) {
+                foreach ($pair as $code) {
+                    if (($byCode[$code]->quality ?? null) === 'VALID') {
+                        $suppressed[$code] = true;
+                    }
+                }
             }
         }
         foreach ($codes as $code) {
-            $row = $byCode[$code] ?? null;
+            $row = isset($suppressed[$code]) ? null : ($byCode[$code] ?? null);
             $out[$row ? strtolower($row->quality) : 'missing'][] = $code;
             if ($row?->quality === 'VALID') {
                 $values[$code] = $row->value;
             }
         }
-        $blocked = array_diff($plan['required'], $out['valid']);
-        foreach (Catalog::PAIRS as $family => [$first, $second]) {
-            $a = $byCode[Catalog::PARAMETERS[$first][2]] ?? null;
-            $b = $byCode[Catalog::PARAMETERS[$second][2]] ?? null;
-            if (!$a && !$b) {
-                continue;
+        foreach ($byCode as $code => $row) {
+            if ($details && !isset($suppressed[$code])) {
+                $records[] = ['parameter' => $code, 'quality' => $row->quality, 'unit' => $row->unit,
+                    'value' => $row->quality === 'VALID' ? $row->value : null, 'measured_at' => gmdate('c', strtotime($row->measured_at)),
+                    'simulated' => $row->source === 'SIMULATED'];
             }
-            if (!$a || !$b || !$a->acquisition_id || $a->acquisition_id !== $b->acquisition_id
-                || $a->device_id !== $b->device_id || $a->source !== $b->source || $a->method !== $b->method
-                || strtotime($a->measured_at) !== strtotime($b->measured_at) || $a->quality !== 'VALID' || $b->quality !== 'VALID') {
-                $out['incomplete_acquisitions'][] = $family;
-                if (array_intersect($plan['required'], [Catalog::PARAMETERS[$first][2], Catalog::PARAMETERS[$second][2]])) {
+        }
+        $blocked = array_diff($plan['required'], $out['valid']);
+        foreach ($out['incomplete_acquisitions'] as $family) {
+            foreach (Catalog::PAIRS[$family] as $member) {
+                if (in_array(Catalog::PARAMETERS[$member][2], $plan['required'], true)) {
                     $blocked[] = $family;
+                    break;
                 }
             }
         }
@@ -94,5 +121,25 @@ final class Progress
         }
 
         return $out;
+    }
+    private static function validPair(?object $a, ?object $b, ?object $attempt): bool
+    {
+        if (!$a || !$b || !$a->acquisition_id || $a->acquisition_id !== $b->acquisition_id
+            || $a->device_id !== $b->device_id || $a->source !== $b->source || $a->method !== $b->method
+            || strtotime($a->measured_at) !== strtotime($b->measured_at) || $a->quality !== 'VALID' || $b->quality !== 'VALID') {
+            return false;
+        }
+        $attemptA = $a->retry_attempt_id ?? null;
+        $attemptB = $b->retry_attempt_id ?? null;
+        if (!$attempt && !$attemptA && !$attemptB) {
+            return true;
+        }
+        if ($a->source === 'MANUAL') {
+            return !$attemptA && !$attemptB && $a->method === 'KADER_MANUAL'
+                && $a->recorded_by_user_id && $a->recorded_by_user_id === $b->recorded_by_user_id;
+        }
+
+        return $attempt?->status === 'SUCCEEDED' && $attemptA === $attempt->id && $attemptB === $attempt->id
+            && $a->acquisition_id === $attempt->id;
     }
 }

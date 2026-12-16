@@ -170,7 +170,7 @@ abstract class PatientScenario extends TestCase
                 foreach (DB::table('devices')->whereIn('kiosk_id', $this->kiosks)->pluck('id') as $device) {
                     $limiter->clear('sehati:technical:device:'.$device);
                 }
-                foreach (['ip:', 'enrollment:ip:', 'f23:ip:', 'f31:ip:', 'f31:recovery-ip:', 'f31:context-ip:'] as $scope) {
+                foreach (['ip:', 'enrollment:ip:', 'f23:ip:', 'f31:ip:', 'f31:recovery-ip:', 'f31:context-ip:', 'f31:assistance-ip:', 'f31:assistance-read-ip:', 'f31:measurement-ip:'] as $scope) {
                     $limiter->clear(IdentityRateLimit::PREFIX.$scope.hash('sha256', inet_pton('127.0.0.1')));
                 }
                 foreach ($this->users as $uid) {
@@ -195,9 +195,11 @@ abstract class PatientScenario extends TestCase
                     DB::table('identity_verifications')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('consents')->whereIn('id', $consents)->delete();
                     DB::table('audit_logs')->whereIn('correlation_id', $contexts)->delete();
+                    DB::table('assistance_requests')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('kiosk_sessions')->whereIn('id', $ids)->delete();
                     $owned = DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->pluck('id');
                     DB::table('measurements')->whereIn('visit_id', $owned)->delete();
+                    DB::table('measurement_retry_attempts')->whereIn('visit_id', $owned)->delete();
                     DB::table('visit_symptoms')->whereIn('visit_id', $owned)->whereIn('recorded_by_user_id', $this->users)->delete();
                     DB::table('audit_logs')->where('resource_type', 'kiosk')->whereIn('resource_id', array_map('strval', $this->kiosks))->whereIn('actor_user_id', $this->users)->delete();
                     DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->delete();

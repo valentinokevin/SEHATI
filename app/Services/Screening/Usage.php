@@ -7,6 +7,7 @@ namespace App\Services\Screening;
 use App\Services\Identity\IdentityRules as Time;
 use App\Services\Kiosk\Operations;
 use App\Services\Patient\PatientServiceException as Guard;
+use App\Services\Measurement\Attempts;
 use Illuminate\Support\Facades\DB;
 
 final readonly class Usage
@@ -128,10 +129,10 @@ final readonly class Usage
     public function release(int $actor, ?string $note = null): string
     {
         $id = $this->session->id;
-        Guard::require(! DB::table('assistance_requests')->where('kiosk_session_id', $id)->exists(), 409);
         $now = Time::stamp(now()->timestamp);
         Guard::require(DB::table('kiosk_sessions')->where('id', $id)->whereNull('closed_at')->update(['closed_at' => $now,
             'closed_by_user_id' => $actor, 'close_reason' => $note ? 'HANDOVER' : 'CANCELLED', 'handover_note' => $note, 'updated_at' => $now]) === 1, 409);
+        Attempts::cancelOpen($this, $actor);
         ScreeningAudit::record($actor, $id, $note ? 'SCREENING_HANDOVER' : 'SCREENING_RELEASED', $id);
 
         return $now;
@@ -146,6 +147,9 @@ final readonly class Usage
             Guard::require(DB::table('consents')->where('id', $this->decision->id)->whereNull('revoked_at')
                 ->update(['revoked_at' => $stamp, 'updated_at' => $stamp]) === 1, 409);
             ScreeningAudit::record($actor, $id, 'SCREENING_WITHDRAWN', $this->decision->id);
+            if ($this->session->closed_at) {
+                Attempts::cancelOpen($this, $actor);
+            }
         }
         if ($op === 'abandon') {
             Guard::require(! $this->visit, 409);

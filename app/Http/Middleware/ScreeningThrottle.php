@@ -22,6 +22,9 @@ final class ScreeningThrottle
                 return ['context-ip', 30];
             }
 
+            if (preg_match("~^api/v1/kiosks/$kiosk/assistance$~D", $path)) {
+                return ['assistance-read-ip', 60];
+            }
             return preg_match("~^api/v1/kiosks/$kiosk/operations$~D", $path) ? ['ip', 60] : null;
         }
         if (! $r->isMethod('POST')) {
@@ -30,6 +33,12 @@ final class ScreeningThrottle
         $recovery = "kiosk-sessions/$uuid/handover|screening/contexts/$uuid/(?:decline|withdraw)|visits/$uuid/cancel";
         if (preg_match("~^api/v1/(?:$recovery)$~D", $path)) {
             return ['recovery-ip', 10];
+        }
+        if (preg_match("~^api/v1/(?:kiosks/$kiosk/assistance|visits/$uuid/assistance)$~D", $path)) {
+            return ['assistance-ip', 60];
+        }
+        if (preg_match("~^api/v1/visits/$uuid/(?:measurement-attempts|manual-measurements)$~D", $path)) {
+            return ['measurement-ip', 60];
         }
         $ordinary = "kiosks/$kiosk/(?:activate|close)|kiosk-sessions/$uuid/binding-codes|identity/patients/(?:resolve|confirm)|screening/contexts|visits(?:/$uuid/(?:start|symptoms))?";
 

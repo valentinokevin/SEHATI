@@ -28,10 +28,14 @@ abstract class MeasurementScenario extends ScreeningScenario
         $this->secondKey = app(Tokens::class)->issue($this->gateway, [Tokens::MEASURE], 720)->plainTextToken;
     }
 
-    protected function ready(): void
+    protected function ready(bool $managed = false): void
     {
         $this->accept();
         $this->send($this->w, $this->endpoint('start'), $this->initial())->assertOk();
+        if (!$managed) {
+            // Exercise the F3.2 compatibility path for Visits predating the migration.
+            DB::table('visits')->where('id', $this->visit)->update(['managed_measurements' => false]);
+        }
     }
 
     protected function sample(string $parameter = 'temperature', array $changes = []): array
