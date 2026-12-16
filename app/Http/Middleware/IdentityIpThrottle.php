@@ -13,7 +13,7 @@ final class IdentityIpThrottle
 {
     public function handle(Request $request,Closure $next): Response
     {
-        if (!$request->isMethod('POST') || !$request->is('api/v1/identity/*','api/v1/enrollment/*')) return $next($request);
+        if (ScreeningThrottle::targets($request) || !$request->isMethod('POST') || !$request->is('api/v1/identity/*','api/v1/enrollment/*')) return $next($request);
         $namespace=$request->is('api/v1/enrollment/*')?'enrollment:ip:':'ip:';
         $ip=$request->ip();
         $packed=is_string($ip)?inet_pton($ip):false;

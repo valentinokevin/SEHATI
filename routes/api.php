@@ -10,8 +10,8 @@ use App\Services\Auth\DeviceTokenService;
 Route::prefix('v1')->group(function () {
     Route::get('/health', fn () => response()->json(['service'=>'SEHATI','status'=>'ok','scope'=>'bootstrap-only','simulated'=>true]));
     // AuthenticateTechnicalDevice invokes Sanctum's actual bearer guard, without session fallback.
-    // The feature controllers remain 501; no ingestion, event acknowledgement or RME claims.
-    Route::post('/iot/measurements', PendingController::class)->middleware([
+    // Synchronization remains a placeholder.
+    Route::post('/iot/measurements', [App\Http\Controllers\Api\V1\MeasurementController::class, 'store'])->middleware([
         AuthenticateTechnicalDevice::class.':'.DeviceTokenService::MEASURE,
         AuthorizeTechnicalRequest::class.':measurement',
     ]);

@@ -13,7 +13,11 @@ final class IdentityRateLimit
     public const PREFIX='sehati:identity:final:v1:';
     public static function charge(string $scope,int $limit): ?int
     {
-        $key=self::PREFIX.$scope;
+        return self::chargeKey(self::PREFIX.$scope, $limit);
+    }
+
+    public static function chargeKey(string $key, int $limit): ?int
+    {
         try {
             $driver=config('cache.default');
             if ($driver==='array' && app()->environment('testing')) {

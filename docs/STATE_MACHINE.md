@@ -247,3 +247,9 @@ Each row is a test group, not one test assertion. For every listed edge: valid a
 | SM-16 | P01–P09 integrated regression with real evidence, no false clinical or external success | F8/F9 |
 
 No test above is marked PASS simply because the design is approved. Gate F1 is separate from design acceptance.
+
+## F3.1 local implementation boundary
+
+The synthetic Warga self path narrows the general §3 transitions above. See [the F3.1 record](F3_1_KIOSK_VISIT_CONSENT.md) and [HTTP contracts](API_CONTRACT.md). Kader can activate or close a free kiosk and supervise recovery. Only a confirmed or freshly enrolled self can transfer from linked identity usage to separate SCREENING usage. Source closure, destination opening and provenance are atomic. An explicit decline closes without a Visit. Abandonment records no decision. Acceptance produces PENDING, even without an eligible health snapshot.
+
+Only an applicable server plan and exact immutable profile permit IN_PROGRESS. An unresolved plan leaves PENDING. Cancellation, withdrawal or safe operational handover can cancel either live state while preserving recorded data. Withdrawing IDENTITY blocks dependent processing and leaves SCREENING unchanged. Separate withdrawal or operational resolution remains possible. No timer, logout or password rotation releases occupancy. No terminal reopen, maintenance operation, consultation command or evidence-free completion is available. Existing F2 unlinked reservations retain their own recovery operations. Future assistance must be independent.

@@ -119,7 +119,7 @@ final class RestrictedEnrollment
         $t=now()->timestamp;$date=IdentityRules::serviceDate($t);
         $day=DB::table('kiosk_service_days')->where('kiosk_id',$kiosk)->where('service_date',$date)->lockForUpdate()->first();
         $t=now()->timestamp;
-        if(!$day||$day->screening_enabled!==true||IdentityRules::serviceDate($t)!==$date||!IdentityRules::screeningHours($t))throw new IdentityServiceException(409);
+        if(!$day||$day->screening_enabled!==true || $day->closure_reason!==null||IdentityRules::serviceDate($t)!==$date||!IdentityRules::screeningHours($t))throw new IdentityServiceException(409);
     }
     private function reservation(array $m): array
     {
@@ -264,6 +264,7 @@ final class RestrictedEnrollment
             // These canonical FK-bearing records are created NOW; earlier actual decision/verification times are retained.
             DB::table('consents')->insert(['id'=>$m['consent_id'],'kiosk_session_id'=>$id,'actor_user_id'=>$uid,'consenter_user_id'=>$uid,'consenter_capacity'=>'SELF','patient_profile_id'=>$pid,'purpose'=>'IDENTITY','policy_version'=>'identity-demo-v1','accepted'=>true,'decided_at'=>IdentityRules::stamp($m['decided']),'created_at'=>$stamp,'updated_at'=>$stamp]);
             DB::table('identity_verifications')->insert(['id'=>$m['verification_id'],'patient_profile_id'=>$pid,'actor_user_id'=>$uid,'kiosk_session_id'=>$id,'consent_id'=>$m['consent_id'],'fixture_key'=>$m['fixture'],'method'=>'MOCK_OCR','status'=>'VERIFIED','outcome_code'=>'SUCCESS','synthetic_identity'=>$identity->syntheticIdentity,'verified_at'=>IdentityRules::stamp($m['verified']),'expires_at'=>IdentityRules::stamp($m['verification_started']+self::PROOF_SECONDS),'consumed_at'=>$stamp,'created_at'=>IdentityRules::stamp($m['verification_started']),'updated_at'=>$stamp]);
+            \App\Services\Kiosk\Operations::exclusive($pid,$id);
             if(DB::table('kiosk_sessions')->where('id',$id)->whereNull('closed_at')->whereNull('patient_profile_id')->whereNull('visit_id')->whereNull('appointment_id')->update(['patient_profile_id'=>$pid,'updated_at'=>$stamp])!==1)throw new IdentityServiceException(409);
             $this->audit($id,'ENROLLMENT_ACCOUNT_CREATED',null,'patient_profile',$pid);$this->erase($id);
             $this->calendar($m['kiosk']);$this->session($r,false);$end=now()->timestamp;if(!IdentityRules::validWindow($end,$m['verification_started'],self::PROOF_SECONDS)||$end<$m['verified'])throw new IdentityServiceException(409);

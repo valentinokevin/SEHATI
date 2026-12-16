@@ -214,15 +214,20 @@ final class ResourceAuthorizationTest extends TestCase
     {
         $this->login($this->w);
         foreach (['measurements','ews','review','sync','validation'] as $suffix) {
-            $this->getJson('/api/v1/visits/'.$this->v->id.'/'.$suffix)->assertStatus(501)->assertJsonPath('implemented',false);
+            $response = $this->getJson('/api/v1/visits/'.$this->v->id.'/'.$suffix);
+            if (in_array($suffix, ['measurements','validation'], true)) {
+                $response->assertUnauthorized()->assertJsonMissingPath('data');
+            } else {
+                $response->assertStatus(501)->assertJsonPath('implemented',false);
+            }
             $this->getJson('/api/v1/visits/'.$this->otherV->id.'/'.$suffix.'?role=DOKTER&user_id='.$this->other->id)->assertForbidden();
         }
         $this->getJson('/api/v1/visits/'.Str::uuid().'/ews')->assertForbidden();
         $this->getJson('/api/v1/visits/not-a-uuid/ews')->assertNotFound();
         $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements', ['role'=>'KADER'])->assertForbidden();
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions', ['role'=>'DOKTER'])->assertForbidden();
-        $this->postJson('/api/v1/visits',['patient_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(501);
-        $this->postJson('/api/v1/visits',['patient_id'=>$this->otherP->id,'kiosk_id'=>$this->kiosk->id])->assertForbidden();
+        $this->postJson('/api/v1/visits',['patient_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
+        $this->postJson('/api/v1/visits',['patient_id'=>$this->otherP->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
         $this->postJson('/api/v1/appointments',['visit_id'=>$this->v->id,'slot_id'=>1])->assertStatus(501);
         $this->postJson('/api/v1/appointments',['visit_id'=>$this->otherV->id,'slot_id'=>1])->assertForbidden();
         $this->postJson('/api/v1/appointments',['visit_id'=>'bad'])->assertUnprocessable();
@@ -230,10 +235,10 @@ final class ResourceAuthorizationTest extends TestCase
     public function test_kader_http_scope_rechecked_after_session_close(): void
     {
         $s=$this->activeSession(); $this->login($this->k);
-        $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertStatus(501);
+        $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertUnprocessable();
         $this->postJson('/api/v1/visits/'.$this->otherV->id.'/manual-measurements')->assertForbidden();
-        $this->getJson('/api/v1/kiosks/'.$this->kiosk->id.'/assistance')->assertStatus(501);
-        $this->getJson('/api/v1/kiosks/'.$this->otherKiosk->id.'/assistance')->assertForbidden();
+        $this->get('/api/v1/kiosks/'.$this->kiosk->id.'/assistance', ['Accept'=>'application/json'])->assertUnauthorized();
+        $this->get('/api/v1/kiosks/'.$this->otherKiosk->id.'/assistance', ['Accept'=>'application/json'])->assertForbidden();
         $this->getJson('/api/v1/visits/'.$this->v->id.'/review')->assertForbidden();
         $s->forceFill(['closed_at'=>now(),'closed_by_user_id'=>$this->k->id,'close_reason'=>'COMPLETED'])->save();
         $this->postJson('/api/v1/visits/'.$this->v->id.'/manual-measurements')->assertForbidden();

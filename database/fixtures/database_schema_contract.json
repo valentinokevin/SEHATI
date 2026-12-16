@@ -1125,6 +1125,13 @@
           "nullable": "Y",
           "default": "\u2014",
           "origin": "E"
+        },
+        {
+          "name": "managed_measurements",
+          "type": "boolean",
+          "nullable": "N",
+          "default": "true",
+          "origin": "E"
         }
       ],
       "pk": "id",
@@ -1503,6 +1510,13 @@
           "nullable": "N",
           "default": "CURRENT_TIMESTAMP",
           "origin": "N"
+        },
+        {
+          "name": "retry_attempt_id",
+          "type": "uuid",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
         }
       ],
       "pk": "id",
@@ -1520,14 +1534,18 @@
         "fk_measurements_01",
         "fk_measurements_02",
         "fk_measurements_03",
-        "fk_measurements_04"
+        "fk_measurements_04",
+        "fk_measurement_retry_attempt",
+        "ck_measurement_retry_source"
       ],
       "indexes": [
         "ix_measurements_01",
         "ix_measurements_02",
         "ix_measurements_03",
         "ix_measurements_04",
-        "ix_measurements_05"
+        "ix_measurements_05",
+        "uq_measurement_retry_parameter",
+        "uq_measurement_prior_event"
       ]
     },
     "ews_assessments": {
@@ -3014,6 +3032,108 @@
         "ix_audit_logs_04",
         "ix_audit_logs_05"
       ]
+    },
+    "measurement_retry_attempts": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "visit_id",
+          "type": "uuid",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "device_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "requested_by_user_id",
+          "type": "bigint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "measurement_group",
+          "type": "varchar(32)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "attempt_number",
+          "type": "smallint",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)",
+          "nullable": "N",
+          "default": "OPEN",
+          "origin": "E"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "deadline_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamptz(0)",
+          "nullable": "Y",
+          "default": "\u2014",
+          "origin": "E"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz(0)",
+          "nullable": "N",
+          "default": "CURRENT_TIMESTAMP",
+          "origin": "E"
+        }
+      ],
+      "pk": "id",
+      "constraints": [
+        "fk_retry_visit",
+        "fk_retry_device",
+        "fk_retry_requester",
+        "uq_retry_attempt",
+        "uq_retry_identity",
+        "ck_retry_group",
+        "ck_retry_number",
+        "ck_retry_status",
+        "ck_retry_deadline",
+        "ck_retry_finished",
+        "ck_retry_completion_time",
+        "ck_retry_timeout_time"
+      ],
+      "indexes": [
+        "uq_retry_open_group",
+        "ix_retry_device",
+        "ix_retry_requester",
+        "ix_retry_open_deadline"
+      ]
     }
   },
   "migrations": [
@@ -3024,7 +3144,8 @@
     "2026_12_11_000103_reservation_session_identity",
     "2026_12_11_000104_screening_ews_assistance",
     "2026_12_11_000105_clinical_services",
-    "2026_12_11_000106_synchronization_audit"
+    "2026_12_11_000106_synchronization_audit",
+    "2026_12_16_000201_measurement_retry_attempts"
   ],
   "constraints": {
     "fk_doctor_profiles_01": {
@@ -4474,6 +4595,112 @@
       "parent_columns": [
         "id"
       ]
+    },
+    "fk_retry_visit": {
+      "table": "measurement_retry_attempts",
+      "kind": "f",
+      "columns": [
+        "visit_id"
+      ],
+      "parent": "visits",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_retry_device": {
+      "table": "measurement_retry_attempts",
+      "kind": "f",
+      "columns": [
+        "device_id"
+      ],
+      "parent": "devices",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_retry_requester": {
+      "table": "measurement_retry_attempts",
+      "kind": "f",
+      "columns": [
+        "requested_by_user_id"
+      ],
+      "parent": "users",
+      "parent_columns": [
+        "id"
+      ]
+    },
+    "fk_measurement_retry_attempt": {
+      "table": "measurements",
+      "kind": "f",
+      "columns": [
+        "retry_attempt_id",
+        "visit_id",
+        "device_id"
+      ],
+      "parent": "measurement_retry_attempts",
+      "parent_columns": [
+        "id",
+        "visit_id",
+        "device_id"
+      ]
+    },
+    "uq_retry_attempt": {
+      "table": "measurement_retry_attempts",
+      "kind": "u",
+      "columns": [
+        "visit_id",
+        "measurement_group",
+        "attempt_number"
+      ]
+    },
+    "uq_retry_identity": {
+      "table": "measurement_retry_attempts",
+      "kind": "u",
+      "columns": [
+        "id",
+        "visit_id",
+        "device_id"
+      ]
+    },
+    "ck_retry_group": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "measurement_group <> ''"
+    },
+    "ck_retry_number": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "attempt_number IN (0, 1, 2)"
+    },
+    "ck_retry_status": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "status IN ('OPEN','SUCCEEDED','FAILED','TIMED_OUT','CANCELLED')"
+    },
+    "ck_retry_deadline": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "deadline_at = started_at + INTERVAL '30 seconds'"
+    },
+    "ck_retry_finished": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "(status = 'OPEN' AND finished_at IS NULL) OR (status <> 'OPEN' AND finished_at IS NOT NULL AND finished_at >= started_at)"
+    },
+    "ck_retry_completion_time": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "status NOT IN ('SUCCEEDED','FAILED') OR finished_at < deadline_at"
+    },
+    "ck_retry_timeout_time": {
+      "table": "measurement_retry_attempts",
+      "kind": "c",
+      "predicate": "status <> 'TIMED_OUT' OR finished_at >= deadline_at"
+    },
+    "ck_measurement_retry_source": {
+      "table": "measurements",
+      "kind": "c",
+      "predicate": "retry_attempt_id IS NULL OR (device_id IS NOT NULL AND source = 'SIMULATED')"
     }
   },
   "indexes": {
@@ -5096,6 +5323,56 @@
         "occurred_at"
       ],
       "predicate": null
+    },
+    "uq_retry_open_group": {
+      "table": "measurement_retry_attempts",
+      "unique": true,
+      "columns": [
+        "visit_id",
+        "measurement_group"
+      ],
+      "predicate": "status = 'OPEN'"
+    },
+    "uq_measurement_retry_parameter": {
+      "table": "measurements",
+      "unique": true,
+      "columns": [
+        "retry_attempt_id",
+        "parameter"
+      ],
+      "predicate": "retry_attempt_id IS NOT NULL"
+    },
+    "uq_measurement_prior_event": {
+      "table": "measurements",
+      "unique": true,
+      "columns": [
+        "prior_event_id"
+      ],
+      "predicate": "prior_event_id IS NOT NULL"
+    },
+    "ix_retry_device": {
+      "table": "measurement_retry_attempts",
+      "unique": false,
+      "columns": [
+        "device_id"
+      ],
+      "predicate": null
+    },
+    "ix_retry_requester": {
+      "table": "measurement_retry_attempts",
+      "unique": false,
+      "columns": [
+        "requested_by_user_id"
+      ],
+      "predicate": null
+    },
+    "ix_retry_open_deadline": {
+      "table": "measurement_retry_attempts",
+      "unique": false,
+      "columns": [
+        "deadline_at"
+      ],
+      "predicate": "status = 'OPEN'"
     }
   },
   "baseline_constraints": {

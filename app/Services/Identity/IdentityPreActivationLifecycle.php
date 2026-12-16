@@ -83,19 +83,22 @@ final class IdentityPreActivationLifecycle
             $authorized = $mode === 'RECORDED_SUBJECT'
                 ? $u->role === Role::KADER && $c->consenter_user_id === null && (int)$s->opened_by_user_id === (int)$u->id
                 : $mode !== null && $u->role === Role::WARGA && (int)$c->consenter_user_id === (int)$u->id;
-            if (!$authorized || !DB::table('audit_logs')->where('resource_type', 'consent')->where('resource_id', $c->id)
-                ->where('correlation_id', $s->id)->where('action', 'CONSENT_DECIDED')->where('actor_user_id', $u->id)->exists()) throw new IdentityServiceException(403);
+            // Q31-03. Enrollment has a SYSTEM decision trail before account creation.
+            $enrolled = $authorized && $mode === 'SELF' && \App\Services\Screening\IdentityProof::enrolled($s,$c,$patient);
+            if (!$authorized || (!$enrolled && !DB::table('audit_logs')->where('resource_type', 'consent')->where('resource_id', $c->id)
+                ->where('correlation_id', $s->id)->where('action', 'CONSENT_DECIDED')->where('actor_user_id', $u->id)->exists())) throw new IdentityServiceException(403);
             // Only an unlinked staged decision or the exact adult confirmation graph is supported.
             // Inconsistent partial links, clinical data and guardian grants remain fail-closed.
             if (DB::table('patient_guardians')->where('consent_id', $c->id)->exists()) throw new IdentityServiceException(409);
             if ($s->patient_profile_id!==null || $c->patient_profile_id!==null) {
-                if(!$this->linkedAdult($s,$c,$mode,$patient))throw new IdentityServiceException(409);
+                if(!$enrolled && !$this->linkedAdult($s,$c,$mode,$patient))throw new IdentityServiceException(409);
             } elseif (!$this->preVisit($s) || $c->visit_id!==null || DB::table('identity_verifications')->where('consent_id',$c->id)->where(function($q){$q->whereNotNull('consumed_at')->orWhereNotNull('patient_profile_id');})->exists())throw new IdentityServiceException(409);
             $t = now()->timestamp;
             if ($c->accepted !== true || $c->revoked_at !== null || $t < IdentityRules::epoch($c->decided_at)) throw new IdentityServiceException(409);
             DB::table('consents')->where('id', $c->id)->update(['revoked_at'=>IdentityRules::stamp($t), 'updated_at'=>IdentityRules::stamp($t)]);
             IdentityAudit::write((int)$u->id, $s->id, 'CONSENT_REVOKED', $c->id, $t, $reason);
             IdentityPendingReconciler::forContextLocked($s->id,(int)$u->id,$t,$c->id);
+            $this->actor($r);
             return ['consent_id'=>$c->id, 'revoked_at'=>IdentityRules::stamp($t), 'simulated'=>true];
         });
     }

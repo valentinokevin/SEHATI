@@ -64,6 +64,7 @@ final class TechnicalSecurityTest extends TestCase
     }
     private function measurement(array $changes=[]): array
     {
+        if (($changes['parameter'] ?? '') !== 'weight') $changes += ['acquisition_id'=>(string)Str::uuid()];
         return $changes + ['event_id'=>(string)Str::uuid(),'visit_id'=>$this->visit->id,'device_id'=>$this->sensor->id,
             'parameter'=>'spo2','value'=>98,'unit'=>'%','measured_at'=>now()->subSecond()->toIso8601String(),'quality'=>'VALID'];
     }
@@ -74,6 +75,12 @@ final class TechnicalSecurityTest extends TestCase
     private function send(string $path, array $body, ?NewAccessToken $token=null): TestResponse
     {
         return $this->postJson($path,$body,$token ? ['Authorization'=>'Bearer '.$token->plainTextToken] : []);
+    }
+    // This legacy graph has no F3.1 transfer or effective consent.
+    private function denied(TestResponse $response): void
+    {
+        $response->assertForbidden()->assertJsonStructure(['message'])->assertJsonMissingPath('data');
+        $this->assertSame(0, DB::table('measurements')->count());
     }
     private function placeholder(TestResponse $response): void
     {
@@ -114,8 +121,8 @@ final class TechnicalSecurityTest extends TestCase
     public function test_valid_scoped_bearers_reach_only_placeholder_without_clinical_writes(): void
     {
         $sensor=$this->issue($this->sensor); $gateway=$this->issue($this->gateway,[Tokens::MEASURE,Tokens::SYNC]);
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(),$sensor));
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->gateway->id,'parameter'=>'systolic','unit'=>'mmHg','value'=>148]),$gateway));
+        $this->denied($this->send(self::MEASURE,$this->measurement(),$sensor));
+        $this->denied($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->gateway->id,'parameter'=>'systolic','unit'=>'mmHg','value'=>148]),$gateway));
         $this->placeholder($this->send(self::SYNC,$this->sync(),$gateway));
         $this->placeholder($this->send(self::SYNC,$this->sync(['visit_id'=>$this->historical->id,'original_at'=>now()->subDay()->toIso8601String()]),$gateway));
         foreach (['measurements','synchronization_records','ews_assessments','audit_logs'] as $table) $this->assertSame(0,DB::table($table)->count());
@@ -125,7 +132,7 @@ final class TechnicalSecurityTest extends TestCase
     public function test_device_token_cannot_authenticate_human_routes(): void
     {
         $token=$this->issue($this->sensor);
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
+        $this->denied($this->send(self::MEASURE,$this->measurement(),$token));
         Auth::forgetGuards(); Auth::shouldUse('web');
         $this->getJson('/api/v1/doctor/queue',['Authorization'=>'Bearer '.$token->plainTextToken])->assertUnauthorized();
         $this->get('/warga/identity/choose',['Authorization'=>'Bearer '.$token->plainTextToken])->assertRedirect('/warga/login');
@@ -166,12 +173,12 @@ final class TechnicalSecurityTest extends TestCase
     public function test_revocation_is_device_scoped_and_replay_is_rejected(): void
     {
         $token=$this->issue($this->sensor); $other=$this->issue($this->otherDevice);
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
+        $this->denied($this->send(self::MEASURE,$this->measurement(),$token));
         $this->assertFalse($this->tokens->revoke($this->otherDevice->id,$token->accessToken->id));
         $this->assertTrue($this->tokens->revoke($this->sensor->id,$token->accessToken->id));
         $this->assertFalse($this->tokens->revoke($this->sensor->id,$token->accessToken->id));
         $this->send(self::MEASURE,$this->measurement(),$token)->assertUnauthorized();
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->otherDevice->id,'visit_id'=>$this->otherVisit->id]),$other));
+        $this->denied($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->otherDevice->id,'visit_id'=>$this->otherVisit->id]),$other));
     }
     public function test_ability_whitelist_and_gateway_only_sync(): void
     {
@@ -203,12 +210,12 @@ final class TechnicalSecurityTest extends TestCase
         $this->sensor->forceFill(['kiosk_id'=>$this->otherKiosk->id])->save();
         $body=$this->measurement(['visit_id'=>$this->otherVisit->id]);
         $this->send(self::MEASURE,$body,$token)->assertForbidden();
-        $this->placeholder($this->send(self::MEASURE,$body,$this->issue($this->sensor)));
+        $this->denied($this->send(self::MEASURE,$body,$this->issue($this->sensor)));
     }
     public function test_cross_resource_and_closed_screening_session_are_denied(): void
     {
         $token=$this->issue($this->sensor); $sync=$this->issue($this->gateway,[Tokens::SYNC]);
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
+        $this->denied($this->send(self::MEASURE,$this->measurement(),$token));
         foreach ([['visit_id'=>$this->otherVisit->id],['visit_id'=>(string)Str::uuid()],['device_id'=>$this->otherDevice->id],['kiosk_id'=>$this->otherKiosk->id],['visit_id'=>$this->historical->id],['parameter'=>'weight','unit'=>'kg']] as $change) {
             $this->send(self::MEASURE,$this->measurement($change),$token)->assertForbidden();
         }
@@ -225,7 +232,7 @@ final class TechnicalSecurityTest extends TestCase
         }
         $missing=$this->measurement(); unset($missing['visit_id']);
         $this->send(self::MEASURE.'?visit_id='.$this->visit->id,$missing,$token)->assertUnprocessable();
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(['quality'=>'UNAVAILABLE','value'=>null]),$token));
+        $this->send(self::MEASURE,$this->measurement(['quality'=>'UNAVAILABLE','value'=>null]),$token)->assertUnprocessable();
     }
     public function test_sync_envelope_is_validated_without_processing_nested_payload(): void
     {
@@ -239,9 +246,9 @@ final class TechnicalSecurityTest extends TestCase
     public function test_rate_limit_is_shared_per_device_not_per_token(): void
     {
         $a=$this->issue($this->sensor); $b=$this->issue($this->sensor); $other=$this->issue($this->otherDevice);
-        for ($i=0;$i<60;$i++) $this->send(self::MEASURE,$this->measurement(),$i%2===0?$a:$b)->assertStatus(501);
+        for ($i=0;$i<60;$i++) $this->send(self::MEASURE,$this->measurement(),$i%2===0?$a:$b)->assertForbidden();
         $this->send(self::MEASURE,$this->measurement(),$b)->assertStatus(429)->assertHeader('Retry-After');
-        $this->placeholder($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->otherDevice->id,'visit_id'=>$this->otherVisit->id]),$other));
+        $this->denied($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->otherDevice->id,'visit_id'=>$this->otherVisit->id]),$other));
     }
     public function test_measurement_scope_uses_absolute_time_across_database_timezones(): void
     {
@@ -254,14 +261,14 @@ final class TechnicalSecurityTest extends TestCase
                 // Transaction-local setting; never ALTER DATABASE or change global configuration.
                 DB::selectOne("SELECT set_config('TimeZone', ?, true) AS zone",[$zone]);
                 $this->assertSame($zone,DB::selectOne("SELECT current_setting('TimeZone') AS zone")->zone);
-                $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
+                $this->denied($this->send(self::MEASURE,$this->measurement(),$token));
                 $this->screen->forceFill(['opened_at'=>now()->addMinute()->toIso8601String()])->save();
                 $this->send(self::MEASURE,$this->measurement(),$token)->assertForbidden();
                 $this->screen->forceFill(['opened_at'=>$opened])->save();
                 $this->visit->forceFill(['started_at'=>now()->addMinute()->toIso8601String()])->save();
                 $this->send(self::MEASURE,$this->measurement(),$token)->assertForbidden();
                 $this->visit->forceFill(['started_at'=>$started])->save();
-                $this->placeholder($this->send(self::MEASURE,$this->measurement(),$token));
+                $this->denied($this->send(self::MEASURE,$this->measurement(),$token));
             }
         } finally {
             DB::selectOne("SELECT set_config('TimeZone', ?, true) AS zone",[$originalZone]);

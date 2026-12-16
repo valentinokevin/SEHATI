@@ -166,11 +166,15 @@ abstract class PatientScenario extends TestCase
             if ($this->safe) {
                 SeedSafety::testing();
                 $limiter = new RateLimiter(Cache::store('database'));
-                foreach (['ip:', 'enrollment:ip:', 'f23:ip:'] as $scope) {
+                $limiter->clear('sehati:technical:ip:'.hash('sha256', '127.0.0.1'));
+                foreach (DB::table('devices')->whereIn('kiosk_id', $this->kiosks)->pluck('id') as $device) {
+                    $limiter->clear('sehati:technical:device:'.$device);
+                }
+                foreach (['ip:', 'enrollment:ip:', 'f23:ip:', 'f31:ip:', 'f31:recovery-ip:', 'f31:context-ip:', 'f31:assistance-ip:', 'f31:assistance-read-ip:', 'f31:measurement-ip:'] as $scope) {
                     $limiter->clear(IdentityRateLimit::PREFIX.$scope.hash('sha256', inet_pton('127.0.0.1')));
                 }
                 foreach ($this->users as $uid) {
-                    foreach (['reserve', 'verify', 'guardian:consent', 'guardian:complete', 'guardian:withdraw', 'guardian:cancel', 'guardian:revoke', 'f23:read', 'f23:validate', 'enrollment:actor'] as $op) {
+                    foreach (['reserve', 'verify', 'guardian:consent', 'guardian:complete', 'guardian:withdraw', 'guardian:cancel', 'guardian:revoke', 'f31:read', 'f31:binding', 'f31:kiosk', 'f31:visit', 'f31:recovery', 'f31:symptoms', 'f23:read', 'f23:validate', 'enrollment:actor'] as $op) {
                         $limiter->clear(IdentityRateLimit::PREFIX.$op.':'.$uid);
                     }
                 }
@@ -184,18 +188,25 @@ abstract class PatientScenario extends TestCase
                     $ids = DB::table('kiosk_sessions')->whereIn('kiosk_id', $this->kiosks)->pluck('id')->all();
                     $contexts = array_unique(array_merge($ids, $this->pairs));
                     foreach ($contexts as $id) {
-                        DB::table('cache')->whereIn('key', [GuardianReceipt::PREFIX.$id, RestrictedEnrollment::PREFIX.$id])->delete();
+                        DB::table('cache')->whereIn('key', [\App\Services\Screening\Binding::PREFIX.$id, GuardianReceipt::PREFIX.$id, RestrictedEnrollment::PREFIX.$id])->delete();
                     }
                     $consents = DB::table('consents')->whereIn('kiosk_session_id', $ids)->pluck('id');
                     DB::table('patient_guardians')->whereIn('consent_id', $consents)->delete();
                     DB::table('identity_verifications')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('consents')->whereIn('id', $consents)->delete();
                     DB::table('audit_logs')->whereIn('correlation_id', $contexts)->delete();
+                    DB::table('assistance_requests')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('kiosk_sessions')->whereIn('id', $ids)->delete();
+                    $owned = DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->pluck('id');
+                    DB::table('measurements')->whereIn('visit_id', $owned)->delete();
+                    DB::table('measurement_retry_attempts')->whereIn('visit_id', $owned)->delete();
+                    DB::table('visit_symptoms')->whereIn('visit_id', $owned)->whereIn('recorded_by_user_id', $this->users)->delete();
+                    DB::table('audit_logs')->where('resource_type', 'kiosk')->whereIn('resource_id', array_map('strval', $this->kiosks))->whereIn('actor_user_id', $this->users)->delete();
                     DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->delete();
                     $devices = DB::table('devices')->whereIn('kiosk_id', $this->kiosks)->pluck('id');
                     DB::table('personal_access_tokens')->whereIn('tokenable_id', $devices)->where('tokenable_type', Device::class)->delete();
                     DB::table('devices')->whereIn('id', $devices)->delete();
+                    DB::table('doctor_profiles')->whereIn('user_id', $this->users)->delete();
                     foreach (['kiosk_service_days', 'kader_assignments'] as $table) {
                         DB::table($table)->whereIn('kiosk_id', $this->kiosks)->delete();
                     }

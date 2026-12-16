@@ -63,10 +63,10 @@ final class HealthProfileVersionTest extends PatientScenario
             self::assertEquals(['version' => $i + 1, 'capacity' => 'SELF'], json_decode($a->metadata, true));
         }
         $this->send($b, '/api/v1/patients', [])->assertStatus(501);
-        $this->send($b, '/api/v1/visits', ['patient_id' => $this->profiles[0], 'kiosk_id' => $this->kiosk])->assertStatus(501);
+        $this->send($b, '/api/v1/visits', ['patient_id' => $this->profiles[0], 'kiosk_id' => $this->kiosk])->assertStatus(422);
         $id = DB::table('visits')->sole()->id;
-        $this->send($b, "/api/v1/visits/$id/symptoms", [])->assertStatus(501);
-        $this->send($b, "/api/v1/visits/$id/assistance", [])->assertStatus(501);
+        $this->send($b, "/api/v1/visits/$id/symptoms", [])->assertStatus(422);
+        $this->send($b, "/api/v1/visits/$id/assistance", [])->assertUnprocessable();
         $this->send($b, $this->path().'/versions', [])->assertNotFound();
     }
 

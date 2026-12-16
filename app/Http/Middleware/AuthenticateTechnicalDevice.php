@@ -7,7 +7,8 @@ use App\Models\Device;
 use App\Services\Auth\DeviceTokenService;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Auth, RateLimiter};
+use Illuminate\Support\Facades\Auth;
+use App\Services\Identity\IdentityRateLimit;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,18 +22,19 @@ final class AuthenticateTechnicalDevice
 
     private function limit(string $key, int $maximum): ?Response
     {
-        if (RateLimiter::tooManyAttempts($key, $maximum)) {
-            return $this->deny(429, 'Terlalu banyak permintaan.', ['Retry-After'=>(string)max(1, RateLimiter::availableIn($key))]);
+        try {
+            $retry = IdentityRateLimit::chargeKey($key, $maximum);
+        } catch (\Throwable) {
+            return $this->deny(503, 'Layanan sementara tidak tersedia.');
         }
-        RateLimiter::hit($key, 60);
-        return null;
+        return $retry === null ? null : $this->deny(429, 'Terlalu banyak permintaan.', ['Retry-After'=>(string)$retry]);
     }
 
     public function handle(Request $request, Closure $next, string $ability): Response
     {
         // Always JSON, including validation/exception responses. No web login redirects.
         $request->headers->set('Accept', 'application/json');
-        if ($limited = $this->limit('sehati:technical:ip:'.hash('sha256', (string)$request->ip()), 120)) return $limited;
+        if ($limited = $this->limit('sehati:technical:ip:'.hash('sha256', (string)$request->server->get('REMOTE_ADDR')), 120)) return $limited;
         $bearer = $request->bearerToken();
         if (!is_string($bearer) || strlen($bearer)>512 || !preg_match('/^([1-9][0-9]{0,18})\|[^\s|]+$/D', $bearer, $parts)
             || (strlen($parts[1])===19 && strcmp($parts[1], '9223372036854775807')>0)) {
