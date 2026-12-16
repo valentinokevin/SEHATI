@@ -21,6 +21,26 @@ final readonly class Usage
 
     public static function lock(int $actor, string $op, string $id, ?string $visitId): self
     {
+        return self::graph($actor, $op, $id, $visitId);
+    }
+
+    /** Shared clinical graph only. Callers must separately authorize their principal. */
+    public static function measurement(string $id, string $visit, ?int $reader = null): self
+    {
+        Guard::require(DB::transactionLevel() > 0, 503);
+        $graph = self::graph(null, 'measurement', $id, $visit, $reader);
+        Guard::require($graph->visit?->status === 'IN_PROGRESS' && $graph->decision
+            && $graph->visit->started_at && Time::epoch($graph->decision->decided_at) <= Time::epoch($graph->visit->started_at)
+            && Time::epoch($graph->visit->started_at) <= now()->timestamp, 403);
+        Guard::require(DB::table('audit_logs')->where('correlation_id', $id)->where('action', 'VISIT_STARTED')
+            ->where('actor_type', 'HUMAN')->where('actor_user_id', $graph->patient->user_id)
+            ->where('resource_type', 'visit')->where('resource_id', $visit)->where('occurred_at', $graph->visit->started_at)->exists(), 403);
+
+        return $graph;
+    }
+
+    private static function graph(?int $actor, string $op, string $id, ?string $visitId, ?int $reader = null): self
+    {
         $staff = in_array($op, ['handover', 'codes'], true);
         $recovery = in_array($op, ['cancel', 'withdraw', 'handover', 'abandon'], true);
         $kid = DB::table('kiosk_sessions')->where('id', $id)->value('kiosk_id');
@@ -39,9 +59,9 @@ final readonly class Usage
         Guard::require($link || in_array($op, ['bind', 'codes', 'handover'], true), 403);
         $uid = DB::table('patient_profiles')->where('id', $s->patient_profile_id)->value('user_id');
         $issuer = $source->opened_by_user_id;
-        $users = DB::table('users')->whereIn('id', [$actor, $issuer, $uid])->orderBy('id')->lock('for no key update')->get()->keyBy('id');
+        $users = DB::table('users')->whereIn('id', [$actor, $issuer, $uid, $reader])->orderBy('id')->lock('for no key update')->get()->keyBy('id');
         $owner = $users->get($uid);
-        Guard::require($owner && ($op === 'handover' || $owner->role === 'WARGA') && ($staff ? $users->get($actor)?->role === 'KADER' : $actor === $uid), 403);
+        Guard::require($owner && ($op === 'handover' || $owner->role === 'WARGA') && ($staff ? $users->get($actor)?->role === 'KADER' : ($actor === null || $actor === $uid)), 403);
         if ($op !== 'withdraw') {
             Guard::require(! $s->closed_at, 409);
         }

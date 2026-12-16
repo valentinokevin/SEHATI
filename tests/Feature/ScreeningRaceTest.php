@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\IdentitySerializedStartSession;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\Process\Process;
+use Tests\Support\ScreeningContention;
 use Tests\Support\ScreeningScenario;
 
 final class ScreeningRaceTest extends ScreeningScenario
@@ -19,55 +19,7 @@ final class ScreeningRaceTest extends ScreeningScenario
         $this->second = $this->makeKiosk();
     }
 
-    /** Wait for a real blocked backend. No session data is written to argv or files. */
-    private function contend(string $table, string $column, mixed $id, array $requests, ?\Closure $during = null): array
-    {
-        self::assertSame(0, DB::transactionLevel());
-        $peer = $this->peer();
-        $workers = [];
-        $peer->beginTransaction();
-        try {
-            self::assertNotNull($peer->table($table)->where($column, $id)->lockForUpdate()->first());
-            foreach ($requests as $request) {
-                [$b,$uri,$body] = $request;
-                $worker = new Process([PHP_BINARY, base_path('tests/Support/screening_worker.php')], base_path());
-                $workers[] = $worker;
-                $worker->setInput(json_encode(['cookie' => $b['cookie'], 'csrf' => $b['csrf'], 'uri' => self::BASE.$uri, 'body' => $body,
-                    'at' => now()->timestamp, 'advance' => $request[3] ?? 0], JSON_THROW_ON_ERROR));
-                $worker->setTimeout(15)->start();
-                $deadline = hrtime(true) + 6_000_000_000;
-                $blocked = false;
-                while ($worker->isRunning() && hrtime(true) < $deadline) {
-                    $pid = (int) $worker->getOutput();
-                    if ($pid > 0 && DB::selectOne('select cardinality(pg_blocking_pids(?))>0 as waiting', [$pid])->waiting) {
-                        $blocked = true;
-                        break;
-                    }
-                    usleep(10000);
-                }
-                self::assertTrue($blocked);
-            }
-            if ($during) {
-                $during($peer);
-            }
-            $peer->commit();
-
-            return array_map(function ($worker) {
-                self::assertSame(0, $worker->wait());
-
-                return (int) explode("\n", $worker->getOutput())[1];
-            }, $workers);
-        } finally {
-            if ($peer->transactionLevel()) {
-                $peer->rollBack();
-            }
-            foreach ($workers as $worker) {
-                if ($worker->isRunning()) {
-                    $worker->wait();
-                }
-            }
-        }
-    }
+    use ScreeningContention;
 
     public function test_occupancy(): void
     {
