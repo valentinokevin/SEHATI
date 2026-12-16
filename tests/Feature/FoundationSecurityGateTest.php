@@ -233,14 +233,14 @@ final class FoundationSecurityGateTest extends TestCase
         $sensor=DeviceFactory::new()->create(['kiosk_id'=>$k->id,'device_type'=>'PULSE_OXIMETER','status'=>'READY','is_authorized'=>true]);
         $token=app(Tokens::class)->issue($sensor->id,[Tokens::MEASURE]);
         $header=['Authorization'=>'Bearer '.$token->plainTextToken];
-        $body=['event_id'=>(string)Str::uuid(),'visit_id'=>$v->id,'device_id'=>$sensor->id,'parameter'=>'spo2','value'=>98,'unit'=>'%','quality'=>'VALID','measured_at'=>now()->subSecond()->toIso8601String()];
+        $body=['acquisition_id'=>(string)Str::uuid(),'event_id'=>(string)Str::uuid(),'visit_id'=>$v->id,'device_id'=>$sensor->id,'parameter'=>'spo2','value'=>98,'unit'=>'%','quality'=>'VALID','measured_at'=>now()->subSecond()->toIso8601String()];
         $this->login($other);
-        $this->placeholder($this->postJson(self::MEASURE,$body,$header));
+        $this->jsonError($this->postJson(self::MEASURE,$body,$header),403);
         $this->jsonError($this->getJson('/api/v1/visits/'.$v->id.'/ews',$header),403);
         $this->assertAuthenticatedAs($other);
         $this->post('/logout')->assertRedirect('/warga/login'); $this->retainCookie(); $this->assertGuest();
         $this->jsonError($this->getJson('/api/v1/visits/'.$v->id.'/ews',$header),401);
-        $this->placeholder($this->postJson(self::MEASURE,$body,$header));
+        $this->jsonError($this->postJson(self::MEASURE,$body,$header),403);
         $this->assertSame(0,DB::table('measurements')->count());
         $this->assertSame(0,DB::table('synchronization_records')->count());
     }

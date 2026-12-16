@@ -119,8 +119,8 @@ Route::prefix('api/v1')->middleware('auth')->group(function () {
     Route::post('visits/{visit}/symptoms', App\Http\Controllers\Api\V1\ScreeningController::class)
         ->whereUuid('visit')->middleware('role:WARGA')->name('api.v1.f31.symptoms');
     Route::post('patients', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
-    Route::get('visits/{visit}/measurements', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
-    Route::get('visits/{visit}/validation', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,view');
+    Route::get('visits/{visit}/measurements', [App\Http\Controllers\Api\V1\MeasurementController::class, 'measurements'])->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
+    Route::get('visits/{visit}/validation', [App\Http\Controllers\Api\V1\MeasurementController::class, 'validation'])->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,view');
     Route::post('visits/{visit}/manual-measurements', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:KADER')->middleware(AuthorizeResource::class.':visit,manualMeasurement');
     Route::get('visits/{visit}/ews', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
     Route::post('visits/{visit}/assistance', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,assistance');
