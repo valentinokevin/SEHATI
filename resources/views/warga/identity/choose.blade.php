@@ -28,7 +28,7 @@
                         Warga yang sudah terdaftar dan memiliki data pemeriksaan sebelumnya
                     </p>
                 </div>
-                <a href="{{ route('warga.identity.identify') }}" class="btn sehati-btn-primary w-100 py-3">
+                <a data-leave-screening href="{{ route('warga.identity.identify') }}" class="btn sehati-btn-primary w-100 py-3">
                     Sudah Pernah Periksa &rarr;
                 </a>
             </div>
@@ -51,24 +51,11 @@
                         Warga yang baru pertama kali melakukan pemeriksaan di SEHATI
                     </p>
                 </div>
-                <a href="{{ route('warga.identity.register') }}" class="btn sehati-btn-primary w-100 py-3">
+                <a data-leave-screening href="{{ route('warga.identity.register') }}" class="btn sehati-btn-primary w-100 py-3">
                     Pengguna Baru &rarr;
                 </a>
             </div>
         </div>
     </div>
 </div>
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof window.sehatiClearSessionStorage === 'function') {
-        window.sehatiClearSessionStorage();
-    } else {
-        Object.keys(sessionStorage).forEach(k => {
-            if (k.startsWith('sehati_')) sessionStorage.removeItem(k);
-        });
-    }
-});
-</script>
-@endpush
 @endsection

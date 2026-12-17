@@ -122,7 +122,7 @@ final class Progress
 
         return $out;
     }
-    private static function validPair(?object $a, ?object $b, ?object $attempt): bool
+    public static function validPair(?object $a, ?object $b, ?object $attempt): bool
     {
         if (!$a || !$b || !$a->acquisition_id || $a->acquisition_id !== $b->acquisition_id
             || $a->device_id !== $b->device_id || $a->source !== $b->source || $a->method !== $b->method

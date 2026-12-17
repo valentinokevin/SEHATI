@@ -1,0 +1,519 @@
+"""Actual WebKit verification against the local PHP router, with committed PostgreSQL evidence."""
+import base64
+import json
+import os
+import selectors
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+import uuid
+import xml.etree.ElementTree as XML
+
+from prepare import ROOT, prepare
+
+API = """
+const response = await fetch(path, {method: body === null ? 'GET':'POST', credentials:'same-origin',
+ headers:{'Accept':'application/json','Content-Type':'application/json',
+ 'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},
+ ...(body === null ? {} : { body:JSON.stringify(body) })});
+const data = await response.json();
+return {status:response.status,data:data.data};
+"""
+NORMAL = {
+    'danger_signs': dict.fromkeys(['reported_danger_signs', 'unresponsive', 'severe_breathing_difficulty',
+        'central_cyanosis', 'active_seizure', 'heavy_bleeding', 'acute_chest_pain', 'acute_abdominal_pain',
+        'persistent_severe_headache', 'vision_changes'], False),
+    'symptoms': {'unexplained_complaint': False, 'unaddressed_control': False, 'no_individual_oxygen_target_reported': True},
+    'condition_change': 'UNCHANGED',
+}
+UNITS = dict(systolic='mmHg', diastolic='mmHg', spo2='%', pulse='bpm', temperature='°C', weight='kg', height='cm')
+
+
+class Scenario:
+    coverage = 'browser-hosted API integration'
+
+    def __init__(self, root, binary, tag, env, setup):
+        self.root, self.tag, self.env, self.setup = root, tag, env, setup
+        self.evidence = binary.parent
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            self.port = sock.getsockname()[1]
+        self.url = f'http://127.0.0.1:{self.port}'
+        self.server = subprocess.Popen(['php', '-S', f'127.0.0.1:{self.port}', '-t', 'public', 'tests/Browser/router.php'],
+                                       cwd=root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.browser = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        for _ in range(100):
+            try:
+                with urllib.request.urlopen(self.url + '/warga/login', timeout=1) as response:
+                    if response.status == 200:
+                        return
+            except OSError:
+                time.sleep(.1)
+        self.close()
+        raise AssertionError('Guarded browser server did not start')
+
+    def close(self):
+        self.browser.stdin.close()
+        try:
+            self.browser.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            self.browser.terminate()
+            self.browser.wait(timeout=5)
+        self.server.terminate()
+        self.server.wait(timeout=5)
+
+    def command(self, context, **command):
+        self.browser.stdin.write(json.dumps(dict(context=context, **command)) + '\n')
+        self.browser.stdin.flush()
+        with selectors.DefaultSelector() as ready:
+            ready.register(self.browser.stdout, selectors.EVENT_READ)
+            assert ready.select(timeout=35), 'WebKit command timed out'
+            result = json.loads(self.browser.stdout.readline())
+        assert 'error' not in result, 'WebKit command failed'
+        return result.get('result')
+
+    def go(self, actor, path):
+        return self.command(actor, url=self.url + path)
+
+    def js(self, actor, script, **args):
+        return self.command(actor, script=script, args=args)
+
+    def api(self, actor, path, body=None, status=200):
+        result = self.js(actor, API, path='/api/v1/' + path, body=body)
+        assert result['status'] == status, f'{path.split("/")[-1]} expected HTTP {status}, received {result["status"]}'
+        return result.get('data')
+
+    def login(self, actor, nik=None):
+        path = '/login' if actor == 'staff' else '/warga/login'
+        self.go(actor, path)
+        user = {'email':'kader@example.test'} if actor == 'staff' else {'nik':nik}
+        result = self.js(actor, """
+            const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                body:new URLSearchParams({...user,password,_token:document.querySelector('meta[name=csrf-token]').content})});
+            return response.url.endsWith(expected);
+        """, path=path, user=user, password=self.setup['password'],
+          expected='/kader/kiosk/activate' if actor == 'staff' else '/warga/home')
+        assert result, 'Normal login failed'
+        self.go(actor, '/kader/kiosk/activate' if actor == 'staff' else '/warga/home')
+
+    def reauthenticate(self):
+        self.go('citizen','/warga/history/verify')
+        self.js('citizen', """
+            const response = await fetch('/warga/history/verify',{method:'POST',
+                headers:{'Content-Type':'application/json','Accept':'application/json',
+                'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},
+                body:JSON.stringify({password})});
+            return response.status;
+        """, password=self.setup['password']) == 200 or (_ for _ in ()).throw(AssertionError('History reauthentication failed'))
+        self.go('citizen','/warga/home')
+
+    def enroll(self, subject, fixture_id, nik):
+        self.go('citizen', '/warga/login')
+        pairing = self.api('citizen','enrollment/pairing/start',{},201)['pairing_id']
+        code = self.api('staff','enrollment/pairing/authorize',
+                        {'pairing_id':pairing,'kiosk_id':self.setup['kiosk'],'subject_ref':subject},201)['pairing_code']
+        assert self.js('citizen', """
+            const form = document.querySelector('[data-screening-step=enrollment]');
+            for (const [key, value] of Object.entries(fields)) form.elements[key].value = value;
+            form.elements.accepted.checked = true;
+            form.querySelector('[value=verify]').click();
+            const status = form.querySelector('[role=status]');
+            for (let i=0; i<150 && status.textContent !== 'Identitas terverifikasi. Buat kata sandi.'; i++)
+                await new Promise(resolve => setTimeout(resolve, 100));
+            return status.textContent === 'Identitas terverifikasi. Buat kata sandi.';
+        """, fields={'pairing_id':pairing,'pairing_code':code,'fixture_id':fixture_id}), 'Restricted enrollment form did not verify'
+        assert self.js('citizen', """
+            const form = document.querySelector('[data-screening-step=enrollment]');
+            form.elements.password.value = password;
+            form.elements.password_confirmation.value = password;
+            return !!form.querySelector('[value=complete]');
+        """, password=self.setup['password'])
+        self.api('citizen','enrollment/complete',{'pairing_id':pairing,'password':self.setup['password'],
+                 'password_confirmation':self.setup['password']},201)
+        self.login('citizen', nik)
+        self.reauthenticate()
+        code = self.api('staff',f'kiosk-sessions/{pairing}/binding-codes',{'confirmed':True},201)['binding_code']
+        return self.api('citizen','screening/contexts',{'context_id':pairing,'binding_code':code,'confirmed':True})
+
+    def existing(self):
+        self.login('citizen','0000000000000001')
+        self.reauthenticate()
+        handoff = self.api('staff','identity/contexts',{'kiosk_id':self.setup['kiosk'],'mode':'WARGA_SELF',
+            'subject_ref':'P01','participant_user_id':self.setup['citizen']},201)
+        context = handoff['context_id']
+        consent = self.api('citizen','identity/consents',{'context_id':context,'handoff_token':handoff['handoff_token'],
+            'accepted':True,'policy_version':'identity-demo-v1'},201)['consent_id']
+        verification = self.api('citizen','identity/verifications',{'context_id':context,'consent_id':consent,'fixture_id':'P01_OK'},201)
+        body = {'context_id':context,'consent_id':consent,'verification_id':verification['verification_id']}
+        mask = self.api('citizen','identity/patients/resolve',body)['masked_profile']
+        self.api('citizen','identity/patients/confirm',{**body,'patient_id':mask['patient_id'],'confirmed':True})
+        return self.api('citizen','screening/contexts',{'context_id':context,'confirmed':True})
+
+    def open_attempt(self, visit, group):
+        attempt = self.api('citizen',f'visits/{visit}/measurement-attempts',{'group':group,
+            'device_id':self.setup['device'],'request_id':str(uuid.uuid4())})['attempt_id']
+        return attempt
+
+    def ingest(self, visit, group, values, invalid=False):
+        attempt = self.open_attempt(visit, group)
+        for key, value in values.items():
+            record = {'event_id':str(uuid.uuid4()),'visit_id':visit,'device_id':self.setup['device'],
+                      'parameter':key,'value':value,'unit':UNITS[key],'quality':'VALID',
+                      'measured_at':'2026-12-14T01:30:00Z','retry_attempt_id':attempt}
+            if group in {'BLOOD_PRESSURE', 'PULSE_OXIMETER'}:
+                record['acquisition_id'] = attempt
+            if invalid:
+                record.update(quality='RETRY_REQUIRED', value=None, error_code='DEVICE_ERROR')
+            request = urllib.request.Request(self.url + '/api/v1/iot/measurements', json.dumps(record).encode(), {
+                'Authorization':'Bearer ' + self.setup['bearer'], 'Content-Type':'application/json',
+                'Accept':'application/json',
+            })
+            with urllib.request.urlopen(request, timeout=6) as response:
+                assert response.status == 201
+                assert 'level' not in json.loads(response.read()).get('data', {})
+
+    def accept(self, ctx, answers, early):
+        accepted = self.api('citizen','visits',{'context_id':ctx['context_id'],'decision_ref':ctx['decision_ref'],
+            'policy_version':ctx['policy_version'],'accepted':True,'answers':answers},201)
+        return accepted
+
+    def start_visit(self, ctx, visit):
+        plan = self.api('citizen',f'visits/{visit}/start',{'context_id':ctx['context_id'],'expected_version':0,
+            'changes':{'is_pregnant':False,'is_postpartum':False,'special_conditions':[]}})
+        return plan
+
+    def confirm(self, result_path, staff, observations):
+        self.api('staff',result_path+'/confirmations',{'expected_revision':staff['revision'],'observations':observations})
+
+    def run(self):
+        self.login('staff')
+        variant = json.loads((self.root/'tests/Browser/fixtures/p02-adult.json').read_text())
+        if self.tag == 'P02-ORIGINAL':
+            ctx = self.enroll('P02','P02_OK','0000000000000002')
+        elif self.tag.startswith('P02-ADULT'):
+            ctx = self.enroll(variant['subject_ref'],variant['fixture_id'],variant['identity']['synthetic_identity'])
+        else:
+            ctx = self.existing()
+
+        early = self.tag == 'P03-EARLY'
+        answers = {**NORMAL, 'danger_signs':{**NORMAL['danger_signs'], 'unresponsive':early}}
+        accepted = self.accept(ctx, answers, early)
+        visit = accepted['visit_id']
+        result_path = f'visits/{visit}/ews'
+        if early:
+            self.verify_result(visit,'RED',['EWS-37-01'], guidance=True)
+            return
+
+        plan = self.start_visit(ctx, visit)
+        if self.tag == 'P02-ORIGINAL':
+            assert plan['status'] == 'PENDING' and 'AGE_UNKNOWN' in plan['plan']['unresolved']
+            report = self.database_report(visit)
+            assert report['dob'] is None and not report['plan'] and report['level'] is None
+            return
+
+        assert plan['status'] == 'IN_PROGRESS'
+        fixture = json.loads((ROOT/'database/fixtures/scenarios.json').read_text())['fixtures']
+        fixture_key = {'P01':'P01','P03-MEASUREMENT':'P03'}.get(self.tag,'P02')
+        values = dict(next(row['measurements'] for row in fixture if row['key'] == fixture_key))
+        if self.tag == 'P02-ADULT-YELLOW':
+            values.update(systolic=120, diastolic=80)
+        self.ingest(visit,'BLOOD_PRESSURE',{k:values[k] for k in ['systolic','diastolic']})
+        if self.tag == 'P02-ADULT-INCOMPLETE':
+            assert self.api('citizen',result_path)['level'] is None
+            self.ingest(visit,'PULSE_OXIMETER',{'spo2':None},invalid=True)
+            partial = self.api('citizen',result_path)
+            assert partial['level'] is None and partial['data_quality']['SPO2'] == 'retry_required'
+        self.ingest(visit,'PULSE_OXIMETER',{k:values[k] for k in ['spo2','pulse']})
+        for key in ('temperature','weight','height'):
+            if values[key] is not None:
+                self.ingest(visit,key,{key:values[key]})
+        if self.tag == 'P03-MEASUREMENT':
+            for _ in range(3):
+                self.ingest(visit,'temperature',{'temperature':None},invalid=True)
+        staff = self.api('staff',result_path)
+        observations = {key:{'scope':scope,'value':key not in ['staff_concern','urgent_observation','suitable_probe']
+                       or (key == 'suitable_probe' and self.tag != 'P02-ADULT-INCOMPLETE')}
+                        for key,scope in staff['confirmation_scopes'].items()}
+        if self.tag == 'P02-ADULT-INCOMPLETE':
+            assert self.api('citizen',result_path)['level'] is None
+            self.api('staff',result_path+'/confirmations',{'expected_revision':staff['revision'],
+                'observations':{'suitable_probe':{'scope':'0'*64,'value':True}}},409)
+            self.api('staff',result_path+'/confirmations',{'expected_revision':staff['revision'],
+                'observations':{'global_red':{'scope':'0'*64,'value':False}}},422)
+        self.confirm(result_path, staff, observations)
+        expected = {'P01':('YELLOW',['EWS-36-02','EWS-36-14','EWS-37-07']),
+                    'P02-ADULT-GREEN':('GREEN',['EWS-37-11']),
+                    'P02-ADULT-YELLOW':('YELLOW',['EWS-36-02']),
+                    'P02-ADULT-INCOMPLETE':(None,[]),
+                    'P03-MEASUREMENT':('RED',['EWS-36-01','EWS-36-15','EWS-36-14'])}[self.tag]
+        self.verify_result(visit,*expected,guidance=self.tag=='P03-MEASUREMENT')
+        if self.tag.startswith('P02-ADULT'):
+            assert self.database_report(visit)['dob'] == variant['identity']['birth_date']
+        if self.tag == 'P03-MEASUREMENT':
+            assert self.api('citizen',result_path)['data_quality']['TEMPERATURE'] == 'unavailable'
+
+    def database_report(self, visit):
+        return json.loads(subprocess.check_output(['php','tests/Browser/environment.php','report',visit], cwd=self.root, env=self.env))
+
+    def verify_result(self, visit, level, codes, guidance=False):
+        result = self.api('citizen',f'visits/{visit}/ews')
+        assert result['level'] == level, 'API returned a different EWS level'
+        assert set(codes) <= {f['rule_id'] for f in result['findings']}, 'Expected findings are missing'
+        if self.coverage == 'browser-hosted API integration':
+            self.go('citizen','/warga/ews/result')
+
+        def assert_rendered():
+            values = {code: str(row['value']).rstrip('0').rstrip('.') if '.' in str(row['value']) else str(row['value'])
+                      for code, row in (result['measurements'] or {}).items()}
+            values['BP'] = ' / '.join(values.pop(code, '—') for code in ('SBP','DBP'))
+            assert self.js('citizen', """
+                const node = document.querySelector('[data-ews-screen]');
+                const desc = node.querySelector('[data-ews-description]');
+                for(let i=0;i<120 && (!node.hasAttribute('data-level') || desc.textContent.includes('Memuat'));i++)
+                    await new Promise(resolve=>setTimeout(resolve,100));
+                return node.dataset.level === expected
+                    && node.querySelector('[data-ews-revision]').textContent.includes('Revisi ' + revision)
+                    && codes.every(code => node.querySelector('[data-ews-findings]').textContent.includes(code))
+                    && Object.entries(values).every(([code,value]) =>
+                        node.querySelector('[data-measurement="' + code + '"]').textContent === value)
+                    && (!guidance || !node.querySelector('[data-ews-help]').hidden)
+                    && !/Memuat|tidak dapat dimuat/.test(desc.textContent);
+            """, expected=level or '', guidance=guidance, revision=result['revision'], codes=codes, values=values), \
+                'Rendered color, revision, findings or values differ from the API'
+        assert_rendered()
+        if self.coverage == 'rendered UI interaction':
+            self.capture('result')
+            if self.tag == 'P01':
+                self.capture('findings', '[data-ews-findings]')
+        self.js('citizen',"sessionStorage.setItem('sehati_ews_level','kuning'); return true;")
+        self.go('citizen','/warga/ews/result?level=GREEN')
+        assert_rendered()
+        persisted = self.database_report(visit)
+        assert persisted['level'] == level and persisted['revision'] == result['revision'] and set(codes) <= set(persisted['findings'])
+
+
+class UiScenario(Scenario):
+    coverage = 'rendered UI interaction'
+    steps = ()
+
+    def click(self, actor, selector, fields=None, form=None):
+        assert self.js(actor, """
+            const root = form ? document.querySelector(form) : document;
+            if (!root) return false;
+            for (const [name, value] of Object.entries(fields)) {
+                const field = root.querySelector('[name="' + name + '"]');
+                if (!field) return false;
+                if (field.type === 'checkbox') field.checked = value;
+                else field.value = value;
+                field.dispatchEvent(new Event('change', {bubbles:true}));
+            }
+            const button = root.querySelector(selector);
+            if (!button || button.disabled || !button.getClientRects().length || button.hidden) return false;
+            setTimeout(() => button.click(), 10);
+            return true;
+        """, selector=selector, fields=fields or {}, form=form), f'{self.tag}: rendered control missing ({selector})'
+
+    def until(self, actor, expression, label):
+        for _ in range(100):
+            try:
+                if self.js(actor, 'return Boolean(' + expression + ');'):
+                    self.steps = (*self.steps, label)
+                    return
+            except (AssertionError, ValueError):
+                pass
+            time.sleep(.08)
+        raise AssertionError(f'{self.tag}: {label} did not complete')
+
+    def step(self, actor, step, selector, fields=None):
+        self.click(actor, selector, fields, f'[data-screening-step="{step}"]')
+
+    def login(self, actor, nik=None):
+        path = '/login' if actor == 'staff' else '/warga/login'
+        self.go(actor, path)
+        user = {'email': 'kader@example.test'} if actor == 'staff' else {'nik': nik}
+        self.click(actor, 'button', dict(user, password=self.setup['password']), 'form[action$="' + path + '"]')
+        target = '/kader/kiosk/activate' if actor == 'staff' else '/warga/home'
+        self.until(actor, 'location.pathname === ' + json.dumps(target), actor + ' login form')
+
+    def reauthenticate(self):
+        self.go('citizen','/warga/history/verify')
+        self.click('citizen', 'button', {'password':self.setup['password']}, 'form[action$="/warga/history/verify"]')
+        self.until('citizen', 'location.pathname === "/warga/history/index"', 'reauthentication form')
+
+    def enroll(self, subject, fixture_id, nik):
+        self.go('citizen','/warga/login')
+        self.step('citizen','enrollment','[value=begin]')
+        self.until('citizen','document.querySelector("[name=pairing_id]").value.length === 36','pairing start form')
+        pairing = self.js('citizen','return document.querySelector("[name=pairing_id]").value;')
+        self.step('staff','authorize','button[type=submit]',{'pairing_id':pairing,'kiosk_id':self.setup['kiosk'],'subject_ref':subject})
+        self.until('staff','document.querySelector("[data-screening-step=authorize] [role=status]").textContent.includes("Kode pasangan")','staff pairing form')
+        code = self.js('staff','return document.querySelector("[data-screening-step=authorize] [role=status]").textContent.split(" · ")[1];')
+        self.step('citizen','enrollment','[value=verify]',{'pairing_id':pairing,'pairing_code':code,'fixture_id':fixture_id,'accepted':True})
+        self.until('citizen','document.querySelector("[data-screening-step=enrollment] [role=status]").textContent.includes("Identitas terverifikasi")','enrollment verification form')
+        self.step('citizen','enrollment','[value=complete]',{'password':self.setup['password'],'password_confirmation':self.setup['password']})
+        self.until('citizen','document.querySelector("[name=pairing_id]")?.value === ""','account creation redirect')
+        self.login('citizen',nik)
+        self.reauthenticate()
+        code = self.api('staff',f'kiosk-sessions/{pairing}/binding-codes',{'confirmed':True},201)['binding_code']
+        self.go('citizen','/warga/profile/confirm')
+        self.step('citizen','bind','button[type=submit]',{'context_id':pairing,'binding_code':code})
+        self.until('citizen','document.querySelector("[data-screening-step=bind] [role=status]").textContent.includes("aktif")','screening bind form')
+        return self.api('citizen','screening/context')
+
+    def existing(self):
+        self.login('citizen','0000000000000001')
+        self.reauthenticate()
+        handoff = self.api('staff','identity/contexts',{'kiosk_id':self.setup['kiosk'],'mode':'WARGA_SELF',
+            'subject_ref':'P01','participant_user_id':self.setup['citizen']},201)
+        self.go('citizen','/warga/identity/identify')
+        self.step('citizen','identify','button[type=submit]',{'context_id':handoff['context_id'],
+            'handoff_token':handoff['handoff_token'],'accepted':True,'fixture_id':'P01_OK'})
+        self.until('citizen','document.querySelector("[data-confirm-profile]")?.hidden === false','existing patient identity form')
+        self.step('citizen','identify','[data-confirm-profile]')
+        self.until('citizen','location.pathname === "/warga/profile/confirm"','canonical patient confirmation and binding')
+        return self.api('citizen','screening/context')
+
+    def accept(self, ctx, answers, early):
+        self.click('citizen','a[href$="/warga/screening/symptoms"]')
+        self.until('citizen','location.pathname === "/warga/screening/symptoms"','symptom navigation')
+        fields = {key:'yes' if value else 'no' for key,value in {**answers['danger_signs'],**answers['symptoms']}.items()}
+        fields['condition_change'] = answers['condition_change']
+        self.step('citizen','consent','[data-show-consent]',fields)
+        self.until('citizen','document.querySelector("[data-consent-step]").hidden === false','consent sheet')
+        self.step('citizen','consent','#consentNextBtn',{'accepted':True})
+        target = '/warga/ews/result' if early else '/warga/screening/plan'
+        self.until('citizen','location.pathname === ' + json.dumps(target),'consent submission')
+        return self.api('citizen','screening/context')
+
+    def start_visit(self, ctx, visit):
+        self.step('citizen','plan','button[type=submit]',{'version':0,'pregnancy':'no','postpartum':'no','special':'no'})
+        if self.tag == 'P02-ORIGINAL':
+            self.until('citizen','document.querySelector("[data-screening-step=plan] [role=status]").textContent.includes("AGE_UNKNOWN")','blocked age-unknown plan')
+            return {'status':self.api('citizen','screening/context')['status'],'plan':{'unresolved':['AGE_UNKNOWN']}}
+        self.until('citizen','location.pathname === "/warga/screening/measurement"','routine plan submission')
+        plan = self.api('citizen','screening/context')
+        assert len(plan['plan']['required']) == 7
+        return plan
+
+    def open_attempt(self, visit, group):
+        status = 'document.querySelector("[data-screening-step=attempt] [role=status]").textContent'
+        previous = self.js('citizen',f'return {status};')
+        self.step('citizen','attempt','button[type=submit]',{'group':group,'device_id':self.setup['device']})
+        self.until('citizen',f'{status}.includes("Pengukuran aktif") && {status} !== {json.dumps(previous)}','measurement attempt form')
+        return self.js('citizen',f'return {status}.split(" · ")[1];')
+
+    def confirm(self, result_path, staff, observations):
+        self.go('staff','/kader/assistance/show')
+        self.step('staff','confirm','[value=read]',{'visit_id':staff['visit_id']})
+        self.until('staff','document.querySelector("[data-screening-step=confirm]").dataset.expectedRevision === '
+                   + json.dumps(str(staff['revision'])),'review of current revision')
+        self.step('staff','confirm','[value=save]',{k:'yes' if v['value'] else 'no' for k,v in observations.items()})
+        self.until('staff','document.querySelector("[data-screening-step=confirm] [role=status]").textContent.includes('
+                   + json.dumps('Revisi ' + str(staff['revision']+1)) + ')','operator confirmation form')
+        self.click('citizen','#nextStepBtn')
+        self.until('citizen','location.pathname === "/warga/screening/validate"','measurement validation navigation')
+        self.step('citizen','validation','button[type=submit]')
+        self.until('citizen','document.querySelector("[data-process-result]").hidden === false','server validation result')
+        if self.tag == 'P01':
+            self.capture('validation')
+        self.click('citizen','[data-process-result]')
+        self.until('citizen','location.pathname === "/warga/ews/processing"','processing navigation')
+        self.until('citizen','document.querySelector("[data-ews-result-link]")?.hidden === false','server processing summary')
+        if self.tag == 'P01':
+            self.capture('processing')
+        self.click('citizen','[data-ews-result-link]')
+        self.until('citizen','location.pathname === "/warga/ews/result"','result navigation')
+
+    def capture(self, label, focus=None):
+        self.js('citizen', """
+            for (const node of document.querySelectorAll('[data-visit-label]')) node.textContent = 'Simulasi';
+            if (focus) document.querySelector(focus).scrollIntoView({block:'center'});
+            else window.scrollTo(0,0);
+            return true;
+        """, focus=focus)
+        images = self.evidence / 'screenshots'
+        images.mkdir(exist_ok=True)
+        png = self.command('citizen', snapshot=True)
+        (images / (self.tag + '-' + label + '.png')).write_bytes(base64.b64decode(png,validate=True))
+
+    def verify_session_transition(self):
+        assert self.js('citizen', """
+            const root = document.querySelector('[data-ews-screen]');
+            const originalFetch = window.fetch;
+            let release;
+            const hold = new Promise(resolve => { release = resolve; });
+            let blocked = false;
+            window.fetch = async (url, options) => {
+                const response = await originalFetch(url, options);
+                if (String(url).endsWith('/ews')) {
+                    blocked = true;
+                    await hold;
+                }
+                return response;
+            };
+            try {
+                root.querySelector('[data-ews-refresh]').click();
+                for (let i=0; i<100 && !blocked; i++) await new Promise(resolve=>setTimeout(resolve,50));
+                if (!blocked) return false;
+                const link = root.querySelector('[data-leave-screening]');
+                link.addEventListener('click', event => event.preventDefault(), {once:true});
+                link.click();
+                release();
+                await new Promise(resolve=>setTimeout(resolve,180));
+                return root.dataset.level === '' && !sessionStorage.getItem('sehati_ews_level')
+                    && root.querySelector('[data-ews-revision]').textContent === '';
+            } finally {
+                release();
+                window.fetch = originalFetch;
+            }
+        """), 'Late API response survived the actual leave-screening control'
+        self.steps = (*self.steps, 'patient-switch control clears delayed EWS result')
+        self.click('citizen','[data-leave-screening]')
+        self.until('citizen','location.pathname === "/warga/identity/choose"','patient-switch navigation')
+        self.click('citizen','[data-screening-logout] button')
+        self.until('citizen','location.pathname === "/warga/login"','logout navigation')
+        self.api('citizen','screening/context',status=401)
+
+    def run(self):
+        super().run()
+        if self.tag == 'P01':
+            self.verify_session_transition()
+        if self.tag == 'P02-ORIGINAL':
+            self.capture('age-unknown')
+        print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+
+
+def main():
+    evidence = Path(sys.argv[1]).resolve()
+    scenarios = sys.argv[2:] or ['P01','P02-ORIGINAL','P02-ADULT-GREEN','P02-ADULT-YELLOW',
+                                 'P02-ADULT-INCOMPLETE','P03-EARLY','P03-MEASUREMENT']
+    root = prepare()
+    env = dict(os.environ)
+    env.update({e.attrib['name']:e.attrib['value'] for e in XML.parse(root/'phpunit.xml').findall('php/env')})
+    env['APP_KEY'] = 'base64:' + base64.b64encode(os.urandom(32)).decode()
+    try:
+        shutil.copytree(evidence/'build', root/'public/build', dirs_exist_ok=True)
+        for tag in scenarios:
+            subprocess.run(['php','tests/Browser/environment.php','seed'],cwd=root,env=env,check=True)
+            assert (root/'browser-state.json').is_file(), 'Guarded browser fixture setup failed'
+            host = None
+            try:
+                setup = json.loads((root/'browser-state.json').read_text())
+                host = (Scenario if env.get('SEHATI_BROWSER_API_ONLY') == '1' else UiScenario)(root,evidence/'webkit',tag,env,setup)
+                host.run()
+                print(tag + ' PASS · ' + host.coverage + ' · WebKit and PostgreSQL', flush=True)
+            finally:
+                if host:
+                    host.close()
+                subprocess.run(['php','tests/Browser/environment.php','clean'],cwd=root,env=env,check=True)
+    finally:
+        if not (root/'browser-state.json').exists():
+            shutil.rmtree(root)
+
+
+if __name__ == '__main__':
+    main()

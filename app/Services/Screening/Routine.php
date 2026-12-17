@@ -104,8 +104,8 @@ final class Routine
                         'symptoms' => $this->append($g, $uid, $data),
                     };
                 }
-                if ($admit) {
-                    $g->admission();
+                if (in_array($op, ['accept','start','symptoms'], true) && $g->visit && ($op !== 'start' || $result['status'] === 'IN_PROGRESS')) {
+                    \App\Services\EWS\Assessments::refresh($g);
                 }
                 if ($receipt && $op !== 'codes') {
                     Guard::require($receipt['until'] > now()->timestamp, 409);
@@ -201,6 +201,7 @@ final class Routine
         $result = ['accepted' => true, 'visit_id' => $vid, 'consent_id' => $id, 'status' => 'PENDING'];
         if (isset($data['answers'])) {
             $result += VisitCare::symptoms($vid, $context, $actor, $data['answers'], 0);
+            \App\Services\EWS\Assessments::refresh($g->accepted($vid, $id));
         }
 
         return $result;

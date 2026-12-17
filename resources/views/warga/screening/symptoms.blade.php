@@ -1,8 +1,10 @@
-﻿{{-- Rahmadevi: W06; pertahankan route dan kontrak. --}}
+{{-- Rahmadevi: W06; pertahankan route dan kontrak. --}}
 @extends('layouts.warga')
 @section('title', $screen['title'])
 
 @section('content')
+<form data-screening-step="consent" data-next="{{ route('warga.screening.plan') }}" data-ews="{{ route('warga.ews.result') }}">
+<div data-symptom-step>
 <div class="mx-auto w-100" style="max-width: 1020px;">
     {{-- Header Banner Mint --}}
     <div class="rounded-4 p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background-color: #E7F4F1; border: 1px solid #D5EAE5;">
@@ -25,85 +27,16 @@
                 <h2 class="h5 fw-bold mb-1" style="color: #0B4F4A;">Keluhan &amp; Gejala Saat Ini</h2>
                 <p class="small text-secondary mb-3">Pilih gejala yang dirasakan</p>
 
-                {{-- Keluhan Awal --}}
-                <div class="p-3 rounded-3 mb-4" style="background-color: #F4FAF9; border: 1px solid #DFECEA;">
-                    <div class="text-uppercase fw-bold mb-2" style="font-size: 0.65rem; color: #647C79;">Keluhan Awal (Dari Tahap Sebelumnya)</div>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <span class="badge rounded-pill px-3 py-2 bg-white border" style="color: #0D655D; border-color: #CBE4DF !important; font-size: 0.8rem;">
-                            &#10003; Pusing / Sakit Kepala
-                        </span>
-                        <small class="text-secondary" style="font-size: 0.74rem;">Tercatat pada verifikasi NIK Posyandu</small>
-                    </div>
-                </div>
-
-                {{-- Pilihan Keluhan Tambahan --}}
-                <div class="mb-4">
-                    <label class="form-label fw-semibold small mb-2" style="color: #163E3A;">
-                        Pilihan Keluhan Tambahan (Dapat memilih lebih dari satu)
-                    </label>
-                    <div class="d-flex flex-wrap gap-2" id="symptomChipsContainer">
-                        @php
-                            $keluhanList = ['Demam', 'Batuk / Pilek', 'Mual / Muntah', 'Badan Lemas', 'Nyeri Sendi / Otot', 'Nyeri Perut', 'Nafsu Makan Turun'];
-                        @endphp
-                        @foreach($keluhanList as $item)
-                            <button type="button"
-                                    class="btn rounded-pill px-3 py-2 small fw-semibold symptom-chip {{ $item === 'Batuk / Pilek' ? 'active' : '' }}"
-                                    style="min-height: auto;">
-                                {{ $item }}
-                            </button>
-                        @endforeach
-                        <button type="button" id="toggleOtherSymptomBtn" class="btn rounded-pill px-3 py-2 small fw-semibold" style="min-height: auto; background-color: #E7F4F1; color: #0D655D;">
-                            + Keluhan Lainnya
-                        </button>
-                    </div>
-                    <div id="otherSymptomBox" class="mt-2 d-none">
-                        <input type="text" class="form-control form-control-sm rounded-3" placeholder="Tuliskan keluhan tambahan lainnya...">
-                    </div>
-                </div>
-
-                {{-- Durasi Keluhan --}}
-                <div class="mb-4">
-                    <label class="form-label fw-semibold small mb-2" style="color: #163E3A;">
-                        Berapa Lama Keluhan Dirasakan? (Durasi)
-                    </label>
-                    <div class="row g-2" id="durationGroup">
-                        @foreach(['< 1 Hari', '1–3 Hari', '4–7 Hari', '> 1 Minggu'] as $dur)
-                            <div class="col-6 col-sm-3">
-                                <button type="button"
-                                        class="btn w-100 py-2 rounded-3 small fw-semibold duration-btn {{ $dur === '1–3 Hari' ? 'active' : '' }}">
-                                    {{ $dur }}
-                                </button>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Tingkat Keparahan --}}
-                <div>
-                    <label class="form-label fw-semibold small mb-2" style="color: #163E3A;">
-                        Tingkat Keparahan
-                    </label>
-                    <div class="row g-2" id="severityGroup">
-                        <div class="col-md-4">
-                            <button type="button" class="btn text-start p-3 rounded-3 w-100 h-100 severity-btn">
-                                <div class="fw-bold small mb-1">Ringan</div>
-                                <div style="font-size: 0.7rem; opacity: 0.85;">Masih bisa beraktivitas biasa tanpa kendala</div>
-                            </button>
-                        </div>
-                        <div class="col-md-4">
-                            <button type="button" class="btn text-start p-3 rounded-3 w-100 h-100 severity-btn active">
-                                <div class="fw-bold small mb-1">Sedang</div>
-                                <div style="font-size: 0.7rem; opacity: 0.9;">Aktivitas harian mulai terganggu &amp; perlu istirahat</div>
-                            </button>
-                        </div>
-                        <div class="col-md-4">
-                            <button type="button" class="btn text-start p-3 rounded-3 w-100 h-100 severity-btn">
-                                <div class="fw-bold small mb-1">Berat</div>
-                                <div style="font-size: 0.7rem; opacity: 0.85;">Tidak sanggup beraktivitas mandiri sama sekali</div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <x-screening-input name="chief_complaint" label="Keluhan utama" />
+                <x-screening-input name="duration_text" label="Durasi keluhan" />
+                <x-screening-input name="severity" label="Tingkat keluhan"
+                    :choices="['MILD'=>'Ringan','MODERATE'=>'Sedang','SEVERE'=>'Berat']" />
+                <x-screening-input name="condition_change" label="Perubahan kondisi"
+                    :choices="['UNCHANGED'=>'Tidak berubah','IMPROVING'=>'Membaik','WORSENING'=>'Memburuk']" />
+                @foreach(['unexplained_complaint'=>'Keluhan belum dapat dijelaskan', 'unaddressed_control'=>'Kebutuhan kontrol belum ditangani',
+                    'no_individual_oxygen_target_reported'=>'Tidak ada target oksigen individual yang diresepkan'] as $key => $label)
+                    <x-screening-input :name="$key" :label="$label" :choices="['yes'=>'Ya','no'=>'Tidak']" />
+                @endforeach
             </div>
         </div>
 
@@ -124,28 +57,19 @@
                         </div>
                     </div>
 
-                    <div class="d-flex flex-column gap-2 mt-3">
-                        @php
-                            $redFlags = [
-                                'Nyeri dada hebat, rasa tertekan, atau menjalar ke lengan/leher',
-                                'Sesak napas berat, bibir kebiruan, atau sulit berbicara',
-                                'Penurunan kesadaran, pingsan tiba-tiba, atau kejang',
-                                'Perdarahan aktif atau demam sangat tinggi disertai menggigil hebat',
-                                'Kondisi khusus (Ibu hamil dengan keluhan akut / lansia lemah mendadak)',
-                            ];
-                        @endphp
-                        @foreach($redFlags as $idx => $flag)
-                            <label class="p-3 rounded-3 bg-white d-flex align-items-start gap-2 mb-0" style="border: 1px solid #F2D3D3; cursor: pointer;">
-                                <input type="checkbox" class="form-check-input mt-1 red-flag-check" style="min-width: 18px; min-height: 18px;">
-                                <span class="small" style="color: #2E3A39; line-height: 1.4;">{{ $flag }}</span>
-                            </label>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach(['reported_danger_signs'=>'Tanda bahaya dilaporkan', 'unresponsive'=>'Tidak responsif',
+                            'severe_breathing_difficulty'=>'Kesulitan bernapas berat', 'central_cyanosis'=>'Kebiruan sentral',
+                            'active_seizure'=>'Kejang aktif', 'heavy_bleeding'=>'Perdarahan banyak',
+                            'acute_chest_pain'=>'Nyeri dada akut', 'acute_abdominal_pain'=>'Nyeri perut akut',
+                            'persistent_severe_headache'=>'Sakit kepala berat menetap', 'vision_changes'=>'Gangguan penglihatan'] as $key => $label)
+                            <div class="p-2 rounded-3 bg-white">
+                                <x-screening-input :name="$key" :label="$label" :choices="['yes'=>'Ya','no'=>'Tidak']" />
+                            </div>
                         @endforeach
                     </div>
                 </div>
-
-                <div id="redFlagAlertBox" class="alert alert-danger mt-3 mb-0 py-2 px-3 small d-none">
-                    <strong>Tanda bahaya terdeteksi (Mode Simulasi):</strong> Sistem akan mengarahkan ke halaman simulasi bantuan darurat &amp; pendampingan kader segera (bukan panggilan 119/ambulans nyata).
-                </div>
+                <p class="small mt-3 mb-0">Jika ada tanda bahaya, segera minta bantuan petugas kios.</p>
             </div>
         </div>
     </div>
@@ -157,121 +81,17 @@
             <span>Kembali</span>
         </a>
 
-        <a id="simpanKeluhanBtn" href="{{ route('warga.screening.consent') }}" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
-            <span id="simpanKeluhanBtnText">Simpan Keluhan &amp; Lanjutkan</span>
+        <button type="button" data-show-consent id="simpanKeluhanBtn" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
+            <span id="simpanKeluhanBtnText">Tinjau Persetujuan</span>
             <span aria-hidden="true">&rarr;</span>
-        </a>
+        </button>
     </div>
 </div>
 
-@push('styles')
-<style>
-    .symptom-chip, .duration-btn, .severity-btn {
-        background-color: #E7F4F1;
-        color: #163E3A;
-        border: 1px solid #D5EAE5;
-        transition: all 0.15s ease;
-    }
-    .symptom-chip.active, .duration-btn.active, .severity-btn.active {
-        background-color: #0B4F4A !important;
-        color: #FFFFFF !important;
-        border-color: #0B4F4A !important;
-    }
-</style>
-@endpush
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.symptom-chip').forEach(btn => {
-        btn.addEventListener('click', () => btn.classList.toggle('active'));
-    });
-
-    document.getElementById('toggleOtherSymptomBtn').addEventListener('click', () => {
-        document.getElementById('otherSymptomBox').classList.toggle('d-none');
-    });
-
-    document.querySelectorAll('.duration-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        });
-    });
-
-    document.querySelectorAll('.severity-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.severity-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        });
-    });
-
-    const redChecks = document.querySelectorAll('.red-flag-check');
-    const redAlert = document.getElementById('redFlagAlertBox');
-    const nextBtn = document.getElementById('simpanKeluhanBtn');
-    const nextBtnText = document.getElementById('simpanKeluhanBtnText');
-    const consentUrl = "{{ route('warga.screening.consent') }}";
-    const emergencyUrl = "{{ route('warga.emergency.help') }}";
-
-    function readPreConsentBag() {
-        try {
-            const raw = window.name || '';
-            if (raw.startsWith('SEHATI_PRECONSENT:')) {
-                return JSON.parse(raw.slice('SEHATI_PRECONSENT:'.length)) || {};
-            }
-        } catch (e) {}
-        return {};
-    }
-
-    function writePreConsentBag(bag) {
-        try {
-            window.name = 'SEHATI_PRECONSENT:' + JSON.stringify(bag);
-        } catch (e) {}
-    }
-
-    function syncSymptomsState() {
-        const selectedChips = Array.from(document.querySelectorAll('.symptom-chip.active')).map(el => el.textContent.trim());
-        const otherVal = document.querySelector('#otherSymptomBox input')?.value.trim();
-        if (otherVal) selectedChips.push(otherVal);
-
-        const allComplaints = ['Pusing / Sakit Kepala', ...selectedChips];
-        const duration = document.querySelector('.duration-btn.active')?.textContent.trim() || '1–3 Hari';
-        const severity = document.querySelector('.severity-btn.active .fw-bold')?.textContent.trim() || 'Sedang';
-        const hasDanger = Array.from(redChecks).some(c => c.checked);
-
-        // Tidak menyimpan data keluhan/draft/danger ke sessionStorage sebelum consent diberikan
-        const bag = readPreConsentBag();
-        bag.complaints = {
-            list: allComplaints,
-            primary: allComplaints.join(', '),
-            duration: duration,
-            severity: severity,
-            hasDanger: hasDanger
-        };
-        writePreConsentBag(bag);
-    }
-
-    redChecks.forEach(chk => {
-        chk.addEventListener('change', () => {
-            const hasDanger = Array.from(redChecks).some(c => c.checked);
-            if (hasDanger) {
-                redAlert.classList.remove('d-none');
-                nextBtn.href = emergencyUrl;
-                nextBtn.style.backgroundColor = '#A61C1C';
-                nextBtnText.textContent = 'Panggil Bantuan Darurat Segera (Simulasi)';
-            } else {
-                redAlert.classList.add('d-none');
-                nextBtn.href = consentUrl;
-                nextBtn.style.backgroundColor = '#0B4F4A';
-                nextBtnText.textContent = 'Simpan Keluhan & Lanjutkan';
-            }
-            syncSymptomsState();
-        });
-    });
-
-    nextBtn.addEventListener('click', () => {
-        syncSymptomsState();
-    });
-});
-</script>
-@endpush
+</div>
+<div data-consent-step hidden>
+<x-screening-consent-sheet />
+</div>
+</form>
 @endsection

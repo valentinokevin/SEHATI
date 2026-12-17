@@ -15,4 +15,5 @@
     <p class="small text-secondary mt-3">Demonstrasi akademik. Gunakan identitas sintetis, bukan NIK asli.</p>
     <a href="{{ route('login') }}">Masuk sebagai petugas</a>
 </div>
+<x-enrollment-form />
 @endsection

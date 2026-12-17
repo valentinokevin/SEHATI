@@ -3,6 +3,7 @@
 @section('title', $screen['title'])
 
 @section('content')
+<form data-screening-step="plan" data-next="{{ route('warga.screening.measurement') }}">
 <div class="mx-auto w-100" style="max-width: 1020px;">
     {{-- Header Banner Mint --}}
     <div class="rounded-4 p-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background-color: #E7F4F1; border: 1px solid #D5EAE5;">
@@ -18,24 +19,13 @@
         </div>
     </div>
 
-    {{-- Strip Identitas Warga Aktif --}}
-    <div class="bg-white rounded-4 px-4 py-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="border: 1px solid #B5D5CE;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px; background-color: #E7F4F1; color: #0B4F4A;">
-                SA
-            </div>
-            <div>
-                <div class="fw-bold small" style="color: #0B4F4A;">
-                    Ibu Siti Aminah <span class="fw-normal text-secondary mx-1">&bull; 58 Tahun &bull; Perempuan</span>
-                </div>
-                <div class="text-secondary" style="font-size: 0.72rem;">
-                    NIK: <span class="font-monospace">3201 1458 0266 0003</span> &nbsp;&bull;&nbsp; <span style="color: #0D655D;">Desa Sukamaju RT 02 / RW 04</span>
-                </div>
-            </div>
+    <div class="bg-white rounded-4 p-3 mb-4 border">
+        <div class="row g-3">
+            <div class="col-md-3"><x-screening-input name="version" label="Versi profil (0 untuk profil awal)" type="number" /></div>
+            <div class="col-md-3"><x-screening-input name="pregnancy" label="Sedang hamil" :choices="['yes'=>'Ya','no'=>'Tidak']" /></div>
+            <div class="col-md-3"><x-screening-input name="postpartum" label="Pascapersalinan" :choices="['yes'=>'Ya','no'=>'Tidak']" /></div>
+            <div class="col-md-3"><x-screening-input name="special" label="Kondisi khusus" :choices="['yes'=>'Ada','no'=>'Tidak ada']" /></div>
         </div>
-        <span id="planComplaintBadge" class="badge rounded-pill px-3 py-2" style="background-color: #E7F4F1; color: #0D655D; font-size: 0.74rem;">
-            Keluhan Utama: Pusing / Sakit Kepala
-        </span>
     </div>
 
     <div class="row g-4 align-items-stretch">
@@ -73,7 +63,7 @@
                                 </div>
                             </div>
                             <span class="badge rounded-pill px-2 py-1 bg-white flex-shrink-0" style="color: #0D655D; font-size: 0.68rem;">
-                                &bull; Alat Siap
+                                &bull; Sesuai rencana kios
                             </span>
                         </div>
                     <?php endforeach; ?>
@@ -135,121 +125,34 @@
                 {{-- Pemutar Audio Panduan Suara --}}
                 <div class="p-3 rounded-4 mt-3 d-flex align-items-center justify-content-between" style="background-color: #E7F4F1;">
                     <div class="d-flex align-items-center gap-3">
-                        <button type="button" id="audioGuideBtn" class="btn rounded-circle d-flex align-items-center justify-content-center text-white p-0" style="width: 40px; height: 40px; min-height: auto; background-color: #0B4F4A;" aria-label="Putar panduan suara">
+                        <button type="button" id="audioGuideBtn" aria-pressed="false" class="btn rounded-circle d-flex align-items-center justify-content-center text-white p-0" style="width: 40px; height: 40px; min-height: auto; background-color: #0B4F4A;" aria-label="Putar panduan suara">
                             &#9654;
                         </button>
                         <div>
                             <div id="audioGuideTitle" class="fw-bold small" style="color: #0B4F4A;">Putar Panduan Menggunakan Suara</div>
-                            <div id="audioGuideSub" class="text-secondary" style="font-size: 0.72rem;">Instruksi audio otomatis</div>
+                            <div id="audioGuideSub" class="text-secondary" style="font-size: 0.72rem;">Dengarkan petunjuk persiapan</div>
                         </div>
                     </div>
-                    <span id="audioDurationBadge" class="badge rounded-pill bg-white px-2 py-1 font-monospace" style="color: #0D655D; font-size: 0.72rem;">00:00</span>
+                    <span id="audioDurationBadge" class="badge rounded-pill bg-white px-2 py-1 font-monospace" style="color: #0D655D; font-size: 0.72rem;">—</span>
                     <audio id="panduanAudioPlayer" preload="metadata" src="{{ asset('audio/panduan-persiapan.mp3') }}"></audio>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Baris Tombol Navigasi Bawah --}}
+<p class="small text-secondary mt-2" role="status" aria-live="polite"></p>
+        {{-- Baris Tombol Navigasi Bawah --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-1">
         <a href="{{ route('warga.screening.consent') }}" class="btn sehati-btn-soft px-4 py-2 d-inline-flex align-items-center gap-2">
             <span aria-hidden="true">&larr;</span>
             <span>Kembali</span>
         </a>
 
-        <a href="{{ route('warga.screening.measurement') }}" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
+        <button type="submit" class="btn sehati-btn-primary px-4 py-3 rounded-pill d-inline-flex align-items-center gap-2">
             <span>Saya Siap, Mulai Pengukuran</span>
             <span aria-hidden="true">&rarr;</span>
-        </a>
+        </button>
     </div>
 </div>
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const complaints = JSON.parse(sessionStorage.getItem('sehati_complaints') || 'null');
-    if (complaints && complaints.primary) {
-        const badge = document.getElementById('planComplaintBadge');
-        if (badge) {
-            badge.textContent = `Keluhan Tercatat: ${complaints.primary}`;
-        }
-    }
-
-    const audioBtn = document.getElementById('audioGuideBtn');
-    const audioTitle = document.getElementById('audioGuideTitle');
-    const audioSub = document.getElementById('audioGuideSub');
-    const durationBadge = document.getElementById('audioDurationBadge');
-    const player = document.getElementById('panduanAudioPlayer');
-
-    let hasCustomFile = false;
-    let isSpeakingFallback = false;
-
-    function formatSeconds(sec) {
-        if (!isFinite(sec) || sec < 0) return '00:00';
-        const m = Math.floor(sec / 60).toString().padStart(2, '0');
-        const s = Math.floor(sec % 60).toString().padStart(2, '0');
-        return `${m}:${s}`;
-    }
-
-    player.addEventListener('loadedmetadata', () => {
-        hasCustomFile = true;
-        durationBadge.textContent = formatSeconds(player.duration);
-    });
-
-    player.addEventListener('timeupdate', () => {
-        if (hasCustomFile && !player.paused) {
-            const sisa = Math.max(0, player.duration - player.currentTime);
-            durationBadge.textContent = formatSeconds(sisa);
-        }
-    });
-
-    player.addEventListener('ended', () => {
-        audioBtn.innerHTML = '&#9654;';
-        audioTitle.textContent = 'Putar Panduan Menggunakan Suara';
-        durationBadge.textContent = formatSeconds(player.duration);
-    });
-
-    audioBtn.addEventListener('click', () => {
-        if (hasCustomFile) {
-            if (player.paused) {
-                player.play();
-                audioBtn.innerHTML = '&#10074;&#10074;';
-                audioTitle.textContent = 'Memutar Instruksi Suara Panduan...';
-            } else {
-                player.pause();
-                audioBtn.innerHTML = '&#9654;';
-                audioTitle.textContent = 'Panduan Dijeda (Klik untuk Lanjut)';
-            }
-            return;
-        }
-
-        if ('speechSynthesis' in window) {
-            if (isSpeakingFallback) {
-                window.speechSynthesis.cancel();
-                isSpeakingFallback = false;
-                audioBtn.innerHTML = '&#9654;';
-                audioTitle.textContent = 'Putar Panduan Menggunakan Suara';
-                return;
-            }
-            const teksPanduan = 'Selamat datang di Kios Kesehatan SEHATI. Sebelum memulai pengukuran, silakan duduk tegak santai di kursi anjungan, pastikan kedua telapak kaki menapak rata di lantai, dan bersihkan ujung jari menggunakan tisu alkohol.';
-            const utterance = new SpeechSynthesisUtterance(teksPanduan);
-            utterance.lang = 'id-ID';
-            utterance.rate = 0.95;
-
-            utterance.onend = () => {
-                isSpeakingFallback = false;
-                audioBtn.innerHTML = '&#9654;';
-                audioTitle.textContent = 'Putar Panduan Menggunakan Suara';
-            };
-
-            isSpeakingFallback = true;
-            audioBtn.innerHTML = '&#10074;&#10074;';
-            audioTitle.textContent = 'Memutar Instruksi Suara Panduan...';
-            audioSub.textContent = 'Suara panduan aktif';
-            window.speechSynthesis.speak(utterance);
-        }
-    });
-});
-</script>
-@endpush
+</form>
 @endsection

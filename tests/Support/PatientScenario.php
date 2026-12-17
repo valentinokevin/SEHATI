@@ -174,7 +174,7 @@ abstract class PatientScenario extends TestCase
                     $limiter->clear(IdentityRateLimit::PREFIX.$scope.hash('sha256', inet_pton('127.0.0.1')));
                 }
                 foreach ($this->users as $uid) {
-                    foreach (['reserve', 'verify', 'guardian:consent', 'guardian:complete', 'guardian:withdraw', 'guardian:cancel', 'guardian:revoke', 'f31:read', 'f31:binding', 'f31:kiosk', 'f31:visit', 'f31:recovery', 'f31:symptoms', 'f23:read', 'f23:validate', 'enrollment:actor'] as $op) {
+                    foreach (['reserve', 'verify', 'guardian:consent', 'guardian:complete', 'guardian:withdraw', 'guardian:cancel', 'guardian:revoke', 'f31:read', 'f31:binding', 'f31:kiosk', 'f31:visit', 'f31:recovery', 'f31:symptoms', 'f42:confirmation', 'f23:read', 'f23:validate', 'enrollment:actor'] as $op) {
                         $limiter->clear(IdentityRateLimit::PREFIX.$op.':'.$uid);
                     }
                 }
@@ -198,6 +198,9 @@ abstract class PatientScenario extends TestCase
                     DB::table('assistance_requests')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('kiosk_sessions')->whereIn('id', $ids)->delete();
                     $owned = DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->pluck('id');
+                    $assessments = DB::table('ews_assessments')->whereIn('visit_id', $owned)->pluck('id');
+                    DB::table('ews_findings')->whereIn('ews_assessment_id', $assessments)->delete();
+                    DB::table('ews_assessments')->whereIn('id', $assessments)->delete();
                     DB::table('measurements')->whereIn('visit_id', $owned)->delete();
                     DB::table('measurement_retry_attempts')->whereIn('visit_id', $owned)->delete();
                     DB::table('visit_symptoms')->whereIn('visit_id', $owned)->whereIn('recorded_by_user_id', $this->users)->delete();

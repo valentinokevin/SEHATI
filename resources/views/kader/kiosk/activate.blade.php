@@ -7,6 +7,12 @@
 @section('title', $screen['title'])
 
 @section('content')
+<x-screening-form step="authorize" title="Pasangkan pendaftaran warga">
+    <x-screening-input name="pairing_id" label="ID pasangan" />
+    <x-screening-input name="kiosk_id" label="ID kios" type="number" />
+    <x-screening-input name="subject_ref" label="Kode warga sintetis" />
+    <button type="submit" class="btn sehati-btn-primary">Buat kode pasangan</button>
+</x-screening-form>
 
 @include('kader.partials.base-styles')
 @include('kader.partials.activation-styles')

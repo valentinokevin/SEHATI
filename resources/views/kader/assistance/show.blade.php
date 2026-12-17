@@ -7,6 +7,7 @@
 @section('title', $screen['title'])
 
 @section('content')
+<x-ews-confirmation-panel />
 
 @include('kader.partials.base-styles')
 @include('kader.partials.assistance-styles')
