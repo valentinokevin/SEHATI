@@ -199,13 +199,26 @@ class Scenario:
         else:
             ctx = self.existing()
 
-        early = self.tag == 'P03-EARLY'
+        early = self.tag.startswith('P03-') and self.tag != 'P03-MEASUREMENT'
         answers = {**NORMAL, 'danger_signs':{**NORMAL['danger_signs'], 'unresponsive':early}}
         accepted = self.accept(ctx, answers, early)
         visit = accepted['visit_id']
         result_path = f'visits/{visit}/ews'
         if early:
             self.verify_result(visit,'RED',['EWS-37-01'], guidance=True)
+            if isinstance(self, UiScenario):
+                self.assistance(visit)
+            elif self.tag == 'P03-EARLY':
+                path = f'visits/{visit}/assistance'
+                assert self.api('citizen',path,{'action':'STATUS'}) == {'exact':None,'active':None}
+                body = {'request_id':str(uuid.uuid4()),'reason':'REQUEST_KADER'}
+                row = self.api('citizen',path,body)
+                assert self.api('citizen',path,{'action':'STATUS','request_id':row['id']})['exact']['status'] == 'REQUESTED'
+                kiosk = f"kiosks/{self.setup['kiosk']}/assistance"
+                for action, expected in [('ACKNOWLEDGE','ACKNOWLEDGED'),('RESOLVE','RESOLVED')]:
+                    assert self.api('staff',kiosk,{'request_id':row['id'],'action':action})['status'] == expected
+                assert self.api('citizen',path,body)['status'] == 'RESOLVED'
+                assert self.database_report(visit)['request_audits'] == 1
             return
 
         plan = self.start_visit(ctx, visit)
@@ -229,11 +242,17 @@ class Scenario:
             assert partial['level'] is None and partial['data_quality']['SPO2'] == 'retry_required'
         self.ingest(visit,'PULSE_OXIMETER',{k:values[k] for k in ['spo2','pulse']})
         for key in ('temperature','weight','height'):
-            if values[key] is not None:
+            if values[key] is not None and not (self.tag == 'P09-EXHAUSTION' and key == 'temperature'):
                 self.ingest(visit,key,{key:values[key]})
         if self.tag == 'P03-MEASUREMENT':
             for _ in range(3):
                 self.ingest(visit,'temperature',{'temperature':None},invalid=True)
+        if self.tag == 'P09-EXHAUSTION':
+            for _ in range(3):
+                self.open_attempt(visit, 'temperature')
+                subprocess.run(['php','tests/Browser/environment.php','timeout'],cwd=self.root,env=self.env,check=True)
+            self.exhaustion(visit)
+            return
         staff = self.api('staff',result_path)
         observations = {key:{'scope':scope,'value':key not in ['staff_concern','urgent_observation','suitable_probe']
                        or (key == 'suitable_probe' and self.tag != 'P02-ADULT-INCOMPLETE')}
@@ -255,6 +274,8 @@ class Scenario:
             assert self.database_report(visit)['dob'] == variant['identity']['birth_date']
         if self.tag == 'P03-MEASUREMENT':
             assert self.api('citizen',result_path)['data_quality']['TEMPERATURE'] == 'unavailable'
+            if isinstance(self, UiScenario):
+                self.assistance(visit)
 
     def database_report(self, visit):
         return json.loads(subprocess.check_output(['php','tests/Browser/environment.php','report',visit], cwd=self.root, env=self.env))
@@ -440,6 +461,147 @@ class UiScenario(Scenario):
         png = self.command('citizen', snapshot=True)
         (images / (self.tag + '-' + label + '.png')).write_bytes(base64.b64decode(png,validate=True))
 
+    def exhaustion(self, visit):
+        path = f'visits/{visit}'
+        assert self.api('citizen',path+'/validation')['unavailable'] == ['TEMPERATURE']
+        report = self.database_report(visit)
+        row, = report['assistance']
+        assert row['reason'] == 'MEASUREMENT_EXHAUSTED'
+        assert report['temperature_attempts'] == ['TIMED_OUT'] * 3
+        unavailable, = report['temperature_events']
+        assert unavailable['quality'] == 'UNAVAILABLE'
+        self.go('staff','/kader/assistance/show')
+        self.click('staff','button[type=submit]',{'kiosk':self.setup['kiosk']},'[data-assistance-inbox] form')
+        self.until('staff','document.querySelector("[data-assistance-transition=REQUESTED]")','sensor exhaustion inbox')
+        self.click('staff','[data-assistance-transition=REQUESTED]')
+        self.until('staff','document.querySelector("[data-assistance-transition=ACKNOWLEDGED]")','sensor exhaustion acknowledgment')
+        self.api('staff',path+'/manual-measurements',{'request_id':str(uuid.uuid4()), 'group':'temperature',
+            'reason':'SENSOR_EXHAUSTED', 'values':{'temperature':'36.70'}},201)
+        self.click('staff','[data-assistance-transition=ACKNOWLEDGED]')
+        self.until('staff','document.querySelector("[data-assistance-inbox] [role=status]").textContent.includes("ditangani")',
+                   'sensor exhaustion resolution')
+        assert self.database_report(visit)['assistance'][0]['status'] == 'RESOLVED'
+        assert 'TEMPERATURE' in self.api('citizen',path+'/validation')['valid']
+        manual, = [event for event in self.database_report(visit)['temperature_events'] if event['source'] == 'MANUAL']
+        assert manual['prior_event_id'] == unavailable['id'] and manual['quality'] == 'VALID'
+        assert self.api('citizen',path+'/ews')['data_quality']['TEMPERATURE'] == 'valid'
+        print('P09 timeout reconciler ran three times under the guarded clock. Manual recovery used the authorized API and retained the unavailable predecessor.', flush=True)
+
+    def assistance(self, visit):
+        before = self.database_report(visit)
+        self.click('citizen','[data-ews-help] a')
+        self.until('citizen','location.pathname === "/warga/emergency/help"','W18M assistance navigation')
+        self.go('citizen','/warga/emergency/help')
+        state = lambda value: 'document.querySelector("[data-assistance-status]").dataset.state === ' + json.dumps(value)
+        self.until('citizen',state('NOT_SENT'),'read-only W20 initialization')
+        assert all(row['reason'] != 'REQUEST_KADER' for row in self.database_report(visit)['assistance'])
+        mode = self.tag.removeprefix('P03-')
+        if mode == 'CONFLICT-SEPARATE':
+            path = f'visits/{visit}/assistance'
+            separate = self.api('staff',path,{'request_id':str(uuid.uuid4()),'reason':'REQUEST_KADER'})
+            self.click('citizen','[data-assistance-send]')
+            self.until('citizen','document.querySelector("[data-assistance-status]").textContent.includes("Permintaan lain")'
+                       ' && document.querySelector("[data-assistance-send]").disabled','automatic read-only conflict recovery')
+            self.capture('separate-active')
+            report = self.database_report(visit)
+            assert report['assistance'] == [{'id':separate['id'],'reason':'REQUEST_KADER','status':'REQUESTED'}]
+            assert report['request_audits'] == before['request_audits'] + 1
+            return
+
+        def offline_refresh(lifecycle):
+            self.until('citizen','document.querySelector("[data-assistance]").getAttribute("aria-busy") === "false"',
+                       'completed assistance status read')
+            self.js('citizen',"Object.defineProperty(navigator,'onLine',{configurable:true,value:false}); return true;")
+            self.click('citizen','[data-assistance-refresh]')
+            self.until('citizen',state(lifecycle) + ' && document.querySelector("[data-assistance-status]").textContent'
+                       '.includes("belum dapat diperbarui")','offline preserves ' + lifecycle)
+            if lifecycle == 'RESOLVED':
+                self.capture('confirmed-offline')
+            self.js('citizen',"delete navigator.onLine; window.dispatchEvent(new Event('online')); return true;")
+            self.until('citizen',state(lifecycle) + ' && !document.querySelector("[data-assistance-status]").textContent'
+                       '.includes("belum dapat diperbarui")','authoritative reconnect for ' + lifecycle)
+
+        if mode == 'OFFLINE-BEFORE-SEND':
+            self.js('citizen', "Object.defineProperty(navigator,'onLine',{configurable:true,value:false}); return true;")
+            self.click('citizen','[data-assistance-send]')
+            self.until('citizen',state('NOT_SENT'),'offline without submission')
+            assert self.database_report(visit)['assistance'] == before['assistance']
+            self.capture('not-sent')
+            return
+        if mode in ('DISCONNECT-IN-FLIGHT', 'COMMIT-RESPONSE-LOSS', 'SESSION-ISOLATION'):
+            self.js('citizen', """
+                window.originalAssistanceFetch = window.fetch;
+                window.fetch = async (url, options) => {
+                    const body = JSON.parse(options.body || '{}');
+                    if (!String(url).endsWith('/assistance') || body.reason !== 'REQUEST_KADER')
+                        return window.originalAssistanceFetch(url, options);
+                    window.attemptedAssistance = body;
+                    if (mode === 'DISCONNECT-IN-FLIGHT') throw new TypeError('Disconnected');
+                    const response = await window.originalAssistanceFetch(url, options);
+                    if (mode === 'SESSION-ISOLATION') {
+                        document.querySelector('[data-assistance-send]').click();
+                        const logout = document.querySelector('[data-screening-logout]');
+                        logout.addEventListener('submit', event => event.preventDefault(), {once:true});
+                        logout.querySelector('button').click();
+                        return response;
+                    }
+                    throw new TypeError('Response lost after commit');
+                };
+                return true;
+            """, mode=mode)
+        self.click('citizen','[data-assistance-send]')
+        if mode == 'SESSION-ISOLATION':
+            self.until('citizen',state('LOCAL'),'rendered logout clears an in-flight response')
+            assert self.database_report(visit)['request_audits'] == before['request_audits'] + 1
+            self.click('citizen','a[href$="/warga/ews/result"]')
+            self.until('citizen','location.pathname === "/warga/ews/result"','return to W18M')
+            self.click('citizen','[data-leave-screening]')
+            self.until('citizen','location.pathname === "/warga/identity/choose"','rendered patient-switch navigation')
+            self.click('citizen','[data-screening-logout] button')
+            self.until('citizen','location.pathname === "/warga/login"','logout clears assistance view')
+            return
+        if mode in ('DISCONNECT-IN-FLIGHT', 'COMMIT-RESPONSE-LOSS'):
+            self.until('citizen',state('UNKNOWN'),'uncertain request outcome')
+            self.capture('unknown')
+            report = self.database_report(visit)
+            assert report['request_audits'] == before['request_audits'] + (mode == 'COMMIT-RESPONSE-LOSS')
+            self.js('citizen',"window.fetch=window.originalAssistanceFetch; window.dispatchEvent(new Event('online')); return true;")
+            if mode == 'DISCONNECT-IN-FLIGHT':
+                self.until('citizen','document.querySelector("[data-assistance-status]").textContent.includes("permintaan yang sama")',
+                           'read-only recovery after a lookup miss')
+                assert self.database_report(visit)['assistance'] == before['assistance']
+                self.click('citizen','[data-assistance-send]')
+        self.until('citizen',state('REQUESTED'),'recorded assistance')
+        self.capture('requested')
+        if mode == 'CONFIRMED-OFFLINE':
+            offline_refresh('REQUESTED')
+        report = self.database_report(visit)
+        row, = [row for row in report['assistance'] if row['reason'] == 'REQUEST_KADER']
+        assert report['request_audits'] == before['request_audits'] + 1
+        if mode in ('COMMIT-RESPONSE-LOSS','DISCONNECT-IN-FLIGHT'):
+            sent = self.js('citizen','return window.attemptedAssistance;')
+            assert row['id'] == sent['request_id']
+            assert self.api('citizen',f'visits/{visit}/assistance',sent)['id'] == row['id']
+            assert self.database_report(visit)['request_audits'] == report['request_audits']
+        self.go('staff','/kader/assistance/show')
+        self.click('staff','button[type=submit]',{'kiosk':self.setup['kiosk']},'[data-assistance-inbox] form')
+        self.until('staff','document.querySelector("[data-assistance-transition=REQUESTED]")','assigned kiosk inbox')
+        self.click('staff','[data-assistance-reason=REQUEST_KADER] [data-assistance-transition=REQUESTED]')
+        self.until('staff','document.querySelector("[data-assistance-transition=ACKNOWLEDGED]")','Kader acknowledgment')
+        if mode == 'CONFIRMED-OFFLINE':
+            self.click('citizen','[data-assistance-refresh]')
+            self.until('citizen',state('ACKNOWLEDGED'),'authoritative acknowledgment')
+            offline_refresh('ACKNOWLEDGED')
+        self.click('staff','[data-assistance-transition=ACKNOWLEDGED]')
+        self.until('staff','document.querySelector("[data-assistance-inbox] [role=status]").textContent.includes("ditangani")','Kader resolution')
+        self.click('citizen','[data-assistance-refresh]')
+        self.until('citizen',state('RESOLVED'),'authoritative resolved state')
+        if mode == 'CONFIRMED-OFFLINE':
+            offline_refresh('RESOLVED')
+        final = self.database_report(visit)
+        assert final['revision'] == before['revision'] and final['findings'] == before['findings'] and final['status'] == before['status']
+        assert next(item for item in final['assistance'] if item['id'] == row['id'])['status'] == 'RESOLVED'
+
     def verify_session_transition(self):
         assert self.js('citizen', """
             const root = document.querySelector('[data-ews-screen]');
@@ -498,6 +660,7 @@ def main():
     try:
         shutil.copytree(evidence/'build', root/'public/build', dirs_exist_ok=True)
         for tag in scenarios:
+            (root/'browser-clock').unlink(missing_ok=True)
             subprocess.run(['php','tests/Browser/environment.php','seed'],cwd=root,env=env,check=True)
             assert (root/'browser-state.json').is_file(), 'Guarded browser fixture setup failed'
             host = None

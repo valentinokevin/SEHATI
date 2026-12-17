@@ -26,7 +26,9 @@ if (preg_match('~^/build/assets/[A-Za-z0-9._-]+\.(css|js)$~D', $_SERVER['REQUEST
     return false;
 }
 
-Carbon::setTestNow(Carbon::parse('2026-12-14T08:30:00+07:00'));
+$clockFile = $root.'/browser-clock';
+$offset = is_file($clockFile) ? (int) file_get_contents($clockFile) : 0;
+Carbon::setTestNow(Carbon::parse('2026-12-14T08:30:00+07:00')->addSeconds($offset));
 config(['session.driver'=>'database', 'session.connection'=>null, 'session.table'=>'sessions', 'session.lottery'=>[0,100],
     'cache.default'=>'database', 'cache.limiter'=>'array',
     'cache.stores.database.connection'=>'pgsql', 'cache.stores.database.table'=>'cache']);

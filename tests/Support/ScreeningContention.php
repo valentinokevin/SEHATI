@@ -10,11 +10,13 @@ use Symfony\Component\Process\Process;
 trait ScreeningContention
 {
     /** Wait for a real blocked backend. No session data is written to argv or files. */
-    private function contend(string $table, string $column, mixed $id, array $requests, ?\Closure $during = null): array
+    private function contend(string $table, string $column, mixed $id, array $requests, ?\Closure $during = null, bool $verifyQueue = false): array
     {
         self::assertSame(0, DB::transactionLevel());
         $peer = $this->peer();
         $workers = [];
+        $previous = null;
+        $holder = $verifyQueue ? $peer->selectOne('select pg_backend_pid() as pid')->pid : null;
         $peer->beginTransaction();
         try {
             self::assertNotNull($peer->table($table)->where($column, $id)->lockForUpdate()->first());
@@ -29,13 +31,16 @@ trait ScreeningContention
                 $blocked = false;
                 while ($worker->isRunning() && hrtime(true) < $deadline) {
                     $pid = (int) $worker->getOutput();
-                    if ($pid > 0 && DB::selectOne('select cardinality(pg_blocking_pids(?))>0 as waiting', [$pid])->waiting) {
+                    if ($pid > 0 && ($verifyQueue
+                        ? DB::selectOne('select ?::int = any(pg_blocking_pids(?::int)) as waiting', [$previous ?? $holder, $pid])->waiting
+                        : DB::selectOne('select cardinality(pg_blocking_pids(?))>0 as waiting', [$pid])->waiting)) {
                         $blocked = true;
                         break;
                     }
                     usleep(10000);
                 }
                 self::assertTrue($blocked);
+                $previous = $pid;
             }
             if ($during) {
                 $during($peer);

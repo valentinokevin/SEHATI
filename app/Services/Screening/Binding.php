@@ -108,6 +108,17 @@ final class Binding
         return $marker;
     }
 
+    /** Assistance checks the screening receipt independently of routine consent. */
+    public static function assistance(Request $request, object $context, ?array $receipt): void
+    {
+        $marker = $request->session()->get(self::MARKER);
+        Guard::require(is_array($marker) && isset($receipt['interaction']) && $receipt['until'] > now()->timestamp
+            && $marker['session'] === hash('sha256', $request->session()->getId())
+            && $marker['context'] === $context->id && $marker['patient'] === $context->patient_profile_id
+            && $marker['kiosk'] === $context->kiosk_id && $marker['user'] === $request->user('web')->id
+            && ($marker + ['until' => $receipt['until']]) === $receipt, 403);
+    }
+
     public static function current(Request $r, Usage $g, ?array $receipt): array
     {
         $m = $r->session()->get(self::MARKER);

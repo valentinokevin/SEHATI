@@ -170,7 +170,8 @@
 
                     {{-- Peringatan Tambahan Khusus Kategori Merah (sesuai W18M) --}}
                     <div id="redUrgentAlert" data-ews-help hidden class="p-3 rounded-3 mt-3 small" style="background-color: #FCEEEE; border: 1px solid #F3B4B4; color: #991B1B; font-size: 0.73rem;">
-                        &#9888; Segera minta bantuan petugas kios. Jangan menunda pertolongan hanya untuk menunggu koneksi internet, video konsultasi, atau respons sistem.
+                        &#9888; Hasil merah terakhir dikonfirmasi server. Segera minta bantuan petugas kios tanpa menunggu jaringan atau respons sistem.
+                        <a class="d-inline-block ms-2 fw-bold" href="{{ route('warga.emergency.help') }}">Bantuan kios</a>
                     </div>
                 </div>
                 <div id="rightPanelFooter" class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top text-secondary" style="font-size: 0.7rem;">

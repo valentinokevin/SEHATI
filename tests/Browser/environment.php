@@ -19,11 +19,13 @@ foreach (simplexml_load_file($root.'/phpunit.xml')->php->env as $entry) {
 $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $db = SeedSafety::testing();
-if ($db->selectOne('SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()')->n !== 0) {
-    throw new RuntimeException('Test database already in use.');
+$action = $argv[1] ?? null;
+$remaining = $action === 'report' ? 20 : 0;
+while ($db->selectOne('SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()')->n !== 0) {
+    if ($remaining-- <= 0) throw new RuntimeException('Test database already in use.');
+    usleep(25000);
 }
 $tables = $db->select("SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname='public' AND tablename <> 'migrations'");
-$action = $argv[1] ?? null;
 if ($action === 'check') {
     foreach ($tables as $table) {
         if ($db->table($table->tablename)->exists()) {
@@ -61,13 +63,28 @@ if ($action === 'seed') {
     }
     exit;
 }
+if ($action === 'timeout' && str_starts_with(basename($root), 'sehati-f42-browser-') && is_file($fixtureFile)) {
+    $clockFile = $root.'/browser-clock';
+    $offset = is_file($clockFile) ? (int) file_get_contents($clockFile) : 0;
+    $offset += (int) config('measurement_retry.timeout_seconds') + 1;
+    Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::parse('2026-12-14T08:30:00+07:00')->addSeconds($offset));
+    if (Illuminate\Support\Facades\Artisan::call('sehati:measurement-timeouts') !== 0) exit(1);
+    if (file_put_contents($clockFile, (string) $offset) === false) exit(1);
+    exit;
+}
 if ($action === 'report') {
     $visit = $argv[2] ?? '';
     if (!Illuminate\Support\Str::isUuid($visit)) exit(1);
     $record = $db->table('visits')->where('id',$visit)->first();
     $patient = $db->table('patient_profiles')->where('id',$record->patient_profile_id)->first();
     $assessment = $db->table('ews_assessments')->where('visit_id',$visit)->orderByDesc('revision')->first();
-    echo json_encode(['dob'=>$patient->birth_date,'status'=>$record->status,'plan'=>$record->screening_plan !== null,
+    $requests = $db->table('assistance_requests')->where('visit_id', $visit)->get(['id', 'reason', 'status']);
+    echo json_encode(['assistance'=>$requests, 'temperature_events'=>$db->table('measurements')->where('visit_id', $visit)->where('parameter', 'temperature')
+        ->get(['id', 'prior_event_id', 'source', 'quality']),
+        'temperature_attempts'=>$db->table('measurement_retry_attempts')->where('visit_id', $visit)
+            ->where('measurement_group', 'temperature')->orderBy('attempt_number')->pluck('status'),
+        'request_audits'=>$db->table('audit_logs')->where('action', 'ASSISTANCE_REQUESTED')
+        ->whereIn('resource_id', $requests->pluck('id'))->count(), 'dob'=>$patient->birth_date,'status'=>$record->status,'plan'=>$record->screening_plan !== null,
         'level'=>$assessment?->level,'revision'=>$assessment?->revision,
         'findings'=>$assessment ? $db->table('ews_findings')->where('ews_assessment_id',$assessment->id)->pluck('rule_code') : []],
         JSON_THROW_ON_ERROR);

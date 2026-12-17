@@ -4,6 +4,10 @@ import { installContextTransitions } from './warga/context.js';
 import { installEws } from './warga/ews.js';
 import { installScreening } from './warga/screening.js';
 
+import { installAssistance, installAssistanceInbox } from './warga/assistance.js';
+
+document.querySelectorAll('[data-assistance]').forEach(root => installAssistance(root));
+document.querySelectorAll('[data-assistance-inbox]').forEach(root => installAssistanceInbox(root));
 installSessionPageGuard(window, document);
 installContextTransitions(window, document);
 document.querySelectorAll('[data-ews-screen]').forEach(root => installEws(root));

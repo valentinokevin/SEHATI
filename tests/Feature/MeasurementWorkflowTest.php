@@ -85,6 +85,93 @@ final class MeasurementWorkflowTest extends MeasurementScenario
         $this->send($this->w, $this->withdraw(), ['reason' => 'WITHDRAWN'])->assertOk();
     }
 
+    public function test_assistance_status_and_shared_concurrent_request_boundary(): void
+    {
+        $this->accept();
+        $uri = $this->endpoint('assistance');
+        $first = ['reason' => 'REQUEST_KADER', 'request_id' => (string) Str::uuid()];
+        $second = ['reason' => 'REQUEST_KADER', 'request_id' => (string) Str::uuid()];
+        $this->send($this->w, $uri, ['action' => 'STATUS', 'reason' => 'REQUEST_KADER'])->assertUnprocessable();
+        $this->send($this->w, $uri, ['action' => 'STATUS', 'request_id' => null])->assertUnprocessable();
+        $this->send($this->w, $uri, ['action' => 'STATUS'])->assertOk()->assertJsonPath('data.active', null);
+        $result = $this->contend('kiosks', 'id', $this->kiosk, [[$this->w, substr($uri, strlen(self::BASE)), $first],
+            [$this->k, substr($uri, strlen(self::BASE)), $second]]);
+        sort($result);
+        self::assertSame([200, 409], $result);
+        $id = DB::table('assistance_requests')->sole()->id;
+        $lookup = ['action' => 'STATUS', 'request_id' => $id];
+        $this->send($this->login($this->other), $uri, $lookup)->assertForbidden();
+        $this->send($this->login($this->guardian), $uri, $lookup)->assertForbidden();
+        $this->send($this->w, $uri, $lookup, ['HTTP_X_CSRF_TOKEN' => 'invalid'])->assertStatus(419);
+        $this->send($this->w, $uri, $lookup)->assertOk()->assertJsonPath('data.exact.id', $id)
+            ->assertJsonPath('data.active', null)->assertHeader('Cache-Control', 'no-store, private');
+        $this->send($this->w, $uri, ['action' => 'STATUS', 'request_id' => (string) Str::uuid()])
+            ->assertOk()->assertJsonPath('data.exact', null)->assertJsonPath('data.active.id', $id);
+        $inbox = "kiosks/$this->kiosk/assistance";
+        $otherStaffSession = $this->login($this->kader);
+        self::assertSame([200, 200], $this->contend('kiosks', 'id', $this->kiosk, [
+            [$this->k, $inbox, ['request_id' => $id, 'action' => 'ACKNOWLEDGE']],
+            [$otherStaffSession, $inbox, ['request_id' => $id, 'action' => 'RESOLVE']],
+        ]));
+        $this->send($this->w, $uri, $lookup)->assertOk()->assertJsonPath('data.exact.status', 'RESOLVED');
+        $this->send($this->w, $uri, ['action' => 'STATUS'])->assertOk()->assertJsonPath('data.active', null);
+        self::assertSame(1, DB::table('assistance_requests')->count());
+        self::assertSame(3, DB::table('audit_logs')->where('resource_id', $id)->count());
+        $this->send($this->w, $uri, ['reason' => 'REQUEST_KADER', 'request_id' => (string) Str::uuid()])->assertOk();
+    }
+
+    public function test_assistance_without_routine_consent_and_atomic_audit_rollback(): void
+    {
+        $this->accept();
+        DB::table('consents')->where('visit_id', $this->visit)->where('purpose', 'SCREENING')->delete();
+        DB::table('kiosk_service_days')->where('kiosk_id', $this->kiosk)->update(['screening_enabled' => false]);
+        $fail = true;
+        DB::listen(static function ($query) use (&$fail): void {
+            if ($fail && str_starts_with($query->sql, 'insert into "audit_logs"')
+                && in_array('ASSISTANCE_REQUESTED', $query->bindings, true)) {
+                throw new \RuntimeException('Synthetic assistance audit failure');
+            }
+        });
+        $uri = $this->endpoint('assistance');
+        $id = (string) Str::uuid();
+        $body = ['reason' => 'REQUEST_KADER', 'request_id' => $id];
+        $this->send($this->w, $uri, $body)->assertStatus(503);
+        self::assertSame(0, DB::table('assistance_requests')->count());
+        self::assertSame(0, DB::table('audit_logs')->where('resource_id', $id)->count());
+        $fail = false;
+        $this->send($this->w, $uri, $body)->assertOk();
+        $this->send($this->k, $uri, $body)->assertStatus(409);
+        $this->send($this->w, $uri, $body)->assertOk();
+        self::assertSame('PENDING', DB::table('visits')->where('id', $this->visit)->value('status'));
+        self::assertSame(0, DB::table('ews_assessments')->count());
+        self::assertSame(1, DB::table('audit_logs')->where('resource_id', $id)->count());
+    }
+
+    public function test_assistance_lifecycle_lock_queue_in_both_orders(): void
+    {
+        $this->accept();
+        $uri = "kiosks/$this->kiosk/assistance";
+        $second = $this->login($this->kader);
+        foreach ([true, false] as $acknowledgeFirst) {
+            $id = (string) Str::uuid();
+            $this->send($this->w, $this->endpoint('assistance'), ['request_id' => $id, 'reason' => 'REQUEST_KADER'])->assertOk();
+            $acknowledge = ['request_id' => $id, 'action' => 'ACKNOWLEDGE'];
+            $resolve = ['request_id' => $id, 'action' => 'RESOLVE'];
+            $ordered = $acknowledgeFirst ? [$acknowledge, $resolve] : [$resolve, $acknowledge];
+            self::assertSame($acknowledgeFirst ? [200, 200] : [409, 200], $this->contend('kiosks', 'id', $this->kiosk, [
+                [$this->k, $uri, $ordered[0]], [$second, $uri, $ordered[1]],
+            ], verifyQueue: true));
+
+            $audits = fn (string $action) => DB::table('audit_logs')->where('resource_id', $id)->where('action', $action)->count();
+            self::assertSame(1, $audits('ASSISTANCE_ACKNOWLEDGED'));
+            self::assertSame((int) $acknowledgeFirst, $audits('ASSISTANCE_RESOLVED'));
+            if (!$acknowledgeFirst) {
+                $this->send($this->k, self::BASE.$uri, $resolve)->assertOk()->assertJsonPath('data.status', 'RESOLVED');
+            }
+            self::assertSame(1, $audits('ASSISTANCE_RESOLVED'));
+        }
+    }
+
     public function test_concurrent_initial_attempts_are_serialized(): void
     {
         $this->ready(true);
