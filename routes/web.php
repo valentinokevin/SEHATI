@@ -131,11 +131,11 @@ Route::prefix('api/v1')->middleware('auth')->group(function () {
     Route::post('visits/{visit}/assistance', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])->defaults('measurement_action', 'request')->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':visit,assistance');
     Route::get('visits/{visit}/review', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,readReview');
     Route::get('kiosks/{kiosk}/assistance', [App\Http\Controllers\Api\V1\MeasurementController::class, 'workflow'])->defaults('measurement_action', 'list')->middleware('role:KADER')->middleware(AuthorizeResource::class.':kiosk,assistance');
-    Route::get('slots', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER');
+    Route::get('slots', [App\Http\Controllers\Api\V1\AvailabilityController::class, 'slots'])->middleware('role:WARGA,KADER');
     Route::post('appointments', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER')->middleware(AuthorizeResource::class.':booking,book');
     Route::get('appointments/{appointment}/session', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,DOKTER')->middleware(AuthorizeResource::class.':appointment,session');
     Route::get('doctor/queue', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
-    Route::get('doctor/appointments', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER');
+    Route::get('doctor/appointments', [App\Http\Controllers\Api\V1\AvailabilityController::class, 'doctor'])->middleware('role:DOKTER');
     Route::post('doctor/visits/{visit}/reviews', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER')->middleware(AuthorizeResource::class.':visit,review');
     Route::post('doctor/visits/{visit}/prescriptions', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:DOKTER')->middleware(AuthorizeResource::class.':visit,prescribe');
     Route::get('visits/{visit}/sync', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');

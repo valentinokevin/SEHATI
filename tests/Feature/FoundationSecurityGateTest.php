@@ -156,7 +156,11 @@ final class FoundationSecurityGateTest extends TestCase
                 if ($r['history']) $res->assertRedirect('/warga/history/verify'); else $res->assertOk();
                 $this->privateResponse($res);
             } elseif ($r['resource']===null) {
-                if ($r['name']==='api.v1.patients.health-profile.show') {
+                if ($r['uri']==='api/v1/slots') {
+                    $this->jsonError($this->get($this->path($r)),422);
+                } elseif ($r['uri']==='api/v1/doctor/appointments') {
+                    $this->jsonError($this->get($this->path($r)),403);
+                } elseif ($r['name']==='api.v1.patients.health-profile.show') {
                     $res=$this->get($this->path($r));
                     $this->jsonError($res,403);
                     $res->assertJsonPath('code','REAUTH_REQUIRED');

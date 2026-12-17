@@ -16,4 +16,8 @@ class SlotSchedule {
         for($i=0;$i<6;$i++){ $end=$start->modify('+30 minutes'); $slots[]=['start_at'=>$start->format(DATE_ATOM),'end_at'=>$end->format(DATE_ATOM)]; $start=$end; }
         return $slots;
     }
+    public static function overlaps(int $start, int $end, int $otherStart, int $otherEnd): bool
+    {
+        return $otherStart < $end && $otherEnd > $start;
+    }
 }
