@@ -53,7 +53,12 @@ final class HealthProfileVersionTest extends PatientScenario
         self::assertFalse($latest->is_pregnant);
         self::assertNull($latest->allergies);
         self::assertTrue($latest->is_postpartum);
-        $logs = DB::table('audit_logs')->orderBy('id')->get();
+        [$history, $logs] = DB::table('audit_logs')->orderBy('id')->get()
+            ->partition(fn ($audit) => $audit->resource_type === 'history');
+        $reauth = $history->sole();
+        self::assertSame('HISTORY_REAUTH_CONFIRMED', $reauth->action);
+        self::assertSame($this->guardian->id, $reauth->actor_user_id);
+        $logs = $logs->values();
         foreach ([$first, $latest] as $i => $row) {
             $a = $logs[$i];
             self::assertSame($i ? 'HEALTH_PROFILE_REVISED' : 'HEALTH_PROFILE_CREATED', $a->action);
