@@ -11,3 +11,5 @@ body { background:var(--sehati-bg); color:#173c39; min-height:100vh; }
 html[data-sehati-session-page].sehati-session-suspended > body {
     display: none !important;
 }
+
+[data-screening-step] [hidden], [data-ews-screen] [hidden] { display: none !important; }

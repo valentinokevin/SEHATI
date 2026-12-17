@@ -94,8 +94,10 @@ final class Ingestion
                 'resource_id' => $row['id'], 'correlation_id' => $g->session->id,
                 'occurred_at' => now()->toIso8601String(), 'metadata' => '{"simulated":true}',
             ]);
-            if ($attempt) {
-                Attempts::result($g, $attempt);
+            if ($attempt && Attempts::result($g, $attempt)) {
+                \App\Services\EWS\Assessments::afterExhaustion($g);
+            } else {
+                \App\Services\EWS\Assessments::refresh($g);
             }
         }
         Guard::require($token->expires_at->gt(now()), 401);

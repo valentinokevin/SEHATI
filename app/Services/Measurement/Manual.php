@@ -56,6 +56,8 @@ final class Manual
         DB::table('audit_logs')->insert(['actor_type' => 'HUMAN', 'actor_user_id' => $actor, 'action' => 'MEASUREMENT_MANUAL_RECORDED',
             'resource_type' => 'measurement_group', 'resource_id' => $input['request_id'], 'correlation_id' => $graph->session->id,
             'occurred_at' => $stamp, 'metadata' => '{"reason":"SENSOR_EXHAUSTED","simulated":true}']);
+        \App\Services\EWS\Assessments::refresh($graph);
+
         return ['status' => 'accepted'];
     }
 }

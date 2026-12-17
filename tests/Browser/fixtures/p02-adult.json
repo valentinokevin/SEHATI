@@ -1,0 +1,12 @@
+{
+  "subject_ref": "P02_ADULT_BROWSER",
+  "fixture_id": "P02_ADULT_BROWSER_OK",
+  "identity": {
+    "synthetic_identity": "0000009000042012",
+    "name": "Warga Sintetis Uji EWS",
+    "birth_date": "1996-01-15",
+    "sex": "F"
+  },
+  "account_alias": "warga-browser-f42@example.test",
+  "patient_id": "9e82f182-c995-5e20-a9e2-ccaf8ac32100"
+}

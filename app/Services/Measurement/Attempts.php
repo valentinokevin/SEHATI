@@ -111,14 +111,16 @@ final class Attempts
         return $best;
     }
 
-    public static function result(Usage $graph, object $attempt): void
+    public static function result(Usage $graph, object $attempt): bool
     {
         $events = DB::table('measurements')->where('retry_attempt_id', $attempt->id)->get();
         if ($events->contains(fn ($event) => $event->quality === 'RETRY_REQUIRED')) {
-            self::finish($graph, $attempt, 'FAILED');
+            return self::finish($graph, $attempt, 'FAILED');
         } elseif ($events->count() === count(self::members($attempt->measurement_group))) {
             self::finish($graph, $attempt, 'SUCCEEDED');
         }
+
+        return false;
     }
 
     public static function reconcile(Usage $graph, string $id): void
@@ -126,7 +128,11 @@ final class Attempts
         $attempts = DB::table('measurement_retry_attempts')->where('visit_id', $graph->visit->id)->where('status', 'OPEN')
             ->where('id', $id)->where('deadline_at', '<=', now()->toIso8601String())->get();
         foreach ($attempts as $attempt) {
-            self::finish($graph, $attempt, 'TIMED_OUT');
+            if (self::finish($graph, $attempt, 'TIMED_OUT')) {
+                \App\Services\EWS\Assessments::afterExhaustion($graph);
+            } else {
+                \App\Services\EWS\Assessments::refresh($graph);
+            }
         }
     }
 
@@ -147,14 +153,14 @@ final class Attempts
         }
     }
 
-    private static function finish(Usage $graph, object $attempt, string $state): void
+    private static function finish(Usage $graph, object $attempt, string $state): bool
     {
         $stamp = now()->toIso8601String();
         Guard::require(DB::table('measurement_retry_attempts')->where('id', $attempt->id)->where('status', 'OPEN')
             ->update(['status' => $state, 'finished_at' => $stamp]) === 1, 409);
         self::audit($graph, $attempt->id, 'MEASUREMENT_ATTEMPT_'.$state);
         if ($state === 'SUCCEEDED' || $attempt->attempt_number + 1 < config('measurement_retry.max_attempts')) {
-            return;
+            return false;
         }
 
         foreach (self::members($attempt->measurement_group) as $parameter) {
@@ -166,6 +172,8 @@ final class Attempts
             DB::table('measurements')->insert($row + ['payload_hash' => hash('sha256', json_encode($row, JSON_THROW_ON_ERROR))]);
         }
         Assistance::escalate($graph, $attempt->id);
+
+        return true;
     }
 
     private static function audit(Usage $graph, string $id, string $action, ?int $actor = null): void

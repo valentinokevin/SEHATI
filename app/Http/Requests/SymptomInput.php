@@ -8,10 +8,11 @@ use App\Services\Patient\PatientServiceException as Guard;
 
 final class SymptomInput
 {
-    // F2-SYMPTOMS-v1 is a form vocabulary. No scoring or completeness rules.
+    // Keep overlapping answers verbatim for EWS conflict provenance. This parser does not resolve them.
     private const MAPS = [
         'symptoms' => ['cold_sweat', 'shortness_of_breath', 'acute_chest_pain',
-            'acute_radiating_chest_pain', 'acute_abdominal_pain'],
+            'acute_radiating_chest_pain', 'acute_abdominal_pain', 'unexplained_complaint',
+            'unaddressed_control', 'no_individual_oxygen_target_reported'],
         'danger_signs' => ['reported_danger_signs', 'unresponsive', 'severe_breathing_difficulty',
             'central_cyanosis', 'active_seizure', 'heavy_bleeding', 'acute_chest_pain',
             'acute_radiating_chest_pain', 'acute_abdominal_pain', 'cold_sweat', 'shortness_of_breath',

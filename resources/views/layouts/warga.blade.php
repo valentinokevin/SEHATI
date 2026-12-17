@@ -161,7 +161,7 @@
                 <div class="sehati-nav-popover">
                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                         <span class="small fw-bold text-secondary">Pindah Halaman Warga</span>
-                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        <form method="POST" action="{{ route('logout') }}" data-screening-logout class="m-0">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="min-height:auto; font-size:0.75rem;">Tutup Sesi Kios</button>
                         </form>

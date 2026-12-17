@@ -3,6 +3,7 @@
 @section('title', $screen['title'])
 
 @section('content')
+<form data-screening-step="identify" data-next="{{ route('warga.profile.confirm') }}">
 <div class="mx-auto w-100" style="max-width: 1020px;">
     {{-- Banner Header Mint --}}
     <div class="rounded-4 p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background-color: #E7F4F1; border: 1px solid #D5EAE5;">
@@ -30,7 +31,7 @@
                 </div>
                 <div>
                     <div class="text-uppercase fw-bold" style="font-size: 0.62rem; color: #647C79;">Jadwal Hari Ini</div>
-                    <div class="fw-bold small" style="color: #0B4F4A;">Kamis, 08 Oktober 2026</div>
+                    <div class="fw-bold small" style="color: #0B4F4A;">{{ now('Asia/Jakarta')->format('d/m/Y') }}</div>
                 </div>
             </div>
             <div class="d-none d-md-block">
@@ -44,52 +45,17 @@
         <div class="col-lg-7">
             <div class="bg-white rounded-4 p-4 h-100" style="border: 1px solid #E3ECEA; box-shadow: 0 4px 16px rgba(0,0,0,0.02);">
                 <h2 class="h4 fw-bold font-serif-sehati mb-1" style="color: #0B4F4A;">Identifikasi Warga</h2>
-                <p class="small mb-3" style="color: #5C726F; max-width: 260px;">Pilih metode atau ketikkan Nomor Induk Kependudukan</p>
+                <p class="small mb-3" style="color: #5C726F; max-width: 260px;">Gunakan kode serah terima dan verifikasi sintetis dari petugas.</p>
 
                 <div class="p-3 rounded-3 mb-3" style="background-color: #EEF7F5; border: 1px solid #D5EAE5;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #5C726F; letter-spacing: 0.04em;">Nomor Induk Kependudukan (16 Digit)</span>
-                        <span id="nikCounterBadge" class="badge rounded-pill px-2 py-1" style="background-color: #FFFFFF; color: #0D655D; font-size: 0.68rem;">16 / 16 Digit Terisi</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B4F4A" stroke-width="2">
-                                <rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="13" y1="10" x2="19" y2="10"/><line x1="13" y1="14" x2="17" y2="14"/>
-                            </svg>
-                            <span id="nikDisplay" class="fw-bold" style="font-size: clamp(1.15rem, 2.2vw, 1.55rem); color: #0B4F4A; letter-spacing: 0.05em;">
-                                3201 1458 0266 0003
-                            </span>
-                        </div>
-                    </div>
+                    <x-screening-input name="context_id" label="ID konteks dari petugas" />
+                    <x-screening-input name="handoff_token" label="Kode serah terima dari petugas" />
+                    <x-screening-input name="fixture_id" label="Kode verifikasi sintetis" />
+                    <label class="d-block mb-3"><input type="checkbox" name="accepted" value="yes" required> Saya menyetujui verifikasi identitas</label>
+                    <button type="submit" class="btn sehati-btn-primary">Verifikasi identitas</button>
                 </div>
-
-                {{-- Keypad Layar Sentuh --}}
-                <div class="mx-auto" style="max-width: 420px;">
-                    <div class="row g-2 text-center">
-                        @foreach([1,2,3,4,5,6,7,8,9] as $num)
-                            <div class="col-4">
-                                <button type="button" class="btn w-100 py-3 fw-bold fs-4 rounded-3 nik-key" data-digit="{{ $num }}" style="background-color: #E7F4F1; color: #0B4F4A; border: none;">
-                                    {{ $num }}
-                                </button>
-                            </div>
-                        @endforeach
-                        <div class="col-4">
-                            <button type="button" id="nikResetBtn" class="btn w-100 py-3 fw-semibold rounded-3" style="background-color: #EEF5F3; color: #3A5653; border: none; font-size: 0.9rem;">
-                                Reset
-                            </button>
-                        </div>
-                        <div class="col-4">
-                            <button type="button" class="btn w-100 py-3 fw-bold fs-4 rounded-3 nik-key" data-digit="0" style="background-color: #E7F4F1; color: #0B4F4A; border: none;">
-                                0
-                            </button>
-                        </div>
-                        <div class="col-4">
-                            <button type="button" id="nikBackspaceBtn" class="btn w-100 py-3 fw-bold fs-5 rounded-3" style="background-color: #E7F4F1; color: #0B4F4A; border: none;" aria-label="Hapus digit">
-                                &#9003;
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <a href="{{ route('warga.history.verify') }}">Autentikasi ulang sebelum menghubungkan sesi</a>
+                <p class="small text-secondary mt-2" role="status" aria-live="polite"></p>
             </div>
         </div>
 
@@ -99,116 +65,20 @@
                 <div>
                     <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
                         <span class="fw-bold text-uppercase font-serif-sehati" style="font-size: 0.72rem; color: #0D655D;">&bull; Kartu Warga Terverifikasi</span>
-                        <span id="statusDukcapilBadge" class="badge rounded-pill px-2 py-1" style="background-color: #E7F4F1; color: #0D655D; font-size: 0.7rem;">&#10003; BPJS Aktif</span>
+                        <span id="statusDukcapilBadge" class="badge rounded-pill px-2 py-1" style="background-color: #E7F4F1; color: #0D655D; font-size: 0.7rem;" data-identity-status>Menunggu verifikasi</span>
                     </div>
 
                     <div id="wargaFoundCard">
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="position-relative">
-                                <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white fs-4" style="width: 62px; height: 62px; background: linear-gradient(135deg, #0D655D, #2CA596);">
-                                    SA
-                                </div>
-                                <span class="position-absolute bottom-0 end-0 translate-middle-y rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 20px; height: 20px; background-color: #0D655D; font-size: 0.65rem; border: 2px solid #fff;">&#10003;</span>
-                            </div>
-                            <div>
-                                <h3 class="h5 fw-bold mb-0" style="color: #0B4F4A;">Siti Aminah</h3>
-                                <div class="small" style="color: #5C726F;">58 Tahun &bull; Perempuan</div>
-                                <div class="small" style="color: #5C726F;">Dusun Citarum RT 02 / RW 04</div>
-                            </div>
-                        </div>
-
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <div class="p-3 rounded-3 h-100" style="background-color: #EEF7F5;">
-                                    <div class="text-muted" style="font-size: 0.72rem;">Riwayat Terakhir</div>
-                                    <div class="fw-bold small text-dark">19 Sep 2024</div>
-                                    <div style="color: #0D655D; font-size: 0.72rem;">Tekanan Darah: 125/82</div>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="p-3 rounded-3 h-100" style="background-color: #EEF7F5;">
-                                    <div class="text-muted" style="font-size: 0.72rem;">Status Kader</div>
-                                    <div class="fw-bold small text-dark">Kelompok Dewasa</div>
-                                    <div style="color: #0D655D; font-size: 0.72rem;">Pemantauan Rutin</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <div class="text-uppercase fw-bold mb-2" style="font-size: 0.68rem; color: #647C79;">Catatan Medis</div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #FDECEA; color: #B42318; font-size: 0.72rem;">&#9888; Alergi: Penisilin</span>
-                                <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #E7F4F1; color: #0D655D; font-size: 0.72rem;">Rutin Amlodipine 5mg</span>
-                            </div>
+                        <div class="p-3 rounded-3 mb-3" style="background-color: #EEF7F5;">
+                            <h3 data-identity-name class="h5 fw-bold" style="color: #0B4F4A;">Profil belum diverifikasi</h3>
+                            <p data-identity-details class="small text-secondary mb-0"></p>
                         </div>
                     </div>
-
-                    <div id="wargaIncompleteHint" class="alert alert-light border small d-none">
-                        Lengkapi <strong>16 digit NIK</strong> untuk menarik profil dari database SEHATI &amp; Dukcapil.
-                    </div>
+                    <button type="button" data-confirm-profile hidden class="btn sehati-btn-primary w-100 py-3">Konfirmasi dan lanjutkan</button>
                 </div>
-
-                <a id="lanjutProfilBtn" href="{{ route('warga.profile.confirm') }}" class="btn sehati-btn-primary w-100 py-3">
-                    Lanjut ke Konfirmasi Profil
-                </a>
             </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    let nikValue = '3201145802660003';
-    const nikDisplay = document.getElementById('nikDisplay');
-    const nikCounterBadge = document.getElementById('nikCounterBadge');
-    const wargaFoundCard = document.getElementById('wargaFoundCard');
-    const wargaIncompleteHint = document.getElementById('wargaIncompleteHint');
-    const statusBadge = document.getElementById('statusDukcapilBadge');
-    const lanjutBtn = document.getElementById('lanjutProfilBtn');
-
-    function renderNik() {
-        nikDisplay.textContent = nikValue.replace(/(.{4})/g, '$1 ').trim() || '---- ---- ---- ----';
-        nikCounterBadge.textContent = `${nikValue.length} / 16 Digit Terisi`;
-
-        if (nikValue.length === 16) {
-            wargaFoundCard.classList.remove('d-none');
-            wargaIncompleteHint.classList.add('d-none');
-            statusBadge.textContent = '✓ BPJS Aktif';
-            statusBadge.style.backgroundColor = '#E7F4F1';
-            statusBadge.style.color = '#0D655D';
-            lanjutBtn.classList.remove('disabled');
-        } else {
-            wargaFoundCard.classList.add('d-none');
-            wargaIncompleteHint.classList.remove('d-none');
-            statusBadge.textContent = 'Menunggu 16 Digit';
-            statusBadge.style.backgroundColor = '#FFF4E5';
-            statusBadge.style.color = '#B54708';
-            lanjutBtn.classList.add('disabled');
-        }
-    }
-
-    document.querySelectorAll('.nik-key').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (nikValue.length < 16) {
-                nikValue += btn.dataset.digit;
-                renderNik();
-            }
-        });
-    });
-
-    document.getElementById('nikResetBtn').addEventListener('click', () => {
-        nikValue = '';
-        renderNik();
-    });
-
-    document.getElementById('nikBackspaceBtn').addEventListener('click', () => {
-        nikValue = nikValue.slice(0, -1);
-        renderNik();
-    });
-
-    renderNik();
-});
-</script>
-@endpush
+</form>
 @endsection

@@ -48,7 +48,9 @@ final class MeasurementTest extends MeasurementScenario
         self::assertSame('210.0000', DB::table('measurements')->where('parameter', 'systolic')->value('value'));
         self::assertSame('IN_PROGRESS', DB::table('visits')->value('status'));
         self::assertNull(DB::table('kiosk_sessions')->where('id', $this->id)->value('closed_at'));
-        foreach (['ews_assessments','assistance_requests','appointments','synchronization_records'] as $table) {
+        self::assertSame('RED', DB::table('ews_assessments')->where('visit_id', $this->visit)
+            ->orderByDesc('revision')->value('level'));
+        foreach (['assistance_requests','appointments','synchronization_records'] as $table) {
             self::assertSame(0, DB::table($table)->count());
         }
     }

@@ -348,8 +348,13 @@ final class ScreeningTest extends ScreeningScenario
         self::assertNotEmpty($audit);
         foreach ($audit as $row) {
             self::assertSame(['simulated' => true], json_decode($row->metadata, true));
-            self::assertSame($this->guardian->id, $row->actor_user_id);
-            self::assertSame('HUMAN', $row->actor_type);
+            if ($row->action === 'EWS_ASSESSMENT_RECORDED') {
+                self::assertNull($row->actor_user_id);
+                self::assertSame('SYSTEM', $row->actor_type);
+            } else {
+                self::assertSame($this->guardian->id, $row->actor_user_id);
+                self::assertSame('HUMAN', $row->actor_type);
+            }
         }
         $this->send($this->w, self::BASE.'screening/context')->assertJsonMissingPath('data.decision_ref');
     }

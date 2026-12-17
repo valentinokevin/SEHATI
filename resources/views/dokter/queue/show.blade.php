@@ -7,6 +7,9 @@
 @section('title', $screen['title'])
 
 @section('content')
+@if(is_string(request('visit')) && \Illuminate\Support\Str::isUuid(request('visit')))
+    <x-ews-result-panel :visit="request('visit')" />
+@endif
 
 @include('dokter.partials.dashboard-styles')
 @include('dokter.partials.detail-styles')

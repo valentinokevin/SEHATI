@@ -15,6 +15,18 @@ final readonly class Usage
     private function __construct(public object $session, public object $source, public object $patient,
         public IdentityProof $proof, public ?object $visit, public ?object $decision, public ?object $day) {}
 
+    /** Attach rows written by the acceptance operation under the current graph locks. */
+    public function accepted(string $visit, string $consent): self
+    {
+        Guard::require(DB::transactionLevel() > 0 && $this->visit === null && $this->decision === null, 503);
+        $row = DB::table('visits')->where('id', $visit)->where('patient_profile_id', $this->patient->id)->first();
+        $decision = DB::table('consents')->where('id', $consent)->where('visit_id', $visit)
+            ->where('kiosk_session_id', $this->session->id)->first();
+        Guard::require($row && $decision, 503);
+
+        return new self($this->session, $this->source, $this->patient, $this->proof, $row, $decision, $this->day);
+    }
+
     public function transferred(): bool
     {
         return $this->session->id !== $this->source->id;
@@ -36,6 +48,19 @@ final readonly class Usage
         Guard::require(DB::table('audit_logs')->where('correlation_id', $id)->where('action', 'VISIT_STARTED')
             ->where('actor_type', 'HUMAN')->where('actor_user_id', $graph->patient->user_id)
             ->where('resource_type', 'visit')->where('resource_id', $visit)->where('occurred_at', $graph->visit->started_at)->exists(), 403);
+
+        return $graph;
+    }
+
+    /** Read an accepted early Visit without granting measurement authority. */
+    public static function assessment(string $id, string $visit, int $reader): self
+    {
+        Guard::require(DB::transactionLevel() > 0, 503);
+        if (DB::table('visits')->where('id', $visit)->value('status') === 'IN_PROGRESS') {
+            return self::measurement($id, $visit, $reader);
+        }
+        $graph = self::graph(null, 'assessment', $id, $visit, $reader);
+        Guard::require($graph->visit?->status === 'PENDING' && $graph->decision && !$graph->visit->started_at, 403);
 
         return $graph;
     }
