@@ -25,10 +25,13 @@ final class Assistance
         $row = ['id' => $id, 'kiosk_id' => $visit->kiosk_id, 'kiosk_session_id' => $context,
             'visit_id' => $visit->id, 'requested_by_user_id' => $actor, 'reason' => $reason];
         $hash = hash('sha256', json_encode($row + ['attempt' => $attempt], JSON_THROW_ON_ERROR));
-        $old = DB::table('assistance_requests')->where('id', $id)->where('visit_id', $visit->id)->first();
+        $old = DB::table('assistance_requests')->where('id', $id)->first();
         if ($old) {
             Guard::require(hash_equals($old->payload_hash, $hash), 409);
             return self::view($old);
+        }
+        if ($reason === 'REQUEST_KADER') {
+            Guard::require(self::active($visit->id, $context) === null, 409);
         }
         $stamp = now()->toIso8601String();
         DB::table('assistance_requests')->insert($row + ['payload_hash' => $hash, 'requested_at' => $stamp,
@@ -37,10 +40,28 @@ final class Assistance
         return self::view((object) ($row + ['status' => 'REQUESTED', 'requested_at' => $stamp]));
     }
 
+    private static function active(string $visit, string $context): ?object
+    {
+        return DB::table('assistance_requests')->where('visit_id', $visit)->where('kiosk_session_id', $context)
+            ->where('reason', 'REQUEST_KADER')->whereIn('status', ['REQUESTED', 'ACKNOWLEDGED'])
+            ->orderBy('requested_at')->orderBy('id')->first();
+    }
+
+    public static function status(string $visit, string $context, ?string $id): array
+    {
+        $exact = $id === null ? null : DB::table('assistance_requests')->where('id', $id)
+            ->where('visit_id', $visit)->where('kiosk_session_id', $context)->where('reason', 'REQUEST_KADER')->first();
+        $active = self::active($visit, $context);
+
+        return ['exact' => $exact ? self::view($exact) : null,
+            'active' => $active && $active->id !== $exact?->id ? self::view($active) : null];
+    }
+
     public static function view(object $row): array
     {
         return ['id' => $row->id, 'visit_id' => $row->visit_id, 'reason' => $row->reason,
-            'status' => $row->status, 'requested_at' => gmdate('c', strtotime($row->requested_at))];
+            'status' => $row->status, 'acknowledged_at' => $row->acknowledged_at ?? null,
+            'resolved_at' => $row->resolved_at ?? null, 'requested_at' => gmdate('c', strtotime($row->requested_at))];
     }
 
     public static function transition(int $kiosk, string $id, int $actor, string $action): array
@@ -61,6 +82,7 @@ final class Assistance
         }
         DB::table('assistance_requests')->where('id', $id)->update($fields);
         self::audit($id, $row->kiosk_session_id, $next, $actor);
+        $row->{$prefix.'_at'} = $stamp;
         $row->status = $next;
         return self::view($row);
     }

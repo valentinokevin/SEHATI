@@ -200,7 +200,11 @@
     </header>
 
     <main class="container-fluid px-3 px-md-5 pt-4 flex-grow-1 d-flex flex-column justify-content-start sehati-warga-main">
-        @yield('content')
+        <aside class="container py-2 small">
+    <a href="{{ route('warga.emergency.help') }}">Bantuan kios</a>
+    <span class="ms-2">Untuk bantuan segera, hubungi langsung petugas kios.</span>
+</aside>
+@yield('content')
     </main>
 
     <footer class="sehati-kiosk-footer">

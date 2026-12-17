@@ -13,6 +13,14 @@ final class MeasurementAction
     public static function parse(Request $request, string $action): array
     {
         $data = StrictHealthJson::parse($request->getContent(), (string) $request->header('Content-Type'), $request->query->count() > 0);
+        if ($action === 'request' && array_key_exists('action', $data)) {
+            Guard::require($data['action'] === 'STATUS' && !array_diff(array_keys($data), ['action', 'request_id']));
+            if (array_key_exists('request_id', $data)) {
+                Guard::require(is_string($data['request_id']) && Str::isUuid($data['request_id'])
+                    && strtolower($data['request_id']) === $data['request_id']);
+            }
+            return $data;
+        }
         $keys = match ($action) {
             'open' => ['request_id','device_id','group'],
             'manual' => ['request_id','group','reason','values'],

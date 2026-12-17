@@ -52,6 +52,11 @@ final class Workflow
                 $result = Manual::record($graph, $actor->id, $input);
             }
         } else {
+            $receipt = null;
+            if ($operation === 'request' && $actor->role === Role::WARGA) {
+                $locator = Ingestion::context($visit);
+                $receipt = Binding::lock($locator);
+            }
             $kiosk = $visit ? $resource->kiosk_id : $resource->id;
             Guard::require(DB::table('kiosks')->where('id', $kiosk)->lockForUpdate()->first() !== null, 403);
             Guard::require(DB::table('users')->where('id', $actor->id)->lock('for no key update')->value('role') === $actor->role->value, 403);
@@ -67,8 +72,12 @@ final class Workflow
                 if ($actor->role === Role::WARGA) {
                     Guard::require(DB::table('patient_profiles')->where('id', $v->patient_profile_id)->sharedLock()
                         ->value('user_id') === $actor->id, 403);
+                    Binding::assistance($request, $context, $receipt);
+
                 }
-                $result = Assistance::create($input['request_id'], $v, $context->id, $actor->id, 'REQUEST_KADER');
+                $result = ($input['action'] ?? null) === 'STATUS'
+                    ? Assistance::status($v->id, $context->id, $input['request_id'] ?? null)
+                    : Assistance::create($input['request_id'], $v, $context->id, $actor->id, 'REQUEST_KADER');
             } elseif ($operation === 'transition') {
                 Guard::require($actor->role === Role::KADER, 403);
                 $result = Assistance::transition($kiosk, $input['request_id'], $actor->id, $input['action']);
