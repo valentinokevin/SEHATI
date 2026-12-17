@@ -761,7 +761,103 @@ class UiScenario(Scenario):
         assert self.api('doctor',f'appointments/{locator}/session')['status'] == 'COMPLETED'
         self.capture('completed')
 
+    def doctor_workflow(self):
+        self.login('staff')
+        context = self.existing()
+        red = self.accept(context, {**NORMAL, 'danger_signs':{**NORMAL['danger_signs'], 'unresponsive':True}}, True)['visit_id']
+        def fixture(action, visit):
+            return json.loads(subprocess.check_output(['php','tests/Browser/environment.php',action,visit],cwd=self.root,env=self.env))
+        yellow = fixture('doctor-fixture',red)['yellow']
+        pre_red = fixture('doctor-report',red)
+        pre_yellow = fixture('doctor-report',yellow)
+        assert pre_red['level'] == 'RED' and pre_yellow['level'] == 'YELLOW'
+
+        self.go('doctor','/login')
+        self.click('doctor','button',{'email':'workflow-doctor@example.test','password':self.setup['password']},'form[action$="/login"]')
+        self.until('doctor','location.pathname === "/dokter/dashboard"','P05/P07 doctor login and dashboard')
+        self.until('doctor','document.querySelector("[data-queue-list] article")?.textContent.includes("RED")','P07 RED priority on dashboard')
+        self.click('doctor','a[href$="/dokter/queue/index"]')
+        self.until('doctor','location.pathname === "/dokter/queue/index" && document.querySelectorAll("[data-queue-list] article").length === 2',
+                   'assigned doctor queue')
+        self.click('doctor','[data-queue-list] article:nth-child(2) a')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("EWS otomatis · YELLOW")','P05 YELLOW detail')
+        self.click('doctor','[data-doctor-links] a[href*="/dokter/review/edit"]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=START]")?.disabled === false','P05 manual review ready')
+        self.click('doctor','[data-doctor-form] [value=START]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=FINALIZE]")?.disabled === false','P05 review started')
+        self.click('doctor','[value=FINALIZE]',{'assessment':'Synthetic clinician assessment','instructions':'Synthetic patient instructions',
+                   'follow_up':'Synthetic follow-up','disposition':'DIRECT_ASSESSMENT'},'[data-doctor-form]')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("COMPLETED")','P05 finalized review')
+        self.click('doctor','[data-doctor-links] a[href*="/dokter/prescription/edit"]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=DRAFT]")?.disabled === false','P05 manual prescription form')
+        self.click('doctor','[value=DRAFT]',{'medication_name':'Synthetic item','dosage_text':'Synthetic dose','frequency_text':'Synthetic frequency'},
+                   '[data-doctor-form]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=ISSUE]")?.disabled === false','P05 persisted prescription draft')
+        correction = self.tag == 'F6-RX-CORRECTION'
+        if correction:
+            self.click('doctor','[data-doctor-links] a[href*="/dokter/review/edit"]')
+            self.until('doctor','document.querySelector("[data-doctor-form] [value=CORRECT]")?.disabled === false && '
+                       'document.querySelector("[data-doctor-form] [value=COMPLETE_VISIT]").disabled','draft blocks completion')
+            self.click('doctor','[value=CORRECT]',{'assessment':'Synthetic clinician revision','instructions':'Synthetic revised instructions',
+                       'follow_up':'Synthetic follow-up','disposition':'DIRECT_ASSESSMENT','revision_reason':'Synthetic clarification'},
+                       '[data-doctor-form]')
+            self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("Synthetic revised instructions")',
+                       'rendered review correction')
+            self.click('doctor','[data-doctor-links] a[href*="/dokter/prescription/edit"]')
+            self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("Draf merujuk") && '
+                       'document.querySelector("[data-doctor-form] [value=ISSUE]").disabled && '
+                       '!document.querySelector("[data-doctor-form] [value=CANCEL]").disabled','stale draft cannot be issued')
+            self.click('doctor','[value=CANCEL]',{'reason':'Synthetic stale draft cancellation'},'[data-doctor-form]')
+            self.until('doctor','document.querySelector("[data-doctor-form] [value=DRAFT]")?.disabled === false',
+                       'cancel stale draft with its linked review')
+            self.click('doctor','[value=DRAFT]',{'medication_name':'Synthetic replacement item','dosage_text':'Synthetic dose',
+                       'frequency_text':'Synthetic frequency'},'[data-doctor-form]')
+            self.until('doctor','document.querySelector("[data-doctor-form] [value=ISSUE]")?.disabled === false',
+                       'replacement draft on current finalized review')
+        self.click('doctor','[value=ISSUE]',{'confirmed':True},'[data-doctor-form]')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("ISSUED")','P05 explicit issuance')
+        self.click('doctor','[data-doctor-links] a[href*="/dokter/review/edit"]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=COMPLETE_VISIT]")?.disabled === false','P05 completion eligible')
+        self.click('doctor','[data-doctor-form] [value=COMPLETE_VISIT]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=COMPLETE_VISIT]")?.disabled === true','P05 authoritative completion')
+        self.go('citizen','/warga/review/instructions?visit='+yellow)
+        instruction = 'Synthetic revised instructions' if correction else 'Synthetic patient instructions'
+        item = 'Synthetic replacement item' if correction else 'Synthetic item'
+        self.until('citizen','document.querySelector("[data-doctor-content]").textContent.includes(' + json.dumps(instruction) + ') && '
+                   'document.querySelector("[data-doctor-content]").textContent.includes(' + json.dumps(item) + ')',
+                   'authorized Warga display of current issued prescription')
+        self.capture('issued-simulation')
+        after_yellow = fixture('doctor-report',yellow)
+        assert after_yellow['reviews'] == (['IN_REVIEW','COMPLETED','COMPLETED'] if correction else ['IN_REVIEW','COMPLETED'])
+        assert sorted(after_yellow['prescriptions']) == (['CANCELLED','ISSUED'] if correction else ['ISSUED'])
+        assert after_yellow['status'] == 'COMPLETED' and after_yellow['ews_hash'] == pre_yellow['ews_hash']
+        if correction:
+            return
+
+        self.go('doctor','/dokter/queue/index')
+        self.until('doctor','document.querySelector("[data-queue-list] article")?.textContent.includes("RED")','P07 RED remains first')
+        self.click('doctor','[data-queue-list] article:first-child a')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("EWS otomatis · RED")','P07 assigned RED detail')
+        self.click('doctor','[data-doctor-links] a[href*="/dokter/referral/edit"]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=RECORD]")?.disabled === false','P07 referral form')
+        self.click('doctor','[value=RECORD]',{'facility_name':'Synthetic facility','reason':'Synthetic referral decision'},'[data-doctor-form]')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("RECORDED")','P07 recorded simulated referral')
+        self.click('doctor','[data-doctor-links] a[href*="/dokter/review/edit"]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=START]")?.disabled === false','P07 review ready')
+        self.click('doctor','[data-doctor-form] [value=START]')
+        self.until('doctor','document.querySelector("[data-doctor-form] [value=FINALIZE]")?.disabled === false','P07 started review')
+        self.click('doctor','[value=FINALIZE]',{'assessment':'Synthetic RED assessment','instructions':'Synthetic RED instructions',
+                   'follow_up':'Synthetic RED follow-up','disposition':'REFERRAL'},'[data-doctor-form]')
+        self.until('doctor','document.querySelector("[data-doctor-content]").textContent.includes("COMPLETED")','P07 finalized review')
+        after_red = fixture('doctor-report',red)
+        assert after_red['reviews'] == ['IN_REVIEW','COMPLETED'] and after_red['referrals'] == ['RECORDED']
+        assert after_red['prescriptions'] == [] and after_red['ews_hash'] == pre_red['ews_hash']
+
     def run(self):
+        if self.tag in ('F6-P05-P07','F6-RX-CORRECTION'):
+            self.doctor_workflow()
+            print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+            return
         if self.tag == 'P04-P06':
             self.booking_telemedicine()
             print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)

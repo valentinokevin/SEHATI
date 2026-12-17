@@ -50,7 +50,7 @@ final class Lifecycle
     {
         $open = DB::table('kiosk_sessions')->where('kiosk_id', $row->kiosk_id)->whereNull('closed_at')->first();
         return [
-            'appointment_id' => $row->id, 'status' => $row->status->value,
+            'appointment_id' => $row->id, 'visit_id' => $row->visit_id, 'status' => $row->status->value,
             'start_at' => $row->start_at->setTimezone('Asia/Jakarta')->format(DATE_ATOM),
             'end_at' => $row->end_at->setTimezone('Asia/Jakarta')->format(DATE_ATOM), 'simulated' => true,
             'patient_can_cancel' => $row->status === AppointmentStatus::BOOKED && now() <= $row->start_at->subMinutes(30),

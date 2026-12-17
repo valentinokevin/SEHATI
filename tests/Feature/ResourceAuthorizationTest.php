@@ -217,6 +217,8 @@ final class ResourceAuthorizationTest extends TestCase
             $response = $this->getJson('/api/v1/visits/'.$this->v->id.'/'.$suffix);
             if (in_array($suffix, ['measurements','validation','ews'], true)) {
                 $response->assertUnauthorized()->assertJsonMissingPath('data');
+            } elseif ($suffix === 'review') {
+                $response->assertForbidden()->assertJsonMissingPath('data');
             } else {
                 $response->assertStatus(501)->assertJsonPath('implemented',false);
             }
@@ -248,13 +250,13 @@ final class ResourceAuthorizationTest extends TestCase
     {
         $r=$this->review($this->v,$this->d); $otherR=$this->review($this->otherV,$this->otherD);
         $a=$this->appointment(); $this->login($this->d);
-        $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/reviews')->assertStatus(501);
+        $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/reviews')->assertUnprocessable();
         $this->postJson('/api/v1/doctor/visits/'.$this->otherV->id.'/reviews')->assertForbidden();
-        $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions',['review_id'=>$r->id])->assertStatus(501);
+        $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions',['review_id'=>$r->id])->assertUnprocessable();
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions',['review_id'=>$otherR->id])->assertForbidden();
         $this->getJson('/api/v1/appointments/'.$a->id.'/session')->assertOk()->assertJsonPath('data.appointment_id',$a->id);
         $this->getJson('/api/v1/appointments/'.Str::uuid().'/session')->assertForbidden();
-        $this->getJson('/api/v1/doctor/queue')->assertStatus(501);
+        $this->getJson('/api/v1/doctor/queue')->assertOk()->assertJsonPath('data.total',0);
         $this->assertSame(0,DB::table('prescriptions')->count());
     }
     public function test_guest_and_undefined_abilities_are_denied(): void

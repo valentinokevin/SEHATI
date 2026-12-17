@@ -4,6 +4,7 @@ import { contextChanged } from './context.js';
 export function installConsultation(root, win = window) {
     const status = root.querySelector('[data-consultation-status]');
     const controls = [...root.querySelectorAll('[data-consultation-action]')];
+    const instructions = root.querySelector('[data-consultation-instructions]');
     const notes = root.querySelector('[data-consultation-notes]');
     const appointment = root.dataset.appointment;
     const path = '/api/v1/appointments/' + encodeURIComponent(appointment) + '/session';
@@ -17,11 +18,16 @@ export function installConsultation(root, win = window) {
         for (const button of controls) button.disabled = true;
         if (notes) notes.value = '';
         delete status.dataset.state;
+        if (instructions) instructions.hidden = true;
         delete status.dataset.lastAction;
         status.textContent = 'Status reservasi belum tersedia.';
     }
     function render(row) {
         status.dataset.state = row.status;
+        if (instructions && row.status === 'COMPLETED') {
+            instructions.href = '/warga/review/instructions?visit=' + encodeURIComponent(row.visit_id);
+            instructions.hidden = false;
+        }
         status.textContent = row.status + ' · ' + row.start_at.slice(11,16) + '–' + row.end_at.slice(11,16) + ' WIB';
         for (const button of controls) {
             button.disabled = !({
