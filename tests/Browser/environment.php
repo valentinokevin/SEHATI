@@ -20,7 +20,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $db = SeedSafety::testing();
 $action = $argv[1] ?? null;
-$remaining = $action === 'report' ? 20 : 0;
+$remaining = in_array($action, ['report', 'availability'], true) ? 20 : 0;
 while ($db->selectOne('SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()')->n !== 0) {
     if ($remaining-- <= 0) throw new RuntimeException('Test database already in use.');
     usleep(25000);
@@ -63,6 +63,35 @@ if ($action === 'seed') {
     }
     exit;
 }
+if ($action === 'availability' && is_file($fixtureFile)) {
+    $state = json_decode(file_get_contents($fixtureFile), true, 4, JSON_THROW_ON_ERROR);
+    $visit = $db->table('visits')->where('id', $argv[2] ?? '')->where('kiosk_id', $state['kiosk'])->first();
+    if (!$visit || $visit->doctor_user_id !== null) exit(1);
+    $db->transaction(function () use ($db, $state, $visit) {
+        $doctor = App\Models\User::factory()->create(['role'=>'DOKTER','email'=>'availability-doctor@example.test','password'=>$state['password']]);
+        $other = App\Models\User::factory()->create(['role'=>'DOKTER','email'=>'availability-other@example.test','password'=>$state['password']]);
+        foreach ([$doctor, $other] as $account) {
+            Database\Factories\DoctorProfileFactory::new()->create(['user_id'=>$account->id]);
+        }
+        $db->table('visits')->where('id',$visit->id)->update(['doctor_user_id'=>$doctor->id]);
+        foreach (['2026-12-14', '2026-12-15', '2026-12-16'] as $date) {
+            $db->table('kiosk_service_days')->updateOrInsert(['kiosk_id'=>$visit->kiosk_id,'service_date'=>$date], ['consultation_enabled'=>true]);
+            foreach ((new App\Services\Appointment\SlotSchedule())->candidates($date) as $index => $interval) {
+                $own = $db->table('doctor_availability_slots')->insertGetId($interval + [
+                    'doctor_user_id'=>$doctor->id,'is_available'=>!($date === '2026-12-16' && $index === 2)]);
+                if ($date !== '2026-12-16' || $index > 1) continue;
+                $provider = $index === 0 ? $doctor : $other;
+                $slot = $index === 0 ? $own : $db->table('doctor_availability_slots')->insertGetId($interval + [
+                    'doctor_user_id'=>$other->id,'is_available'=>true]);
+                $db->table('appointments')->insert($interval + ['id'=>(string) Illuminate\Support\Str::uuid(),
+                    'visit_id'=>$visit->id,'patient_profile_id'=>$visit->patient_profile_id,'kiosk_id'=>$visit->kiosk_id,
+                    'doctor_user_id'=>$provider->id,'availability_slot_id'=>$slot,'service_date'=>$date,
+                    'booked_by_user_id'=>$state['citizen'],'booked_at'=>'2026-12-14T08:30:00+07:00']);
+            }
+        }
+    });
+    exit;
+}
 if ($action === 'timeout' && str_starts_with(basename($root), 'sehati-f42-browser-') && is_file($fixtureFile)) {
     $clockFile = $root.'/browser-clock';
     $offset = is_file($clockFile) ? (int) file_get_contents($clockFile) : 0;
@@ -95,12 +124,12 @@ $state = json_decode(file_get_contents($fixtureFile), true, 4, JSON_THROW_ON_ERR
 $db->transaction(function () use ($db, $state, $tables) {
     if ($db->table('kiosks')->pluck('id')->all() !== [$state['kiosk']]
         || $db->table('users')->whereNotIn('email',['kader@example.test','warga@example.test','warga-p02@example.test',
-            'warga-browser-f42@example.test'])->exists()
+            'warga-browser-f42@example.test','availability-doctor@example.test','availability-other@example.test'])->exists()
         || $db->table('visits')->where('kiosk_id','<>',$state['kiosk'])->exists()) {
         throw new RuntimeException('Browser fixture ownership mismatch.');
     }
     $owned = ['ews_findings','ews_assessments','assistance_requests','measurements','measurement_retry_attempts','visit_symptoms',
-        'identity_verifications','consents','audit_logs','kiosk_sessions','visits','patient_health_profiles','patient_profiles',
+        'identity_verifications','consents','audit_logs','kiosk_sessions','appointments','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
         'personal_access_tokens','devices','kader_assignments','kiosk_service_days','kiosks','sessions','cache','cache_locks','users'];
     foreach ($tables as $table) {
         if (!in_array($table->tablename,$owned,true) && $db->table($table->tablename)->exists()) {

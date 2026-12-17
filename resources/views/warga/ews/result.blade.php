@@ -187,7 +187,7 @@
         <button type="button" disabled class="btn sehati-btn-soft">Status penyimpanan belum tersedia</button>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="button" disabled class="btn sehati-btn-soft">Konsultasi belum tersedia</button>
+            <a class="btn sehati-btn-soft" href="{{ route('warga.telemedicine.choose') }}">Lihat jadwal konsultasi</a>
             <button type="button" disabled class="btn sehati-btn-soft">Peninjauan belum tersedia</button>
         </div>
     </div>

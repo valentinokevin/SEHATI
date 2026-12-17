@@ -640,7 +640,74 @@ class UiScenario(Scenario):
         self.until('citizen','location.pathname === "/warga/login"','logout navigation')
         self.api('citizen','screening/context',status=401)
 
+    def availability(self):
+        self.login('staff')
+        context = self.existing()
+        visit = self.accept(context, NORMAL, False)['visit_id']
+        subprocess.run(['php','tests/Browser/environment.php','availability',visit],cwd=self.root,env=self.env,check=True)
+        self.go('citizen','/warga/telemedicine/choose')
+        self.until('citizen','document.querySelector("[data-availability-status]").textContent.includes("6 slot")'
+                   ' && !document.querySelector("[data-availability-occupied]").hidden','W23 authoritative availability and occupancy')
+        self.click('citizen','[data-availability-link]')
+        count = lambda n: f'document.querySelectorAll("[data-availability-slot]").length === {n}'
+        self.until('citizen',count(6),'W24 six slots')
+        self.capture('six-slots')
+
+        def date(actor, day):
+            assert self.js(actor, """
+                const field = document.querySelector('[data-availability-date]');
+                if (!field.getClientRects().length || field.disabled) return false;
+                field.value = day;
+                field.dispatchEvent(new Event('change', {bubbles:true}));
+                return true;
+            """,day=day) is True
+
+        self.click('citizen','[data-availability-day="2026-12-15"]')
+        self.until('citizen',count(6) + ' && document.querySelector("[data-availability-status]").textContent.includes("2026-12-15")',
+                   'future date has six slots while kiosk remains occupied')
+        expected = self.api('citizen',f'slots?visit_id={visit}&date=2026-12-15')
+        visible = self.js('citizen','return [...document.querySelectorAll("[data-availability-slot]")].map(n=>Number(n.dataset.availabilitySlot));')
+        assert expected['kiosk_occupied'] and visible == [row['slot_id'] for row in expected['slots']]
+        self.click('citizen','[data-availability-slot]')
+        self.until('citizen','document.querySelector("[data-availability-selection]").textContent.includes("13:00")'
+                   ' && document.querySelector("#confirmScheduleBtn").disabled','rendered selection and disabled booking')
+        date('citizen','2026-12-16')
+        self.until('citizen',count(3) + ' && document.querySelector("[data-availability-selection]").textContent.includes("Belum")',
+                   'booked and disabled slots excluded and selection cleared')
+        self.capture('filtered-slots')
+        assert self.js('citizen',"""
+            window.originalAvailabilityFetch = window.fetch;
+            window.fetch = (url, options) => String(url).includes('/api/v1/slots?') ?
+                Promise.reject(new TypeError('Interrupted read')) : window.originalAvailabilityFetch(url, options);
+            return true;
+        """)
+        date('citizen','2026-12-17')
+        self.until('citizen',count(0) + ' && document.querySelector("[data-availability-status]").textContent.includes("tidak dapat")',
+                   'failed availability read clears slots')
+        self.js('citizen','window.fetch=window.originalAvailabilityFetch; return true;')
+        date('citizen','2026-12-15')
+        self.until('citizen',count(6),'successful refresh')
+        self.click('citizen','[data-screening-logout] button')
+        self.until('citizen','location.pathname === "/warga/login"','logout clears Visit availability')
+
+        self.go('doctor','/login')
+        self.click('doctor','button',{'email':'availability-doctor@example.test','password':self.setup['password']},'form[action$="/login"]')
+        self.until('doctor','location.pathname !== "/login"','doctor login form')
+        self.go('doctor','/dokter/appointment/index')
+        date('doctor','2026-12-16')
+        self.until('doctor','document.querySelectorAll(".appointment-slot").length === 6'
+                   ' && document.querySelectorAll(".reservation-card").length === 1','D08 own-doctor schedule and one scoped booking')
+        own = self.api('doctor','doctor/appointments?date=2026-12-16')
+        assert len(own['slots']) == 6 and len(own['appointments']) == 1
+        assert self.js('doctor','return document.querySelector(".reservation-card").textContent.includes("13:00");')
+        png = self.command('doctor', snapshot=True)
+        (self.evidence/'screenshots'/'F51-AVAILABILITY-doctor.png').write_bytes(base64.b64decode(png,validate=True))
+
     def run(self):
+        if self.tag == 'F51-AVAILABILITY':
+            self.availability()
+            print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+            return
         super().run()
         if self.tag == 'P01':
             self.verify_session_transition()
