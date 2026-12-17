@@ -1,0 +1,830 @@
+{
+  "semantics": "ews-pure-v2",
+  "references": {
+    "pediatric_bp_p95": {
+      "version": null,
+      "availability": "unavailable",
+      "type": "bp_p95",
+      "unit": "mmHg",
+      "confirmation": true
+    },
+    "pediatric_bp_screening": {
+      "version": null,
+      "availability": "unavailable",
+      "type": "screening_result",
+      "unit": "mmHg",
+      "confirmation": true
+    },
+    "bmi_for_age": {
+      "version": null,
+      "availability": "unavailable",
+      "type": "z_score",
+      "unit": "SD",
+      "confirmation": false
+    },
+    "who_growth": {
+      "version": null,
+      "availability": "unavailable",
+      "type": "growth_result",
+      "unit": null,
+      "confirmation": true
+    }
+  },
+  "rules": {
+    "EWS-36-01": {
+      "classification": "direct",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "adult"
+        ],
+        [
+          "profile",
+          "nonpregnant"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "gte",
+          "SBP",
+          "180"
+        ],
+        [
+          "gte",
+          "DBP",
+          "120"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-36-02": {
+      "classification": "direct",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "adult"
+        ],
+        [
+          "profile",
+          "nonpregnant"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "range",
+          "SBP",
+          "130",
+          "180",
+          true,
+          false
+        ],
+        [
+          "range",
+          "DBP",
+          "80",
+          "120",
+          true,
+          false
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "global_red"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-36-03": {
+      "classification": "direct",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "adult"
+        ],
+        [
+          "profile",
+          "nonpregnant"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "SBP",
+          "90"
+        ],
+        [
+          "lt",
+          "DBP",
+          "60"
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "danger_signs"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-36-04": {
+      "classification": "reference",
+      "applies": [
+        "profile",
+        "pediatric_bp"
+      ],
+      "predicate": [
+        "reference",
+        "pediatric_bp_p95"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-36-05": {
+      "classification": "reference",
+      "applies": [
+        "profile",
+        "pediatric_bp"
+      ],
+      "predicate": [
+        "reference",
+        "pediatric_bp_screening"
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "global_red"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-36-06": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "adolescent"
+      ],
+      "predicate": [
+        "or",
+        [
+          "gt",
+          "SBP",
+          "180"
+        ],
+        [
+          "gt",
+          "DBP",
+          "120"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-36-07": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "adolescent"
+      ],
+      "predicate": [
+        "or",
+        [
+          "gte",
+          "SBP",
+          "130"
+        ],
+        [
+          "gte",
+          "DBP",
+          "80"
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "global_red"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-36-08": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "pregnant"
+      ],
+      "predicate": [
+        "or",
+        [
+          "gte",
+          "SBP",
+          "160"
+        ],
+        [
+          "gte",
+          "DBP",
+          "110"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-36-09": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "pregnant"
+      ],
+      "predicate": [
+        "or",
+        [
+          "range",
+          "SBP",
+          "140",
+          "160",
+          true,
+          false
+        ],
+        [
+          "range",
+          "DBP",
+          "90",
+          "110",
+          true,
+          false
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "danger_signs"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-36-10": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "age_12_plus"
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "PULSE",
+          "60"
+        ],
+        [
+          "gt",
+          "PULSE",
+          "130"
+        ]
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_pulse_profile"
+      ]
+    },
+    "EWS-36-11": {
+      "classification": "human_confirmation",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "under_1"
+        ],
+        [
+          "profile",
+          "non_neonatal"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "PULSE",
+          "90"
+        ],
+        [
+          "gte",
+          "PULSE",
+          "180"
+        ]
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_pulse_profile"
+      ]
+    },
+    "EWS-36-12": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "age_1_to_4"
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "PULSE",
+          "80"
+        ],
+        [
+          "gte",
+          "PULSE",
+          "160"
+        ]
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_pulse_profile"
+      ]
+    },
+    "EWS-36-13": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "age_5_to_11"
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "PULSE",
+          "70"
+        ],
+        [
+          "gte",
+          "PULSE",
+          "140"
+        ]
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_pulse_profile"
+      ]
+    },
+    "EWS-36-14": {
+      "classification": "human_confirmation",
+      "applies": [
+        "profile",
+        "adult"
+      ],
+      "predicate": [
+        "range",
+        "PULSE",
+        "100",
+        "130",
+        false,
+        true
+      ],
+      "guard": [
+        "and",
+        [
+          "fact",
+          "resting"
+        ],
+        [
+          "not",
+          [
+            "fact",
+            "global_red"
+          ]
+        ]
+      ],
+      "required_facts": [
+        "suitable_pulse_profile"
+      ]
+    },
+    "EWS-36-15": {
+      "classification": "human_confirmation",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "oxygen_without_individual_target"
+        ],
+        [
+          "profile",
+          "non_neonatal"
+        ]
+      ],
+      "predicate": [
+        "lt",
+        "SPO2",
+        "92"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_oxygen_profile",
+        "suitable_probe"
+      ]
+    },
+    "EWS-36-16": {
+      "classification": "human_confirmation",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "oxygen_without_individual_target"
+        ],
+        [
+          "profile",
+          "non_neonatal"
+        ]
+      ],
+      "predicate": [
+        "range",
+        "SPO2",
+        "92",
+        "95",
+        true,
+        false
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "global_red"
+        ]
+      ],
+      "required_facts": [
+        "suitable_oxygen_profile",
+        "suitable_probe"
+      ]
+    },
+    "EWS-36-17": {
+      "classification": "human_confirmation",
+      "applies": true,
+      "predicate": [
+        "lt",
+        "TEMPERATURE",
+        "36"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-18": {
+      "classification": "human_confirmation",
+      "applies": true,
+      "predicate": [
+        "gt",
+        "TEMPERATURE",
+        "39"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-19": {
+      "classification": "human_confirmation",
+      "applies": [
+        "profile",
+        "under_3_months"
+      ],
+      "predicate": [
+        "gte",
+        "TEMPERATURE",
+        "38"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-20": {
+      "classification": "human_confirmation",
+      "applies": [
+        "profile",
+        "age_3_to_6_months"
+      ],
+      "predicate": [
+        "gte",
+        "TEMPERATURE",
+        "39"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-21": {
+      "classification": "human_confirmation",
+      "applies": [
+        "profile",
+        "maternal"
+      ],
+      "predicate": [
+        "gte",
+        "TEMPERATURE",
+        "38"
+      ],
+      "guard": true,
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-22": {
+      "classification": "human_confirmation",
+      "applies": true,
+      "predicate": [
+        "range",
+        "TEMPERATURE",
+        "38",
+        "39",
+        true,
+        true
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "age_or_complaint_red"
+        ]
+      ],
+      "required_facts": [
+        "suitable_temperature_profile",
+        "suitable_temperature_method"
+      ]
+    },
+    "EWS-36-23": {
+      "classification": "context",
+      "applies": true,
+      "predicate": [
+        "and",
+        [
+          "present",
+          "WEIGHT"
+        ],
+        [
+          "fact",
+          "suitable_scale"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-36-24": {
+      "classification": "context",
+      "applies": true,
+      "predicate": [
+        "and",
+        [
+          "present",
+          "HEIGHT"
+        ],
+        [
+          "fact",
+          "height_provenance_complete"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-01": {
+      "classification": "direct",
+      "applies": true,
+      "predicate": [
+        "fact",
+        "unresponsive"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-02": {
+      "classification": "direct",
+      "applies": true,
+      "predicate": [
+        "or",
+        [
+          "fact",
+          "severe_breathing_difficulty"
+        ],
+        [
+          "fact",
+          "central_cyanosis"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-03": {
+      "classification": "direct",
+      "applies": true,
+      "predicate": [
+        "fact",
+        "active_seizure"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-04": {
+      "classification": "direct",
+      "applies": true,
+      "predicate": [
+        "fact",
+        "heavy_bleeding"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-05": {
+      "classification": "direct",
+      "applies": [
+        "profile",
+        "over_50"
+      ],
+      "predicate": [
+        "or",
+        [
+          "fact",
+          "acute_chest_pain"
+        ],
+        [
+          "fact",
+          "acute_abdominal_pain"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-06": {
+      "classification": "human_confirmation",
+      "applies": [
+        "profile",
+        "maternal"
+      ],
+      "predicate": [
+        "or",
+        [
+          "fact",
+          "persistent_severe_headache"
+        ],
+        [
+          "fact",
+          "vision_changes"
+        ],
+        [
+          "fact",
+          "heavy_bleeding"
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-07": {
+      "classification": "human_confirmation",
+      "applies": [
+        "and",
+        [
+          "profile",
+          "age_20_plus"
+        ],
+        [
+          "profile",
+          "nonpregnant"
+        ]
+      ],
+      "predicate": [
+        "or",
+        [
+          "lt",
+          "BMI",
+          "18.5"
+        ],
+        [
+          "gte",
+          "BMI",
+          "25"
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "urgent_trigger"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-37-08": {
+      "classification": "reference",
+      "applies": [
+        "profile",
+        "age_5_to_19"
+      ],
+      "predicate": [
+        "reference",
+        "bmi_for_age"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-09": {
+      "classification": "reference",
+      "applies": [
+        "profile",
+        "under_5"
+      ],
+      "predicate": [
+        "reference",
+        "who_growth"
+      ],
+      "guard": true,
+      "required_facts": []
+    },
+    "EWS-37-10": {
+      "classification": "human_confirmation",
+      "applies": true,
+      "predicate": [
+        "or",
+        [
+          "fact",
+          "unexplained_complaint"
+        ],
+        [
+          "fact",
+          "worsening"
+        ],
+        [
+          "fact",
+          "unaddressed_control"
+        ]
+      ],
+      "guard": [
+        "not",
+        [
+          "fact",
+          "global_red"
+        ]
+      ],
+      "required_facts": []
+    },
+    "EWS-37-11": {
+      "classification": "direct",
+      "applies": true,
+      "predicate": [
+        "and",
+        [
+          "fact",
+          "complete_valid_evidence"
+        ],
+        [
+          "not",
+          [
+            "fact",
+            "staff_concern"
+          ]
+        ],
+        [
+          "fact",
+          "relevant_rules_resolved"
+        ],
+        [
+          "not",
+          [
+            "fact",
+            "eligible_alert"
+          ]
+        ],
+        [
+          "or",
+          [
+            "not",
+            [
+              "fact",
+              "staff_confirmation_required"
+            ]
+          ],
+          [
+            "fact",
+            "staff_confirmed"
+          ]
+        ]
+      ],
+      "guard": true,
+      "required_facts": []
+    }
+  }
+}
