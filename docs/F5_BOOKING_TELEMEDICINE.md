@@ -1,0 +1,15 @@
+# F5 booking and consultation simulation
+
+The booking POST derives resources from an authorized Visit. It locks kiosk, doctor, patient, Visit and slot, rechecks F5.1 availability and writes the booking and its audit together. The active constraints remain the database backstop. Same-actor replay of an active booking returns its existing ID. Competing bookings receive 409. Availability snapshots reserve no resource.
+
+The session GET is read-only. One additional POST method on the same session path is required for the state transitions, since the baseline provides no cancellation or consultation mutation endpoint. Warga, Kader and Dokter keep action-specific authority. Warga can cancel through the exact 30-minute cutoff; Kader and Dokter cancellation requires a reason. Assigned staff may record no-show at or after 10 minutes. Terminal booking states release the reservation.
+
+Kader explicitly hands over the booked Visit's active screening session using the existing release service. This keeps measurements and Visit history, cancels open attempts as in the existing handover, and leaves consent withdrawal available. The simulated consultation may start in the half-open booked interval, with the assigned active doctor, live eligibility, valid screening consent, recorded release and a free kiosk. Repeated entry returns the same active session. The assigned doctor completes it, storing one simulated record and releasing the kiosk atomically. W25 and D09 show the state returned by the backend. No actual video connection, clinical transmission, doctor review, prescribing or referral is performed.
+
+P04/P06 browser acceptance exercises real booking, Kader handover, simulated entry and doctor completion controls. Calendar and identity fixture operations are confined to the guarded browser harness. The targeted PostgreSQL suite exercises each individual resource lock through separate connections. Full PHP execution is the required CI gate. Schema, dependencies and the pinned EWS catalog are unchanged. The added POST brings the application route inventory to 109.
+
+## Targeted correction
+
+- **F5-A01.** New JOIN and its eligibility read reject any other in-progress appointment sharing the doctor, canonical patient or kiosk. Scheduled adjacency does not release a running consultation. The write checks under the existing shared resource locks; same-appointment JOIN replay retains its slot-bound behavior.
+- **F5-A02.** Screening handover takes the kiosk lock, uses the screening graph's order for session, participant, patient and Visit locks, then locks the appointment. Assignment is still checked under the screening graph. This removes the previous acquisition of appointment resource locks before the screening graph.
+- **F5-A03.** The assigned doctor can complete an already active consultation after the scheduled end. The record, terminal status, audit and kiosk release remain atomic. New and repeated JOIN still require the half-open booked interval. The next otherwise eligible consultation can enter after release.

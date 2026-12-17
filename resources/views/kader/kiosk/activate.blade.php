@@ -7,6 +7,24 @@
 @section('title', $screen['title'])
 
 @section('content')
+<section class="container my-3">
+    <form class="bg-white rounded-4 p-3 border" data-consultation-handover>
+        <h2 class="h6">Serah terima skrining untuk konsultasi</h2>
+        <label for="handover-appointment">ID reservasi</label>
+        <input id="handover-appointment" name="appointment" required pattern="[0-9a-fA-F-]{36}" class="form-control mb-2">
+        <label for="consultation-action">Tindakan reservasi</label>
+        <select id="consultation-action" name="action" class="form-select mb-2">
+            <option value="RELEASE_SCREENING">Serahkan skrining</option>
+            <option value="CANCEL">Batalkan reservasi</option>
+            <option value="NO_SHOW">Tandai tidak hadir</option>
+        </select>
+        <label for="consultation-cancel-reason">Alasan pembatalan</label>
+        <input id="consultation-cancel-reason" name="reason" maxlength="255" class="form-control mb-2">
+        <button type="submit" class="btn btn-outline-primary">Kirim tindakan</button>
+        <p role="status" class="mt-2 mb-0"></p>
+    </form>
+</section>
+
 <x-screening-form step="authorize" title="Pasangkan pendaftaran warga">
     <x-screening-input name="pairing_id" label="ID pasangan" />
     <x-screening-input name="kiosk_id" label="ID kios" type="number" />

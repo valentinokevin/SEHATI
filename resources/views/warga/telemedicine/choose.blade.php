@@ -40,7 +40,7 @@
                 <h2 class="h5 fw-bold font-serif-sehati">Konsultasi Sekarang</h2>
                 <p data-availability-occupied hidden class="small text-secondary">Kios sedang digunakan.</p>
                 <p class="small">Ketersediaan jadwal berbeda dari kesiapan sesi konsultasi.</p>
-                <button disabled class="btn sehati-btn-primary w-100 rounded-3">Masuk sesi konsultasi</button>
+                <a class="btn sehati-btn-primary w-100 rounded-3" href="{{ route('warga.telemedicine.session') }}">Lihat reservasi saya</a>
             </section>
         </div>
         <div class="col-md-6">
