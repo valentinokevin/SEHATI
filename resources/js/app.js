@@ -15,3 +15,7 @@ document.querySelectorAll('[data-ews-screen]').forEach(root => installEws(root))
 document.querySelectorAll('[data-screening-step]').forEach(root => installScreening(root));
 
 document.querySelectorAll('[data-availability]').forEach(root => installAvailability(root));
+
+import { installConsultation, installConsultationHandover } from './warga/consultation.js';
+document.querySelectorAll('[data-consultation]').forEach(root => installConsultation(root));
+document.querySelectorAll('[data-consultation-handover]').forEach(form => installConsultationHandover(form));

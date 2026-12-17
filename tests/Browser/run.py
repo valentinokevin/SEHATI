@@ -668,9 +668,10 @@ class UiScenario(Scenario):
         expected = self.api('citizen',f'slots?visit_id={visit}&date=2026-12-15')
         visible = self.js('citizen','return [...document.querySelectorAll("[data-availability-slot]")].map(n=>Number(n.dataset.availabilitySlot));')
         assert expected['kiosk_occupied'] and visible == [row['slot_id'] for row in expected['slots']]
+        assert self.js('citizen','return document.querySelector("#confirmScheduleBtn").disabled;')
         self.click('citizen','[data-availability-slot]')
         self.until('citizen','document.querySelector("[data-availability-selection]").textContent.includes("13:00")'
-                   ' && document.querySelector("#confirmScheduleBtn").disabled','rendered selection and disabled booking')
+                   ' && !document.querySelector("#confirmScheduleBtn").disabled','rendered selection enables explicit booking')
         date('citizen','2026-12-16')
         self.until('citizen',count(3) + ' && document.querySelector("[data-availability-selection]").textContent.includes("Belum")',
                    'booked and disabled slots excluded and selection cleared')
@@ -703,7 +704,68 @@ class UiScenario(Scenario):
         png = self.command('doctor', snapshot=True)
         (self.evidence/'screenshots'/'F51-AVAILABILITY-doctor.png').write_bytes(base64.b64decode(png,validate=True))
 
+    def booking_telemedicine(self):
+        self.login('staff')
+        ctx = self.existing()
+        visit = self.accept(ctx, NORMAL, False)['visit_id']
+        subprocess.run(['php','tests/Browser/environment.php','availability',visit],cwd=self.root,env=self.env,check=True)
+        self.go('citizen','/warga/telemedicine/choose')
+        self.click('citizen','[data-availability-link]')
+        self.until('citizen','document.querySelectorAll("[data-availability-slot]").length === 6','P04 authoritative W24 slots')
+        self.click('citizen','[data-availability-slot]')
+        self.until('citizen','!document.querySelector("#confirmScheduleBtn").disabled','P04 slot selection')
+        self.click('citizen','#confirmScheduleBtn')
+        self.until('citizen','document.querySelector("[data-booking-result] a")','P04 rendered booking confirmation')
+        locator = self.js('citizen','return new URL(document.querySelector("[data-booking-result] a").href).searchParams.get("appointment");')
+        self.capture('booking')
+        self.click('citizen','[data-booking-result] a')
+        self.until('citizen','location.pathname === "/warga/telemedicine/session"','P04 booking opens the reserved session')
+        pending = self.api('citizen',f'appointments/{locator}/session')
+        assert pending['status'] == 'BOOKED' and not pending['can_join']
+        report = self.database_report(visit)
+        assert report['appointment_states'] == ['BOOKED'] and report['consultation_records'] == 0
+
+        self.go('staff','/kader/kiosk/activate')
+        self.click('staff','button[type=submit]',{'appointment':locator},'[data-consultation-handover]')
+        self.until('staff','document.querySelector("[data-consultation-handover] [role=status]").textContent.includes("diserahkan")',
+                   'P04 rendered Kader handover')
+        assert self.database_report(visit)['consultation_open'] == 0
+        (self.root/'browser-clock').write_text(str(4 * 3600 + 30 * 60))
+
+        self.login('citizen','0000000000000001')
+        self.go('citizen','/warga/telemedicine/session?appointment='+locator)
+        self.until('citizen','!document.querySelector("[data-consultation-action=JOIN]").disabled','P04 authorized entry at slot start')
+        self.click('citizen','[data-consultation-action=JOIN]')
+        state = 'document.querySelector("[data-consultation-status]").dataset.state === '
+        self.until('citizen',state+'"IN_PROGRESS"','P04 rendered simulated join')
+        assert self.database_report(visit)['consultation_open'] == 1
+
+        self.go('doctor','/login')
+        self.click('doctor','button',{'email':'availability-doctor@example.test','password':self.setup['password']},'form[action$="/login"]')
+        self.until('doctor','location.pathname !== "/login"','P06 doctor login')
+        self.go('doctor','/dokter/appointment/index')
+        self.until('doctor','document.querySelector(".reservation-card a")','P06 own appointment on rendered schedule')
+        self.click('doctor','.reservation-card a')
+        self.until('doctor',state+'"IN_PROGRESS"','P06 scoped simulated consultation')
+        self.click('doctor','[data-consultation-action=JOIN]')
+        self.until('doctor','document.querySelector("[data-consultation-status]").dataset.lastAction === "JOIN"',
+                   'P06 authorized doctor join')
+        self.js('doctor','document.querySelector("[data-consultation-notes]").value="Synthetic browser note"; return true;')
+        self.click('doctor','[data-consultation-action=COMPLETE]')
+        self.until('doctor',state+'"COMPLETED"','P06 rendered completion')
+        self.click('citizen','[data-consultation-refresh]')
+        self.until('citizen',state+'"COMPLETED"','P04 rendered completed state')
+        report = self.database_report(visit)
+        assert report['consultation_open'] == 0 and report['consultation_records'] == 1
+        assert report['appointment_states'] == ['COMPLETED']
+        assert self.api('doctor',f'appointments/{locator}/session')['status'] == 'COMPLETED'
+        self.capture('completed')
+
     def run(self):
+        if self.tag == 'P04-P06':
+            self.booking_telemedicine()
+            print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+            return
         if self.tag == 'F51-AVAILABILITY':
             self.availability()
             print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)

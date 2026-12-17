@@ -57,7 +57,7 @@ final class Availability
         return $result;
     }
 
-    public function forDoctor(User $doctor, string $date): array
+    public function forDoctor(User $doctor, string $date, bool $sessionLinks = false): array
     {
         $candidates = $this->schedule->candidates($date);
         $result = ['date' => $date, 'today' => IdentityRules::serviceDate(now()->timestamp), 'slots' => [], 'appointments' => []];
@@ -78,7 +78,7 @@ final class Availability
                 'start_at' => $appointment->start_at->setTimezone('Asia/Jakarta')->format(DATE_ATOM),
                 'end_at' => $appointment->end_at->setTimezone('Asia/Jakarta')->format(DATE_ATOM),
                 'status' => $appointment->status->value,
-            ])->all();
+            ] + ($sessionLinks ? ['appointment_id' => $appointment->id] : []))->all();
         return $result;
     }
 }

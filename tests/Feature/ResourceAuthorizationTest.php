@@ -228,7 +228,7 @@ final class ResourceAuthorizationTest extends TestCase
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions', ['role'=>'DOKTER'])->assertForbidden();
         $this->postJson('/api/v1/visits',['patient_id'=>$this->p->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
         $this->postJson('/api/v1/visits',['patient_id'=>$this->otherP->id,'kiosk_id'=>$this->kiosk->id])->assertStatus(401);
-        $this->postJson('/api/v1/appointments',['visit_id'=>$this->v->id,'slot_id'=>1])->assertStatus(501);
+        $this->postJson('/api/v1/appointments',['visit_id'=>$this->v->id,'slot_id'=>1])->assertStatus(409);
         $this->postJson('/api/v1/appointments',['visit_id'=>$this->otherV->id,'slot_id'=>1])->assertForbidden();
         $this->postJson('/api/v1/appointments',['visit_id'=>'bad'])->assertUnprocessable();
     }
@@ -252,7 +252,7 @@ final class ResourceAuthorizationTest extends TestCase
         $this->postJson('/api/v1/doctor/visits/'.$this->otherV->id.'/reviews')->assertForbidden();
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions',['review_id'=>$r->id])->assertStatus(501);
         $this->postJson('/api/v1/doctor/visits/'.$this->v->id.'/prescriptions',['review_id'=>$otherR->id])->assertForbidden();
-        $this->getJson('/api/v1/appointments/'.$a->id.'/session')->assertStatus(501);
+        $this->getJson('/api/v1/appointments/'.$a->id.'/session')->assertOk()->assertJsonPath('data.appointment_id',$a->id);
         $this->getJson('/api/v1/appointments/'.Str::uuid().'/session')->assertForbidden();
         $this->getJson('/api/v1/doctor/queue')->assertStatus(501);
         $this->assertSame(0,DB::table('prescriptions')->count());

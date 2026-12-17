@@ -26,10 +26,10 @@ final class AvailabilityController extends Controller
 
     public function doctor(Request $request, Availability $availability): JsonResponse
     {
-        $input = $this->input($request, ['date' => ['sometimes', ...self::DATE]]);
+        $input = $this->input($request, ['date' => ['sometimes', ...self::DATE], 'session_links' => ['sometimes', 'in:1']]);
         $doctor = $request->user();
         abort_unless($doctor->doctorProfile?->is_active, 403);
-        return $this->result($availability->forDoctor($doctor, $input['date'] ?? IdentityRules::serviceDate(now()->timestamp)));
+        return $this->result($availability->forDoctor($doctor, $input['date'] ?? IdentityRules::serviceDate(now()->timestamp), isset($input['session_links'])));
     }
 
     private function input(Request $request, array $rules): array

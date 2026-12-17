@@ -47,7 +47,8 @@
     <div class="rounded-4 p-4 mb-4" style="background-color: #E7F4F1; border: 1.5px solid #B5D5CE;">
         <h2 class="h6 fw-bold font-serif-sehati">Ringkasan Jadwal Konsultasi</h2>
         <p data-availability-selection class="small mb-1">Belum ada slot dipilih.</p>
-        <p class="small mb-0">Ketersediaan dapat berubah. Pemesanan belum tersedia.</p>
+        <p class="small mb-0">Ketersediaan dapat berubah hingga reservasi tercatat.</p>
+        <p data-booking-result role="status" class="small mb-0"></p>
     </div>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">

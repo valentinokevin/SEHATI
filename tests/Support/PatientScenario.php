@@ -198,7 +198,11 @@ abstract class PatientScenario extends TestCase
                     DB::table('assistance_requests')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('kiosk_sessions')->whereIn('id', $ids)->delete();
                     $owned = DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->pluck('id');
-                    DB::table('appointments')->whereIn('visit_id', $owned)->delete();
+                    $appointments = DB::table('appointments')->whereIn('visit_id', $owned)->pluck('id');
+                    DB::table('audit_logs')->where('resource_type', 'appointment')->whereIn('resource_id', $appointments)
+                        ->whereIn('actor_user_id', $this->users)->delete();
+                    DB::table('consultation_records')->whereIn('appointment_id', $appointments)->delete();
+                    DB::table('appointments')->whereIn('id', $appointments)->delete();
                     DB::table('doctor_availability_slots')->whereIn('doctor_user_id', $this->users)->delete();
                     $assessments = DB::table('ews_assessments')->whereIn('visit_id', $owned)->pluck('id');
                     DB::table('ews_findings')->whereIn('ews_assessment_id', $assessments)->delete();

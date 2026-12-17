@@ -108,7 +108,11 @@ if ($action === 'report') {
     $patient = $db->table('patient_profiles')->where('id',$record->patient_profile_id)->first();
     $assessment = $db->table('ews_assessments')->where('visit_id',$visit)->orderByDesc('revision')->first();
     $requests = $db->table('assistance_requests')->where('visit_id', $visit)->get(['id', 'reason', 'status']);
-    echo json_encode(['assistance'=>$requests, 'temperature_events'=>$db->table('measurements')->where('visit_id', $visit)->where('parameter', 'temperature')
+    $bookings = $db->table('appointments')->where('visit_id', $visit)->where('service_date', '2026-12-14');
+    echo json_encode(['appointment_states'=>$bookings->pluck('status'),
+        'consultation_records'=>$db->table('consultation_records')->whereIn('appointment_id', $bookings->pluck('id'))->count(),
+        'consultation_open'=>$db->table('kiosk_sessions')->where('visit_id', $visit)->where('kind', 'CONSULTATION')->whereNull('closed_at')->count(),
+        'assistance'=>$requests, 'temperature_events'=>$db->table('measurements')->where('visit_id', $visit)->where('parameter', 'temperature')
         ->get(['id', 'prior_event_id', 'source', 'quality']),
         'temperature_attempts'=>$db->table('measurement_retry_attempts')->where('visit_id', $visit)
             ->where('measurement_group', 'temperature')->orderBy('attempt_number')->pluck('status'),
@@ -129,7 +133,7 @@ $db->transaction(function () use ($db, $state, $tables) {
         throw new RuntimeException('Browser fixture ownership mismatch.');
     }
     $owned = ['ews_findings','ews_assessments','assistance_requests','measurements','measurement_retry_attempts','visit_symptoms',
-        'identity_verifications','consents','audit_logs','kiosk_sessions','appointments','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
+        'identity_verifications','consents','audit_logs','kiosk_sessions','consultation_records','appointments','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
         'personal_access_tokens','devices','kader_assignments','kiosk_service_days','kiosks','sessions','cache','cache_locks','users'];
     foreach ($tables as $table) {
         if (!in_array($table->tablename,$owned,true) && $db->table($table->tablename)->exists()) {

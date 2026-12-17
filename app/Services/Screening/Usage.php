@@ -114,7 +114,10 @@ final readonly class Usage
             $v = DB::table('visits')->where('id', $s->visit_id)->lockForUpdate()->first();
             Guard::require($v && $v->patient_profile_id === $patient->id && $v->kiosk_id === $kid
                 && ! DB::table('kiosk_sessions')->where('id', '<>', $id)->where('kind', 'SCREENING')->where('visit_id', $v->id)->exists(), 409);
-            Guard::require($s->closed_at ? in_array($v->status, ['CANCELLED', 'COMPLETED'], true) : in_array($v->status, ['PENDING', 'IN_PROGRESS'], true), 409);
+            $consultationHandover = $op === 'withdraw' && $s->close_reason === 'HANDOVER'
+                && $s->handover_note === 'CONSULTATION_HANDOVER';
+            Guard::require($s->closed_at ? $consultationHandover || in_array($v->status, ['CANCELLED', 'COMPLETED'], true)
+                : in_array($v->status, ['PENDING', 'IN_PROGRESS'], true), 409);
         }
         $proof = IdentityProof::lock($source, $patient, $owner, $recovery);
         $decision = null;
