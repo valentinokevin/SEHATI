@@ -20,7 +20,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $db = SeedSafety::testing();
 $action = $argv[1] ?? null;
-$remaining = in_array($action, ['report', 'availability'], true) ? 20 : 0;
+$remaining = in_array($action, ['report', 'availability','doctor-fixture','doctor-report'], true) ? 20 : 0;
 while ($db->selectOne('SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()')->n !== 0) {
     if ($remaining-- <= 0) throw new RuntimeException('Test database already in use.');
     usleep(25000);
@@ -61,6 +61,44 @@ if ($action === 'seed') {
     if (file_put_contents($fixtureFile, json_encode($state, JSON_THROW_ON_ERROR)) === false) {
         throw new RuntimeException('Unable to record fixture ownership.');
     }
+    exit;
+}
+if (in_array($action, ['doctor-fixture','doctor-report'], true) && is_file($fixtureFile)) {
+    $state = json_decode(file_get_contents($fixtureFile), true, 4, JSON_THROW_ON_ERROR);
+    $visit = $db->table('visits')->where('id', $argv[2] ?? '')->where('kiosk_id', $state['kiosk'])->first();
+    if (!$visit) exit(1);
+    if ($action === 'doctor-report') {
+        $ews = $db->table('ews_assessments')->where('visit_id',$visit->id)->orderByDesc('revision')->first();
+        echo json_encode(['level'=>$ews->level,'ews_hash'=>hash('sha256',json_encode($ews,JSON_THROW_ON_ERROR)),
+            'status'=>$visit->status,
+            'reviews'=>$db->table('doctor_reviews')->where('visit_id',$visit->id)->orderBy('revision')->pluck('status'),
+            'prescriptions'=>$db->table('prescriptions')->where('visit_id',$visit->id)->pluck('status'),
+            'referrals'=>$db->table('referrals')->where('visit_id',$visit->id)->pluck('status')], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    if ($visit->doctor_user_id !== null) exit(1);
+    $yellow = $db->transaction(function () use ($db,$state,$visit) {
+        $doctor = App\Models\User::factory()->create(['role'=>'DOKTER','email'=>'workflow-doctor@example.test','password'=>$state['password']]);
+        Database\Factories\DoctorProfileFactory::new()->create(['user_id'=>$doctor->id]);
+        $db->table('visits')->where('id',$visit->id)->update(['doctor_user_id'=>$doctor->id]);
+        $id = (string) Illuminate\Support\Str::uuid();
+        $start = '2026-12-14T08:30:00+07:00';
+        $db->table('visits')->insert(['id'=>$id,'patient_profile_id'=>$visit->patient_profile_id,'kiosk_id'=>$visit->kiosk_id,
+            'doctor_user_id'=>$doctor->id,'status'=>'IN_PROGRESS','started_at'=>$start]);
+        $context = (string) Illuminate\Support\Str::uuid();
+        $db->table('kiosk_sessions')->insert(['id'=>$context,'kiosk_id'=>$visit->kiosk_id,'opened_by_user_id'=>$state['staff'],
+            'closed_by_user_id'=>$state['staff'],'patient_profile_id'=>$visit->patient_profile_id,'visit_id'=>$id,
+            'kind'=>'SCREENING','opened_at'=>$start,'closed_at'=>$start,'close_reason'=>'COMPLETED']);
+        $db->table('consents')->insert(['id'=>(string) Illuminate\Support\Str::uuid(),'kiosk_session_id'=>$context,
+            'actor_user_id'=>$state['citizen'],'consenter_user_id'=>$state['citizen'],'consenter_capacity'=>'SELF',
+            'patient_profile_id'=>$visit->patient_profile_id,'visit_id'=>$id,
+            'purpose'=>'SCREENING','policy_version'=>'screening-demo-v1','accepted'=>true,'decided_at'=>$start]);
+        $db->table('ews_assessments')->insert(['id'=>(string) Illuminate\Support\Str::uuid(),'visit_id'=>$id,'revision'=>1,
+            'rule_version'=>'ews-demo-2','level'=>'YELLOW','evaluation_status'=>'PARTIAL','assessed_at'=>$start,
+            'input_snapshot'=>'{}']);
+        return $id;
+    });
+    echo json_encode(['yellow'=>$yellow],JSON_THROW_ON_ERROR);
     exit;
 }
 if ($action === 'availability' && is_file($fixtureFile)) {
@@ -128,12 +166,12 @@ $state = json_decode(file_get_contents($fixtureFile), true, 4, JSON_THROW_ON_ERR
 $db->transaction(function () use ($db, $state, $tables) {
     if ($db->table('kiosks')->pluck('id')->all() !== [$state['kiosk']]
         || $db->table('users')->whereNotIn('email',['kader@example.test','warga@example.test','warga-p02@example.test',
-            'warga-browser-f42@example.test','availability-doctor@example.test','availability-other@example.test'])->exists()
+            'warga-browser-f42@example.test','availability-doctor@example.test','availability-other@example.test','workflow-doctor@example.test'])->exists()
         || $db->table('visits')->where('kiosk_id','<>',$state['kiosk'])->exists()) {
         throw new RuntimeException('Browser fixture ownership mismatch.');
     }
     $owned = ['ews_findings','ews_assessments','assistance_requests','measurements','measurement_retry_attempts','visit_symptoms',
-        'identity_verifications','consents','audit_logs','kiosk_sessions','consultation_records','appointments','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
+        'identity_verifications','consents','audit_logs','kiosk_sessions','consultation_records','appointments','referrals','prescription_items','prescriptions','doctor_reviews','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
         'personal_access_tokens','devices','kader_assignments','kiosk_service_days','kiosks','sessions','cache','cache_locks','users'];
     foreach ($tables as $table) {
         if (!in_array($table->tablename,$owned,true) && $db->table($table->tablename)->exists()) {

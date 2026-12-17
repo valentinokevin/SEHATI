@@ -17,6 +17,9 @@
             <button type="button" class="btn btn-primary" data-consultation-action="COMPLETE" disabled>Selesaikan konsultasi</button>
         @endif
     </div>
+    @if(!$doctor)
+        <a data-consultation-instructions hidden class="btn btn-outline-primary mt-3" href="{{ route('warga.review.instructions') }}">Lihat arahan dokter</a>
+    @endif
     @if($doctor)
         <label class="form-label mt-3" for="consultation-notes">Catatan simulasi</label>
         <textarea class="form-control" id="consultation-notes" data-consultation-notes maxlength="2000"></textarea>

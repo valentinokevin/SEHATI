@@ -79,6 +79,15 @@ class Visit extends Model
         return $this->hasMany(Consent::class, 'visit_id', 'id');
     }
 
+    public function scopeWithScreeningConsent(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->whereExists(fn ($consent) => $consent->selectRaw('1')->from('consents')
+            ->whereColumn('consents.visit_id', 'visits.id')
+            ->whereColumn('consents.patient_profile_id', 'visits.patient_profile_id')
+            ->where('consents.purpose', 'SCREENING')->where('consents.accepted', true)
+            ->whereNull('consents.revoked_at'));
+    }
+
     public function visitSymptoms(): HasMany
     {
         return $this->hasMany(VisitSymptom::class, 'visit_id', 'id');

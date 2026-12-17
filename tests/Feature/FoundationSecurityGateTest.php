@@ -77,7 +77,7 @@ final class FoundationSecurityGateTest extends TestCase
 
     public function test_exact_application_route_inventory_and_middleware_boundaries(): void
     {
-        $router=app('router'); $expected=$this->inventory(); $this->assertCount(109,$expected);
+        $router=app('router'); $expected=$this->inventory(); $this->assertCount(110,$expected);
         $routes=Route::getRoutes()->getRoutes();
         $seen=[];
         foreach ($expected as $e) {
@@ -118,7 +118,7 @@ final class FoundationSecurityGateTest extends TestCase
             $guard=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeTechnicalRequest::class.':')));
             $this->assertSame($e['technical']===null?[]:[AuthorizeTechnicalRequest::class.':'.($e['technical']===Tokens::MEASURE?'measurement':'sync')],$guard);
         }
-        $this->assertCount(109,$seen);
+        $this->assertCount(110,$seen);
         $restricted=array_values(array_filter($expected,fn($e)=>($e['restricted_guest']??false)===true));
         $this->assertCount(6,$restricted);
         foreach($restricted as $e){$this->assertFalse($e['auth']);$this->assertNull($e['role']);$this->assertSame('POST',$e['method']);}
@@ -133,7 +133,7 @@ final class FoundationSecurityGateTest extends TestCase
     }
     public function test_all_thirty_four_human_json_endpoints_reject_guest_without_accept_header(): void
     {
-        $rows=$this->apiRows(); $this->assertCount(51,$rows);
+        $rows=$this->apiRows(); $this->assertCount(52,$rows);
         $this->assertCount(13,array_filter($rows,fn($r)=>$r['method']==='GET'));
         $this->assertCount(2,array_filter($this->inventory(),fn($r)=>$r['technical']!==null && $r['method']==='POST'));
         foreach ($rows as $r) $this->jsonError($this->call($r['method'],$this->path($r)),401);
@@ -160,7 +160,7 @@ final class FoundationSecurityGateTest extends TestCase
                     $this->jsonError($this->post($this->path($r),[]),415);
                 } elseif ($r['uri']==='api/v1/slots') {
                     $this->jsonError($this->get($this->path($r)),422);
-                } elseif ($r['uri']==='api/v1/doctor/appointments') {
+                } elseif (in_array($r['uri'],['api/v1/doctor/appointments','api/v1/doctor/queue'],true)) {
                     $this->jsonError($this->get($this->path($r)),403);
                 } elseif ($r['name']==='api.v1.patients.health-profile.show') {
                     $res=$this->get($this->path($r));
@@ -189,7 +189,7 @@ final class FoundationSecurityGateTest extends TestCase
         $w=$this->account(); $this->get('/login')->assertOk(); $this->retainCookie();
         $this->post('/warga/login',PortalLoginFixture::payload($w,self::PASSWORD)+['_token'=>session()->token()])->assertRedirect('/dashboard');
         $this->retainCookie();
-        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(38,$posts);
+        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(39,$posts);
         foreach ($posts as $r) $this->jsonError($this->post($this->path($r),[]),419);
         foreach ($this->inventory() as $r) if(($r['restricted_guest']??false)===true)$this->jsonError($this->post($this->path($r),[]),419);
         $this->jsonError($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>'incorrect']),419);
@@ -226,7 +226,7 @@ final class FoundationSecurityGateTest extends TestCase
         $d=$this->account('DOKTER'); $other=$this->account('DOKTER'); $w=$this->account();
         foreach ([$d,$other] as $doctor) DoctorProfileFactory::new()->create(['user_id'=>$doctor->id]);
         [,,$v]=$this->graph($w,$d); $this->login($d);
-        $url='/api/v1/doctor/visits/'.$v->id.'/reviews'; $this->placeholder($this->post($url,[]));
+        $url='/api/v1/doctor/visits/'.$v->id.'/reviews'; $this->jsonError($this->post($url,[]),415);
         $v->forceFill(['doctor_user_id'=>$other->id])->save(); $this->jsonError($this->post($url,[]),403);
         // Persist a role change and force the next request to reload the account from DB.
         DB::table('users')->where('id',$d->id)->update(['role'=>'WARGA']); $this->reloadWebGuard();

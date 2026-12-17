@@ -19,3 +19,6 @@ document.querySelectorAll('[data-availability]').forEach(root => installAvailabi
 import { installConsultation, installConsultationHandover } from './warga/consultation.js';
 document.querySelectorAll('[data-consultation]').forEach(root => installConsultation(root));
 document.querySelectorAll('[data-consultation-handover]').forEach(form => installConsultationHandover(form));
+
+import { installDoctorWorkflow } from './warga/doctor-workflow.js';
+document.querySelectorAll('[data-doctor-workflow]').forEach(root => installDoctorWorkflow(root));

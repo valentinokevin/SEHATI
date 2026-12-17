@@ -4,4 +4,4 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 // Presentation scaffold. Replace inherited show with scoped resource actions per phase.
-class ReferralController extends ScreenController {}
+class ReferralController extends ScopedVisitController {}
