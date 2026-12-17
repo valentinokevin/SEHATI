@@ -141,32 +141,7 @@
             </a>
         </div>
 
-        <div class="row g-3">
-            <div class="col-md-6">
-                <div class="p-3 rounded-3 h-100 d-flex align-items-start gap-3" style="background-color: #F4FAF9; border: 1px solid #C6E2DC;">
-                    <div class="rounded-3 bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; color: #0D655D;">&#128190;</div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="fw-bold small" style="color: #0B4F4A;">Penyimpanan Kios Lokal</span>
-                            <span class="badge rounded-pill" style="background-color: #D1FADF; color: #027A48; font-size: 0.62rem;">&#10003; Tersimpan Aman</span>
-                        </div>
-                        <p class="text-secondary mb-0" style="font-size: 0.71rem;">Data pemeriksaan telah tersimpan pada penyimpanan lokal terenkripsi perangkat Kios SEHATI.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="p-3 rounded-3 h-100 d-flex align-items-start gap-3" style="background-color: #FEF7E6; border: 1px solid #F5D08A;">
-                    <div class="rounded-3 bg-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; color: #B45309;">&#9729;</div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="fw-bold small" style="color: #0B4F4A;">Sinkronisasi Server Puskesmas</span>
-                            <span class="badge rounded-pill" style="background-color: #FEF0C7; color: #B54708; font-size: 0.62rem;">&#9201; Menunggu Sinkronisasi</span>
-                        </div>
-                        <p class="text-secondary mb-0" style="font-size: 0.71rem;">Data menunggu koneksi server yang stabil untuk proses sinkronisasi otomatis ke basis data Puskesmas.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <p class="small text-secondary mb-0">Periksa konfirmasi SEHATI dan status mock RME pada halaman status.</p>
     </div>
 
     {{-- Langkah Selanjutnya --}}

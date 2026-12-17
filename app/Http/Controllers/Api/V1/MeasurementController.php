@@ -8,6 +8,7 @@ use App\Http\Requests\MeasurementAction;
 use App\Services\Identity\IdentityServiceException;
 use App\Services\Measurement\{Ingestion, Progress, Workflow};
 use App\Services\Patient\PatientServiceException as Guard;
+use App\Services\Synchronization\Events;
 use Illuminate\Http\{JsonResponse, Request};
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +17,11 @@ final class MeasurementController
     public function store(Request $request, Ingestion $service): JsonResponse
     {
         return $this->respond(fn () => $service->record($request));
+    }
+
+    public function sync(Request $request, Events $events, Ingestion $ingestion): JsonResponse
+    {
+        return $this->respond(fn () => $events->record($request, $ingestion), sync: true);
     }
 
     public function measurements(Request $request, Progress $progress): JsonResponse
@@ -36,7 +42,7 @@ final class MeasurementController
             $operation === 'list' ? [] : MeasurementAction::parse($request, $operation)));
     }
 
-    private function respond(callable $operation): JsonResponse
+    private function respond(callable $operation, bool $sync = false): JsonResponse
     {
         $headers = ['Cache-Control' => 'private, no-store'];
         try {
@@ -55,7 +61,8 @@ final class MeasurementController
         } catch (IdentityServiceException $e) {
             $status = $e->httpStatus;
         } catch (\PDOException $e) {
-            $status = in_array((string) $e->getCode(), ['23505', '55P03', '40P01', '40001'], true) ? 409 : 503;
+            $conflicts = $sync ? ['23505'] : ['23505', '55P03', '40P01', '40001'];
+            $status = in_array((string) $e->getCode(), $conflicts, true) ? 409 : 503;
         } catch (\Throwable) {
             $status = 503;
         }

@@ -22,3 +22,7 @@ document.querySelectorAll('[data-consultation-handover]').forEach(form => instal
 
 import { installDoctorWorkflow } from './warga/doctor-workflow.js';
 document.querySelectorAll('[data-doctor-workflow]').forEach(root => installDoctorWorkflow(root));
+
+import { installQueueCleanup, installSyncStatus } from './warga/sync-queue.js';
+installQueueCleanup(window, document);
+document.querySelectorAll('[data-sync-status]').forEach(root => installSyncStatus(root));

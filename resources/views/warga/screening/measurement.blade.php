@@ -305,6 +305,7 @@
 
     {{-- Baris Tombol Navigasi Bawah --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 px-1">
+        <a href="{{ route('warga.sync.status') }}" class="btn sehati-btn-soft px-4 py-2">Status pengiriman</a>
         <button type="button" data-read-measurements class="btn sehati-btn-soft px-4 py-2">Muat pembacaan</button>
         <a href="{{ route('warga.screening.validate') }}" id="nextStepBtn" class="btn sehati-btn-primary px-4 py-3 rounded-pill">Validasi pengukuran</a>
     </div>

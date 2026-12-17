@@ -72,8 +72,8 @@ final class AuthorizeTechnicalRequest
         if (!$visit) return $this->forbidden();
         if ($device->device_type->value !== 'GATEWAY') return $this->forbidden();
         if (!isset($raw->payload) || !$raw->payload instanceof \stdClass) return $this->invalid(['payload'=>['Payload harus JSON object.']]);
-        // Delayed sync can refer to a historical visit from this kiosk; the inner payload is UNTRUSTED.
-        // F7 must authorize every nested event/reference and verify canonical hash before any persistence.
+        // This layer binds the outer envelope to the gateway and kiosk.
+        // The sync writer validates the nested measurement and live Visit before persistence.
         $request->attributes->set('sehati.technical_visit', $visit);
         $request->attributes->set('sehati.technical_envelope', $data);
         return $next($request);

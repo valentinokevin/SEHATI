@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" @auth data-sehati-session-page="true" @endauth>
+<html lang="id" @auth data-sehati-session-page="true" data-sync-scope="{{ \App\Services\Synchronization\QueueScope::locator(request()) }}" @endauth>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

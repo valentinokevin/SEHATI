@@ -39,7 +39,8 @@ final class Ingestion
             && $token->created_at && $token->expires_at && $token->expires_at->gt(now())
             && $token->expires_at->lte($token->created_at->copy()->addMinutes(Tokens::MAX_MINUTES)), 401);
         Guard::require($token->name === Tokens::tokenName($device) && Tokens::validAbilities($device, $token->abilities)
-            && in_array(Tokens::MEASURE, $token->abilities, true), 403);
+            && in_array(Tokens::MEASURE, $token->abilities, true)
+            && (!$r->is('api/v1/sync/events') || in_array(Tokens::SYNC, $token->abilities, true)), 403);
 
         return $token;
     }

@@ -936,6 +936,19 @@
     "uri": "api/v1/visits/{visit}/sync"
   },
   {
+    "auth": true,
+    "group": "web",
+    "guest": false,
+    "history": false,
+    "method": "POST",
+    "name": "api.v1.visits.sync.mock",
+    "resource": "visit,review",
+    "role": "DOKTER",
+    "technical": null,
+    "throttle": false,
+    "uri": "api/v1/visits/{visit}/sync"
+  },
+  {
     "auth": false,
     "group": "api",
     "guest": false,

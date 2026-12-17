@@ -217,10 +217,8 @@ final class ResourceAuthorizationTest extends TestCase
             $response = $this->getJson('/api/v1/visits/'.$this->v->id.'/'.$suffix);
             if (in_array($suffix, ['measurements','validation','ews'], true)) {
                 $response->assertUnauthorized()->assertJsonMissingPath('data');
-            } elseif ($suffix === 'review') {
-                $response->assertForbidden()->assertJsonMissingPath('data');
             } else {
-                $response->assertStatus(501)->assertJsonPath('implemented',false);
+                $response->assertForbidden()->assertJsonMissingPath('data');
             }
             $this->getJson('/api/v1/visits/'.$this->otherV->id.'/'.$suffix.'?role=DOKTER&user_id='.$this->other->id)->assertForbidden();
         }

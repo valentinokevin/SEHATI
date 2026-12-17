@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StrictHealthJson;
+use App\Services\Auth\SessionSecurity;
 use App\Services\Doctor\{ReadModel, Workflow};
 use App\Services\Patient\PatientServiceException;
 use Illuminate\Database\QueryException;
@@ -26,7 +28,14 @@ final class DoctorWorkflowController extends Controller
     public function show(Request $request, ReadModel $read): JsonResponse
     {
         abort_if($request->query->count(), 422);
-        return $this->result($read->visit($request->user(), $request->attributes->get('sehati.authorized_resource')));
+        $visit = $request->attributes->get('sehati.authorized_resource');
+        $actor = $request->user('web');
+        if ($actor->role === Role::WARGA && $visit->status->value === 'COMPLETED'
+            && !SessionSecurity::historyConfirmed($request, $actor)) {
+            return response()->json(['message' => 'Autentikasi ulang diperlukan.', 'code' => 'REAUTH_REQUIRED'],
+                403, ['Cache-Control' => 'private, no-store']);
+        }
+        return $this->result($read->visit($actor, $visit));
     }
 
     public function write(Request $request, Workflow $workflow): JsonResponse
