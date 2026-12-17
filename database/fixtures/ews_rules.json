@@ -294,7 +294,7 @@
       "condition": "Bayi",
       "operator": "≥",
       "threshold": "39 °C",
-      "guard": "Batas umur persis perlu verifikasi",
+      "guard": "Usia 3–6 bulan mengikuti sumber; konfirmasi petugas untuk batas yang tidak jelas",
       "level": "Merah",
       "source_condition": "Bayi usia 3–6 bulan: suhu ≥39 °C.",
       "response": "Minta penilaian segera, pemetaan merah merupakan pilihan desain untuk mempercepat kontak petugas.",
