@@ -1,6 +1,24 @@
-# SEHATI — Laravel project foundation
+# SEHATI — Smart Telehealth Kiosk
 
-Academic demonstration only; synthetic data only. Read `SEHATI_MASTER.md` (latest status register), `docs/DEPLOYMENT_GUIDE.md`, `docs/TESTING_GUIDE.md` and `docs/VALIDATION.md`. One Laravel repository: PHP 8.4, PostgreSQL, Blade, Bootstrap, Vanilla JS, Vite. Foundation Preview accepted; business and clinical workflows are not complete.
+Smart Telehealth Kiosk Berbasis IoT untuk Skrining Kesehatan Mandiri di Posyandu Pedesaan. Kelompok 2, Inovasi Sistem Informasi dan Teknologi, S1 Sistem Informasi, Universitas Airlangga.
+
+**Academic demonstration only — synthetic data only.**
+
+## Application overview
+
+SEHATI integrates Warga, Kader and Dokter workflows for identity verification, kiosk screening, rule-based early warning, appointment scheduling, telemedicine, medical history and simulated RME synchronization. External identity, IoT and RME capabilities are simulated; the system is not clinically validated.
+
+Stack: Laravel 13, PHP 8.4, PostgreSQL, Blade, Bootstrap, Vanilla JS and Vite. The protected Preview runs on Vercel with Neon PostgreSQL.
+
+## Current release — 18 December 2026
+
+- [Protected Preview](https://sehati-h0ci023l2-sehati1.vercel.app) — Ready; authorized platform access required.
+- Application baseline: `9df6e85d550c70e9ff4c58bdd7373398efb1a24d` ([PR #21](https://github.com/valentinokevin/SEHATI/pull/21)).
+- Push, PR and post-merge CI: PASS. Rendered P01 including cancellation and re-reservation: PASS locally. Live smoke test: 10/10 reported by owner.
+- Release verdict: **PASS WITH QUALIFICATIONS**. Full live P01–P09, formal visual/responsive/accessibility acceptance and historical gate reconciliation remain incomplete. No Production or clinical readiness claim.
+- Screening admission: weekdays 08:00–12:00 WIB, subject to service calendar; activation 08:00–16:00 WIB.
+
+See [master §51](SEHATI_MASTER.md#sec-51) for the current status and [technical handover](docs/SEHATI_FINAL_HANDOVER.md) for release evidence and maintenance.
 
 ## Setup for a fresh team workspace
 
@@ -11,13 +29,13 @@ composer install
 npm ci --include=dev
 ```
 
-Only if `.env` does not already exist, copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env` after verifying the target does not exist). Configure local database host, name, username, password and SSL mode; for Neon development use the approved direct endpoint and TLS configuration (at least `require`). Choose a private synthetic demo password of at least 12 characters. Do not paste credentials into chats or commit them. Keep `.env` private; generate an APP_KEY only for a new local environment, not an existing shared one.
+Only if `.env` does not already exist, copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env` after verifying the target does not exist). Configure the approved local PostgreSQL 16 development target (`sehati_dev`, role `sehati_dev_app`, 127.0.0.1:5432). Remote seeding is prohibited. Choose a private synthetic demo password of at least 12 characters. Do not paste credentials into chats or commit them. Keep `.env` private; generate an APP_KEY only for a new local environment, not an existing shared one.
 
 ```bash
 php artisan key:generate
 ```
 
-Verify the effective Laravel environment is local and database identity matches your approved development target before migrations or seeding. Run the following only on your dedicated empty development database, or after explicit approval of the responsible backend owner for shared environments.
+Verify the effective Laravel environment is local and database identity matches your approved development target before migrations or seeding. Run the following only on your dedicated empty local development database. The seeding guard rejects remote targets; do not bypass it.
 
 ```bash
 php artisan migrate
@@ -26,23 +44,20 @@ npm run build
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000. Synthetic demo users: `warga@example.test`, `kader@example.test`, `dokter@example.test` (password from your local environment at initial seeding). For live asset development run `npm run dev` separately. Verify `php artisan route:list` and `php artisan sehati:check`. Do not use destructive migration commands on a shared database. Run tests only after the isolated DB preflight in TESTING_GUIDE.
+Open http://127.0.0.1:8000. Use the synthetic accounts provisioned by the approved local seeder. For live asset development run `npm run dev` separately. Verify `php artisan route:list` and `php artisan sehati:check`. Do not use destructive migration commands on a shared database. Run tests only after the isolated DB preflight in TESTING_GUIDE.
 
 ## Working agreements
 
-- Valentino: `feature/backend`; Rahmadevi: `feature/frontend-warga`; Isyana: `feature/frontend-dokter-kader` (ownership and publication of names confirmed by the project owner; remote branches and collaborator access pending).
-- Keep main stable; PR review; coordinate shared layout, API and schema changes with backend owner. Commit both lockfiles, never `.env`, credentials, real medical data, backups, runtime artifacts, vendor or node_modules.
-- Use `docs/FRONTEND_GUIDELINES.md`, `docs/API_CONTRACT.md` and `docs/SCREEN_MAP.json`. No force push or unilateral contract changes.
+Valentino coordinates backend and release; Rahmadevi owns Warga frontend; Isyana owns Dokter/Kader frontend. Keep main stable, use reviewed PRs and required CI, and coordinate shared API, schema and layout changes. Commit lockfiles; never commit credentials, `.env`, real medical data, backups or runtime artifacts. No force push, unilateral contract changes or security bypass. Feature freeze applies to the released application baseline.
 
-## Current verification (11 December 2026)
+## Technical documentation
 
-Local setup, Neon development/Preview, protected Vercel Preview and local automated tests are validated; full suite 12 tests / 90 assertions. B.7 and Phase B accepted (100%). Local Git main initialized without commit or push; CI configuration hardened with pinned actions and an isolated database gate. Actual GitHub Actions execution, first push, branch creation and collaborator onboarding remain pending. Master Gate F0 remains open. Vercel Preview uses the community PHP runtime; see DEPLOYMENT_GUIDE for approved deployment procedure. Do not enable Production deployment. Never use `vercel env pull` in the Laravel root.
+- [Master governance](SEHATI_MASTER.md)
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
+- [Testing guide](docs/TESTING_GUIDE.md)
+- [Validation](docs/VALIDATION.md)
+- [API contract](docs/API_CONTRACT.md)
+- [Frontend guidelines](docs/FRONTEND_GUIDELINES.md)
+- [Screen map](docs/SCREEN_MAP.json)
 
-This remains a starter foundation covering 47 Figma screen IDs, shared views, auth/role middleware, two migrations, fixtures, 35 EWS specification rows, service/adapter placeholders, pending API stubs (501), Postman collection, tests and CI definition. EWS, booking, clinical/IoT integrations and P01–P09 are not complete. No clinical readiness claim.
-
-
-## Current backend foundation status — 12 December 2026
-
-This section supersedes earlier status and migration-count statements in this README. The earlier Preview is historical initialization evidence, not a deployment of Phase 1. Phase 1 local backend implementation is owner-accepted (12/12 checkpoints): 32 application tables (plus migrations bookkeeping), 354 application columns, 27 Eloquent models and 27 enums; 8 migrations total; 79 tests / 11,413 assertions passed in isolated local PostgreSQL 16. See `docs/F1_ACCEPTANCE.md`, `docs/DATABASE_DESIGN.md` and the detailed F1 checkpoint reports. Formal Gate F0 and Gate F1 remain open; repository review and cumulative CI are pending. Both frontend collaborators have write permission, but independent workspace and PR evidence is still pending.
-
-For current local seeding, `DatabaseSeeder` permits only actual local PostgreSQL 16 `sehati_dev` / `sehati_dev_app` at 127.0.0.1:5432, or isolated `sehati_test` / `postgres` in testing. Set the approved local role explicitly; the sample database username alone is not authorization. The enhanced guard intentionally rejects Neon and other remote database targets. Do not bypass it or run seeding or new migrations on shared environments. See `docs/TESTING_GUIDE.md` for isolation and `docs/API_CONTRACT.md` for guarded placeholders. Existing sessions lacking the new server-side identity marker require a fresh login after a future approved deployment. Production and clinical use remain prohibited.
+Historical status in earlier documents is dated evidence; consult master §51 for current release status. Run tests only on the approved isolated database. Never use `vercel env pull` in the Laravel root or deploy to Production without separate authorization.

@@ -6,17 +6,21 @@
 | Metadata | Nilai |
 | --- | --- |
 | File | `SEHATI_MASTER.md` |
-| Document version | 1.2 |
-| Document status | F1.4 implementation merged — local and remote regression PASS; final closure record and F2 recovery plan prepared |
-| Last updated | 14 Desember 2026 (WIB) |
+| Document version | 1.3 |
+| Document status | Final release reconciliation — lihat §51 |
+| Last updated | 18 Desember 2026 (WIB) |
 | Document owner | Kelompok 2 SEHATI; Valentino sebagai koordinator teknis backend |
 | Repository | https://github.com/valentinokevin/SEHATI |
 | Classification | Academic demonstration; synthetic data only |
-| Implementation status | F1.4.1–F1.4.6 selesai; F1.4.7 repository integration dan post-merge CI PASS. F2 recovery execution, formal F0/F1, deployment dan validasi klinis tetap terbuka. |
+| Implementation status | Protected Preview deployed; technical and live smoke PASS WITH QUALIFICATIONS — lihat §51 |
 
-**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. Implementasi korektif F1.4 telah terintegrasi melalui PR #5 dan lulus local serta remote regression. §50 dan `docs/AUTHENTICATION_CONTRACT.md` menjelaskan kontrak terkini. §50.4 mencatat final repository integration dan otorisasi khusus owner. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Tidak ada klaim deployment, validasi klinis atau persetujuan individual anggota lain.
+**Ketentuan penggunaan:** v1.2 mengoreksi PD-21 berdasarkan persetujuan Valentino pada 14 Desember 2026. Implementasi korektif F1.4 telah terintegrasi melalui PR #5 dan lulus local serta remote regression. §50 dan `docs/AUTHENTICATION_CONTRACT.md` menjelaskan kontrak terkini. §50.4 mencatat final repository integration dan otorisasi khusus owner. Bagian historis tetap menjadi bukti bertanggal, bukan instruksi login aktif. Pernyataan status pada v1.2 bersifat historis; status deployment terkini tercatat pada §51. Tidak ada klaim validasi klinis atau persetujuan individual anggota lain.
+
+**Prioritas status terkini:** §51 mengoreksi status implementasi bertanggal pada bagian lama; spesifikasi dan gate historis tetap berlaku.
 
 ## Daftar isi
+
+- [51. Final release reconciliation](#sec-51)
 
 - [50. Authentication Refinement — F1.4 (14 Desember 2026)](#sec-50)
 
@@ -3631,3 +3635,50 @@ of the preserved F2 implementation is claimed.
 
 Formal F0/F1, production, clinical and remaining frontend
 acceptance gates are not closed by this record.
+
+<a id="sec-51"></a>
+
+## 51. Final release reconciliation — 18 Desember 2026
+
+Status: **PASS WITH QUALIFICATIONS — protected academic Preview**. Feature freeze ditetapkan pada baseline aplikasi berikut. Rekonsiliasi ini disetujui owner untuk pengajuan PR dokumentasi; bukan perubahan kontrak bisnis atau penutupan otomatis gate historis.
+
+| Parameter | Nilai |
+|---|---|
+| Repository | https://github.com/valentinokevin/SEHATI |
+| Branch | main |
+| Candidate PR #21 | `7b3e60ed074323c3d9def6fe88404900f926ab03` |
+| Release merge | `9df6e85d550c70e9ff4c58bdd7373398efb1a24d` |
+| Preview | https://sehati-h0ci023l2-sehati1.vercel.app |
+| Deployment | `dpl_3gj59zJFR3MRAfk6qJY3MXFNsiXb`, Ready, 18 Desember 2026 12:41:43 WIB |
+| CI | [push](https://github.com/valentinokevin/SEHATI/actions/runs/50230569209), [PR](https://github.com/valentinokevin/SEHATI/actions/runs/50230575331), [main](https://github.com/valentinokevin/SEHATI/actions/runs/50232615715): success |
+
+### 51.1 Rekonsiliasi fase
+
+| Fase | Status aktual | Batas bukti |
+|---|---|---|
+| F0 | Formal closure belum dikonfirmasi | Tidak ditutup retroaktif |
+| F1 | Foundation dan authentication refinement terintegrasi | Formal gate historis tetap perlu rekonsiliasi |
+| F2 | Recovery, identity, guardian dan simulated IoT terintegrasi | Tidak membuktikan perangkat fisik |
+| F3 | Screening terintegrasi; P01 lokal PASS | Full live screening pending |
+| F4 | EWS implemented and merged | Bukan validasi klinis |
+| F5 | Appointment implemented and merged | Full live scenario pending |
+| F6 | Telemedicine implemented and merged | Full live scenario pending |
+| F7 | History, sync, mock RME merged | Bukan integrasi RME nyata |
+| F8 | Technical integration PASS WITH QUALIFICATIONS | 47 frame dipetakan; 14 rendered scenarios lokal PASS; visual/responsive/accessibility dan rekonsiliasi P08 belum ditutup formal |
+| F9.1 | Preview release PASS | Neon Preview, protected Vercel, TLS dan runtime smoke |
+| F9.2 | Live smoke PASS WITH QUALIFICATIONS | 10/10 dilaporkan owner; P01–P09 live belum lengkap |
+| Dokumentasi final | Disetujui owner untuk pengajuan PR | Merge dokumentasi dan handover anggota belum dikonfirmasi |
+
+### 51.2 Critical integration fix
+
+PR #21 menambahkan panel K01 untuk membaca status kios, aktivasi/penutupan, reservasi identitas Warga existing, pembatalan dan handoff. Kontrak backend, CSRF dan role authorization dipertahankan. JavaScript regression 29/29, build dan Blade PASS. P01 WebKit/PostgreSQL PASS termasuk cancellation, re-reservation, screening hingga EWS dan cleanup. Race condition pada test diperbaiki dengan menunggu refresh selesai. Owner exception peer review dicatat pada PR; tiga CI sukses. Tidak ada perubahan schema atau dependency dalam PR ini.
+
+### 51.3 Live verification dan batasan
+
+Vercel inspect: Ready, target Preview, PHP lambda 44.05 MB, build 18 detik. Curl tanpa autentikasi: HTTP 302, TLS verification 0, 0.431930 detik (bukan latency API). Local main clean dan SHA cocok. Owner melaporkan 10/10 smoke: login Kader/Warga/Dokter, status backend, registry/authorization, time-window, close/INACTIVE, activate/ACTIVE dan technical verification. Screenshot K01 menunjukkan lima perangkat simulasi dan status skrining ditutup setelah tengah hari. ONLINE adalah observasi tersimpan, bukan koneksi fisik real-time.
+
+Jam aktivasi Senin–Jumat 08.00–16.00 WIB; penerimaan skrining 08.00–12.00 WIB, tunduk kalender layanan. Manual identifier dan interrupted reservation recovery masih bounded. Full live P01–P09, formal F8, keputusan PD yang belum memiliki bukti closure, dan persetujuan anggota tetap terbuka. Tidak ada otorisasi Production, data nyata, validasi klinis, atau bypass keamanan. Deployment selesai pukul 12:41:43 WIB.
+
+### 51.4 Pengendalian release
+
+Feature freeze berlaku pada source aplikasi; perubahan dokumentasi melalui review terpisah. Dokumen pendamping: `docs/SEHATI_FINAL_HANDOVER.md`. Tidak perlu rerun CI lokal, migrasi, provisioning atau redeploy untuk sekadar membaca dokumentasi. Jika dokumen dimasukkan ke repository, ikuti gate PR yang berlaku. Gate F9 formal tidak dicentang sampai acceptance yang tersisa atau deviasi resmi disetujui.
