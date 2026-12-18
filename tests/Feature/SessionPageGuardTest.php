@@ -43,12 +43,12 @@ final class SessionPageGuardTest extends TestCase
             SessionSecurity::ACTIVE => $marker,
         ];
 
+        $this->actingAs($user, 'web')->withSession($session);
         if ($historyConfirmed) {
-            $session[SessionSecurity::HISTORY] = $marker;
+            $id = session()->getId();
+            $this->withCookie(config('session.cookie'), $id)
+                ->withSession([SessionSecurity::HISTORY => $marker + ['session' => hash('sha256', $id)]]);
         }
-
-        $this->actingAs($user, 'web')
-            ->withSession($session);
     }
 
     public function test_guest_pages_have_no_guard_marker(): void

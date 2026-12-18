@@ -50,13 +50,15 @@ final class SessionSecurity
 
     public static function historyConfirmed(Request $request, User $user): bool
     {
-        return self::valid($request->session()->get(self::HISTORY), $user, self::HISTORY_SECONDS);
+        $marker = $request->session()->get(self::HISTORY);
+        return self::valid($marker, $user, self::HISTORY_SECONDS)
+            && ($marker['session'] ?? null) === hash('sha256', $request->session()->getId());
     }
 
     public static function confirmHistory(Request $request, User $user): void
     {
         $request->session()->regenerate(true);
-        $request->session()->put(self::HISTORY, self::marker($user));
+        $request->session()->put(self::HISTORY, self::marker($user) + ['session' => hash('sha256', $request->session()->getId())]);
         self::touch($request, $user);
     }
 

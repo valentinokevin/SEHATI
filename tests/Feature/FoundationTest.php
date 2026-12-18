@@ -37,8 +37,10 @@ class FoundationTest extends TestCase {
             $visit = VisitFactory::new()->create(['patient_profile_id' => $patient->id, 'kiosk_id' => $kiosk->id]);
             $this->actingAs($warga)->withSession([SessionSecurity::ACTIVE => SessionSecurity::marker($warga)]);
 
-            // F7 sync is pending even for a Warga authorized to view their own Visit.
-            $this->getJson('/api/v1/visits/'.$visit->id.'/sync')->assertStatus(501)
+            // Owning a Visit alone does not authorize synchronization history.
+            $this->getJson('/api/v1/visits/'.$visit->id.'/sync')->assertForbidden()->assertJsonMissingPath('data');
+            // The legacy patient-creation placeholder remains pending.
+            $this->postJson('/api/v1/patients')->assertStatus(501)
                 ->assertJsonPath('implemented', false)->assertJsonPath('simulated', true);
         } finally {
             DB::rollBack();

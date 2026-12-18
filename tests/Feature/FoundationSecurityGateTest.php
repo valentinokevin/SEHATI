@@ -77,7 +77,7 @@ final class FoundationSecurityGateTest extends TestCase
 
     public function test_exact_application_route_inventory_and_middleware_boundaries(): void
     {
-        $router=app('router'); $expected=$this->inventory(); $this->assertCount(110,$expected);
+        $router=app('router'); $expected=$this->inventory(); $this->assertCount(111,$expected);
         $routes=Route::getRoutes()->getRoutes();
         $seen=[];
         foreach ($expected as $e) {
@@ -118,7 +118,7 @@ final class FoundationSecurityGateTest extends TestCase
             $guard=array_values(array_filter($raw,fn($m)=>is_string($m)&&str_starts_with($m,AuthorizeTechnicalRequest::class.':')));
             $this->assertSame($e['technical']===null?[]:[AuthorizeTechnicalRequest::class.':'.($e['technical']===Tokens::MEASURE?'measurement':'sync')],$guard);
         }
-        $this->assertCount(110,$seen);
+        $this->assertCount(111,$seen);
         $restricted=array_values(array_filter($expected,fn($e)=>($e['restricted_guest']??false)===true));
         $this->assertCount(6,$restricted);
         foreach($restricted as $e){$this->assertFalse($e['auth']);$this->assertNull($e['role']);$this->assertSame('POST',$e['method']);}
@@ -133,7 +133,7 @@ final class FoundationSecurityGateTest extends TestCase
     }
     public function test_all_thirty_four_human_json_endpoints_reject_guest_without_accept_header(): void
     {
-        $rows=$this->apiRows(); $this->assertCount(52,$rows);
+        $rows=$this->apiRows(); $this->assertCount(53,$rows);
         $this->assertCount(13,array_filter($rows,fn($r)=>$r['method']==='GET'));
         $this->assertCount(2,array_filter($this->inventory(),fn($r)=>$r['technical']!==null && $r['method']==='POST'));
         foreach ($rows as $r) $this->jsonError($this->call($r['method'],$this->path($r)),401);
@@ -189,7 +189,7 @@ final class FoundationSecurityGateTest extends TestCase
         $w=$this->account(); $this->get('/login')->assertOk(); $this->retainCookie();
         $this->post('/warga/login',PortalLoginFixture::payload($w,self::PASSWORD)+['_token'=>session()->token()])->assertRedirect('/dashboard');
         $this->retainCookie();
-        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(39,$posts);
+        $posts=array_values(array_filter($this->apiRows(),fn($r)=>$r['method']==='POST')); $this->assertCount(40,$posts);
         foreach ($posts as $r) $this->jsonError($this->post($this->path($r),[]),419);
         foreach ($this->inventory() as $r) if(($r['restricted_guest']??false)===true)$this->jsonError($this->post($this->path($r),[]),419);
         $this->jsonError($this->post('/api/v1/patients',[],['X-CSRF-TOKEN'=>'incorrect']),419);

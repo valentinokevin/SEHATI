@@ -140,5 +140,6 @@ Route::prefix('api/v1')->middleware('auth')->group(function () {
     Route::post('doctor/visits/{visit}/reviews', [App\Http\Controllers\Api\V1\DoctorWorkflowController::class, 'write'])->defaults('doctor_operation', 'review')->middleware('role:DOKTER')->middleware(AuthorizeResource::class.':visit,review');
     Route::post('doctor/visits/{visit}/prescriptions', [App\Http\Controllers\Api\V1\DoctorWorkflowController::class, 'write'])->defaults('doctor_operation', 'prescription')->middleware('role:DOKTER')->middleware(AuthorizeResource::class.':visit,prescribe');
     Route::post('doctor/visits/{visit}/referrals', [App\Http\Controllers\Api\V1\DoctorWorkflowController::class, 'write'])->defaults('doctor_operation', 'referral')->middleware('role:DOKTER')->middleware(AuthorizeResource::class.':visit,refer');
-    Route::get('visits/{visit}/sync', App\Http\Controllers\Api\V1\PendingController::class)->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
+    Route::post('visits/{visit}/sync', [App\Http\Controllers\Web\SyncController::class, 'mock'])->middleware(['role:DOKTER', AuthorizeResource::class.':visit,review'])->name('api.v1.visits.sync.mock');
+    Route::get('visits/{visit}/sync', [App\Http\Controllers\Web\SyncController::class, 'status'])->middleware('role:WARGA,KADER,DOKTER')->middleware(AuthorizeResource::class.':visit,view');
 });

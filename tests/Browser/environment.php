@@ -20,7 +20,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $db = SeedSafety::testing();
 $action = $argv[1] ?? null;
-$remaining = in_array($action, ['report', 'availability','doctor-fixture','doctor-report'], true) ? 20 : 0;
+$remaining = in_array($action, ['report', 'availability','doctor-fixture','doctor-report','f7-history'], true) ? 20 : 0;
 while ($db->selectOne('SELECT count(*) AS n FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()')->n !== 0) {
     if ($remaining-- <= 0) throw new RuntimeException('Test database already in use.');
     usleep(25000);
@@ -53,7 +53,7 @@ if ($action === 'seed') {
     Database\Factories\KioskServiceDayFactory::new()->create(['kiosk_id'=>$kiosk->id,'service_date'=>'2026-12-14','screening_enabled'=>true]);
     $device = Database\Factories\DeviceFactory::new()->create(['kiosk_id'=>$kiosk->id,'status'=>'READY','device_type'=>'GATEWAY','is_authorized'=>true]);
     $bearer = app(App\Services\Auth\DeviceTokenService::class)
-        ->issue($device->id, [App\Services\Auth\DeviceTokenService::MEASURE])->plainTextToken;
+        ->issue($device->id, [App\Services\Auth\DeviceTokenService::MEASURE, App\Services\Auth\DeviceTokenService::SYNC])->plainTextToken;
         return ['password'=>$password,'kiosk'=>$kiosk->id,'staff'=>$staff->id,'citizen'=>$citizen->id,
             'device'=>$device->id,'bearer'=>$bearer];
     });
@@ -99,6 +99,33 @@ if (in_array($action, ['doctor-fixture','doctor-report'], true) && is_file($fixt
         return $id;
     });
     echo json_encode(['yellow'=>$yellow],JSON_THROW_ON_ERROR);
+    exit;
+}
+if ($action === 'f7-history' && is_file($fixtureFile)) {
+    $state = json_decode(file_get_contents($fixtureFile), true, 4, JSON_THROW_ON_ERROR);
+    $visit = $db->table('visits')->where('id', $argv[2] ?? '')->where('kiosk_id', $state['kiosk'])->first();
+    $old = $db->table('visits')->where('id', $argv[3] ?? '')->where('kiosk_id', $state['kiosk'])->first();
+    if (!$visit || !$old || $visit->id === $old->id || !$visit->doctor_user_id || $visit->doctor_user_id !== $old->doctor_user_id) exit(1);
+    $db->transaction(function () use ($db, $state, $visit, $old) {
+        $stamp = '2026-12-14T08:30:02+07:00';
+        $historical = '2026-12-14T08:29:00+07:00';
+        $db->table('kiosk_sessions')->where('visit_id', $visit->id)->whereNull('closed_at')
+            ->update(['closed_at'=>$stamp,'closed_by_user_id'=>$state['citizen'],'close_reason'=>'COMPLETED']);
+        $db->table('visits')->where('id',$visit->id)->update(['status'=>'COMPLETED','completed_at'=>$stamp]);
+        $db->table('visits')->where('id',$old->id)->update(['status'=>'COMPLETED','started_at'=>$historical,'completed_at'=>$stamp]);
+        $review = (string) Illuminate\Support\Str::uuid();
+        $db->table('doctor_reviews')->insert(['id'=>$review,'visit_id'=>$old->id,'doctor_user_id'=>$old->doctor_user_id,
+            'revision'=>1,'status'=>'COMPLETED','started_at'=>$historical,'completed_at'=>$stamp,
+            'instructions'=>'Synthetic historical finalized instruction','follow_up'=>'Synthetic historical follow-up']);
+        $rx = (string) Illuminate\Support\Str::uuid();
+        $db->table('prescriptions')->insert(['id'=>$rx,'visit_id'=>$old->id,'doctor_review_id'=>$review,
+            'doctor_user_id'=>$old->doctor_user_id,'version'=>1,'status'=>'ISSUED','issued_at'=>$stamp,
+            'instructions'=>'Synthetic historical issued prescription']);
+        $db->table('measurements')->insert(['id'=>(string) Illuminate\Support\Str::uuid(),'visit_id'=>$old->id,
+            'parameter'=>'temperature','unit'=>'°C','value'=>37.1,'quality'=>'VALID','source'=>'SIMULATED',
+            'method'=>'SIMULATED_GATEWAY','device_id'=>$state['device'],'payload_hash'=>str_repeat('a',64),
+            'measured_at'=>$historical,'received_at'=>$stamp]);
+    });
     exit;
 }
 if ($action === 'availability' && is_file($fixtureFile)) {
@@ -171,7 +198,7 @@ $db->transaction(function () use ($db, $state, $tables) {
         throw new RuntimeException('Browser fixture ownership mismatch.');
     }
     $owned = ['ews_findings','ews_assessments','assistance_requests','measurements','measurement_retry_attempts','visit_symptoms',
-        'identity_verifications','consents','audit_logs','kiosk_sessions','consultation_records','appointments','referrals','prescription_items','prescriptions','doctor_reviews','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
+        'identity_verifications','consents','audit_logs','synchronization_records','kiosk_sessions','consultation_records','appointments','referrals','prescription_items','prescriptions','doctor_reviews','visits','doctor_availability_slots','doctor_profiles','patient_health_profiles','patient_profiles',
         'personal_access_tokens','devices','kader_assignments','kiosk_service_days','kiosks','sessions','cache','cache_locks','users'];
     foreach ($tables as $table) {
         if (!in_array($table->tablename,$owned,true) && $db->table($table->tablename)->exists()) {

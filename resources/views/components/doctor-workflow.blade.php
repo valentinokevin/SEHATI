@@ -31,6 +31,7 @@
         <nav class="d-flex flex-wrap gap-2 mb-3" data-doctor-links hidden>
             <a class="btn btn-outline-primary" href="{{ route('dokter.queue.index') }}">Antrean</a>
             <a class="btn btn-outline-primary" data-visit-link href="{{ route('dokter.queue.show') }}">Detail</a>
+            <a class="btn btn-outline-primary" data-visit-link href="{{ route('dokter.history.show') }}">Resume kunjungan</a>
             <a class="btn btn-outline-primary" data-visit-link href="{{ route('dokter.review.edit') }}">Peninjauan</a>
             <a class="btn btn-outline-primary" data-visit-link href="{{ route('dokter.prescription.edit') }}">Resep</a>
             <a class="btn btn-outline-primary" data-visit-link href="{{ route('dokter.referral.edit') }}">Rujukan</a>

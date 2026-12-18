@@ -853,7 +853,269 @@ class UiScenario(Scenario):
         assert after_red['reviews'] == ['IN_REVIEW','COMPLETED'] and after_red['referrals'] == ['RECORDED']
         assert after_red['prescriptions'] == [] and after_red['ews_hash'] == pre_red['ews_hash']
 
+    def f7_history_sync(self):
+        self.login('staff')
+        ctx = self.existing()
+        active = self.accept(ctx, NORMAL, False)['visit_id']
+        self.start_visit(ctx, active)
+        attempt = self.open_attempt(active, 'temperature')
+        event = {'event_id':str(uuid.uuid4()),'visit_id':active,'device_id':self.setup['device'],
+                 'parameter':'temperature','unit':'°C','value':36.5,'quality':'VALID',
+                 'measured_at':'2026-12-14T08:30:00+07:00','retry_attempt_id':attempt}
+        page = '/warga/sync/status?visit=' + active
+        self.go('citizen', page)
+        status = 'document.querySelector("[data-sync-message]").textContent'
+        self.until('citizen','!document.querySelector("[data-sync-controls]").hidden','W21 bound synthetic queue')
+        assert self.js('citizen', """
+            document.querySelector('[data-sync-event]').value = JSON.stringify(event);
+            return true;
+        """, event=event)
+        self.click('citizen','[data-sync-save]')
+        self.until('citizen',status+'.includes("IndexedDB selesai")','IndexedDB transaction before local-save confirmation')
+        assert self.js('citizen', """
+            return await new Promise(resolve => {
+                const req = indexedDB.open('sehati-synthetic-sync-v1', 1);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    const row = db.transaction('queue').objectStore('queue').get('current');
+                    row.onsuccess = () => {
+                        resolve(row.result.events.length === 1 && !row.result.events[0].body && !!row.result.events[0].cipher);
+                        db.close();
+                    };
+                };
+            });
+        """)
+        self.go('citizen', page)
+        self.until('citizen','document.querySelector("[data-sync-queue]").textContent.includes("menunggu pengiriman")',
+                   'same-session persisted queue reload')
+        def send():
+            self.js('citizen', 'document.querySelector("[data-sync-token]").value = token; return true;', token=self.setup['bearer'])
+            self.click('citizen','[data-sync-send]')
+        self.js('citizen',"Object.defineProperty(navigator,'onLine',{configurable:true,value:false}); return true;")
+        send()
+        self.until('citizen', status+'.includes("Offline")','disconnect before transmission')
+        self.js('citizen', """
+            delete navigator.onLine;
+            window.realFetch = window.fetch;
+            window.fetch = async (url, options) => {
+                if (!String(url).endsWith('/sync/events')) return window.realFetch(url, options);
+                window.sent = JSON.parse(options.body).event_id;
+                throw new TypeError('Disconnected in transmission');
+            };
+            return true;
+        """)
+        send()
+        self.until('citizen',status+'.includes("belum diketahui")','disconnect during transmission')
+        assert self.api('citizen',f'visits/{active}/sync')['events']['data'] == []
+        time.sleep(2.2)
+        self.js('citizen', """
+            window.fetch = async (url, options) => {
+                if (!String(url).endsWith('/sync/events')) return window.realFetch(url, options);
+                window.replayMatches = window.sent === JSON.parse(options.body).event_id;
+                const response = await window.realFetch(url, options);
+                window.committed = response.ok;
+                throw new TypeError('Committed response lost');
+            };
+            window.dispatchEvent(new Event('online'));
+            return true;
+        """)
+        (self.root/'browser-clock').write_text('2')
+        send()
+        self.until('citizen','window.committed && window.replayMatches && '+status+'.includes("belum diketahui")',
+                   'real PostgreSQL commit with dropped response')
+        ack = self.api('citizen',f'visits/{active}/sync')['events']['data']
+        assert len(ack) == 1 and ack[0]['id'] == event['event_id'] and ack[0]['original_at'] != ack[0]['received_at']
+        time.sleep(4.2)
+        self.js('citizen',"window.fetch = window.realFetch; return true;")
+        send()
+        self.until('citizen',status+'.includes("dikonfirmasi SEHATI") && !document.querySelector("[data-sync-queue]").textContent',
+                   'same-UUID ACK clears IndexedDB payload')
+        self.until('citizen','document.querySelector("[data-sync-server]").textContent.includes("Mock RME NOT_SENT")',
+                   'W21 shows separate canonical states')
+        self.capture('w21')
+        self.js('citizen','document.querySelector("[data-sync-event]").value = JSON.stringify(event); return true;',
+                event={**event, 'event_id':str(uuid.uuid4())})
+        self.click('citizen','[data-sync-save]')
+        self.until('citizen',status+'.includes("IndexedDB selesai")','unacknowledged synthetic event for logout cleanup')
+        self.click('citizen','[data-screening-logout] button')
+        self.until('citizen','location.pathname === "/warga/login"','logout submits after IndexedDB cleanup')
+        assert self.js('citizen', """
+            return await new Promise(resolve => {
+                const req = indexedDB.open('sehati-synthetic-sync-v1', 1);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    const row = db.transaction('queue').objectStore('queue').get('current');
+                    row.onsuccess = () => { resolve(!row.result?.owner && !row.result?.events); db.close(); };
+                };
+            });
+        """)
+        command = ['php','tests/Browser/environment.php']
+        old = json.loads(subprocess.check_output(command+['doctor-fixture',active],cwd=self.root,env=self.env))['yellow']
+        subprocess.run(command+['f7-history',active,old],cwd=self.root,env=self.env,check=True)
+
+        self.login('citizen','0000000000000001')
+        self.go('citizen','/warga/history/show?visit='+old)
+        self.until('citizen','location.pathname === "/warga/history/verify"','direct W30 requires W28 verification')
+        self.api('citizen',f'visits/{old}/ews',status=403)
+        self.reauthenticate()
+        history_link = 'a[href*="/warga/history/show?visit="]'
+        self.until('citizen','document.querySelectorAll(' + json.dumps(history_link) + ').length === 2',
+                   'W29 two separate canonical Visits')
+        self.click('citizen','a[href*="'+old+'"]')
+        self.until('citizen','document.body.textContent.includes("08:29:00 WIB") && '
+                   'document.body.textContent.includes("Synthetic historical issued prescription") && '
+                   '!document.body.textContent.includes("Mock RME NOT_SENT")','W30 original timestamp and separate records')
+        self.capture('w30')
+
+        self.go('doctor','/login')
+        self.click('doctor','button',{'email':'workflow-doctor@example.test','password':self.setup['password']},'form[action$="/login"]')
+        self.until('doctor','location.pathname === "/dokter/dashboard"','assigned doctor login')
+        self.go('doctor','/dokter/history/index')
+        self.click('doctor','a[href*="'+old+'"]')
+        self.until('doctor','document.body.textContent.includes("Synthetic historical finalized instruction") && '
+                   'document.body.textContent.includes("Synthetic historical issued prescription") && '
+                   'document.body.textContent.includes("ews-demo-2")','D11 to D12 finalized evidence and provenance')
+        self.go('doctor','/dokter/history/show?visit='+active)
+        self.click('doctor','form[action$="/sync"] button')
+        self.until('doctor','document.body.textContent.includes("SEHATI SYNCED · Mock RME FAILED")','independent mock failure')
+        self.click('doctor','form[action$="/sync"] button')
+        self.until('doctor','document.body.textContent.includes("SEHATI SYNCED · Mock RME ACCEPTED")','controlled mock retry')
+
+    def f7_lifecycle_corrections(self):
+        self.login('staff')
+        ctx = self.existing()
+        active = self.accept(ctx, NORMAL, False)['visit_id']
+        self.start_visit(ctx, active)
+        attempt = self.open_attempt(active, 'temperature')
+        page = '/warga/sync/status?visit=' + active
+        status = 'document.querySelector("[data-sync-message]").textContent'
+        self.go('citizen', page)
+        self.until('citizen','!document.querySelector("[data-sync-controls]").hidden','W21 active lease')
+
+        def delayed_frame():
+            self.js('citizen', """
+                document.querySelector('iframe[data-race]')?.remove();
+                const html = await (await fetch(location.href, {cache:'no-store'})).text();
+                const patch = '<script>const nativeImport = crypto.subtle.importKey.bind(crypto.subtle);'
+                    + ' crypto.subtle.importKey = async (...args) => {'
+                    + ' if (args[2] === "AES-GCM") await new Promise(resolve => window.releaseQueueImport = resolve);'
+                    + ' try { return await nativeImport(...args); } finally { window.queueImportReturned = true; }'
+                    + ' };</' + 'script>';
+                const frame = document.createElement('iframe');
+                frame.dataset.race = 'true';
+                frame.srcdoc = html.replace('<head>', '<head>' + patch);
+                document.body.append(frame);
+                return true;
+            """)
+            self.until('citizen','typeof document.querySelector("iframe[data-race]")?.contentWindow?.releaseQueueImport === "function"',
+                       'real W21 initialization paused before IndexedDB ownership transaction')
+
+        storage = """
+            const db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open('sehati-synthetic-sync-v1', 1);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = reject;
+            });
+            try {
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction('queue', 'readwrite');
+                    const store = tx.objectStore('queue');
+                    const req = store.get('current');
+                    let row;
+                    req.onsuccess = () => {
+                        row = req.result;
+                        if (replacement) store.put(replacement, 'current');
+                    };
+                    tx.oncomplete = () => resolve(row);
+                    tx.onabort = reject;
+                });
+            } finally { db.close(); }
+        """
+        # A real transaction commits scoped invalidation while crypto initialization is suspended.
+        delayed_frame()
+        self.js('citizen', """
+            const frame = document.querySelector('iframe[data-race]').contentWindow;
+            frame.dispatchEvent(new frame.Event('sehati-context-changed'));
+            return true;
+        """)
+        self.until('citizen',status+'.includes("Antrean ditutup")','same-scope invalidation reaches the other rendered tab')
+        tombstone = self.js('citizen', storage, replacement=None)
+        assert tombstone.get('lease') and not tombstone.get('owner') and not tombstone.get('events')
+        self.js('citizen','document.querySelector("iframe[data-race]").contentWindow.releaseQueueImport(); return true;')
+        self.until('citizen','document.querySelector("iframe[data-race]").contentWindow.queueImportReturned','delayed crypto released after invalidation')
+        assert self.js('citizen', storage, replacement=None) == tombstone
+        assert self.js('citizen','return document.querySelector("iframe[data-race]").contentDocument.querySelector("[data-sync-controls]").hidden;')
+
+        self.go('citizen', page)
+        self.until('citizen','!document.querySelector("[data-sync-controls]").hidden','fresh authorized lease after discard')
+        delayed_frame()
+        newer = {'scope':'fixture-newer-context','owner':'fixture-newer-owner','lease':str(uuid.uuid4()),
+                 'expires':int(time.time()*1000)+60000,'events':[{'id':str(uuid.uuid4()),'state':'pending'}]}
+        self.js('citizen', storage, replacement=newer)
+        self.js('citizen','document.querySelector("iframe[data-race]").contentWindow.releaseQueueImport(); return true;')
+        self.until('citizen','document.querySelector("iframe[data-race]").contentDocument.querySelector("[data-sync-message]")'
+                   '.textContent.includes("belum dapat diperiksa")','competing IndexedDB lease rejects delayed acquisition')
+        self.js('citizen', """
+            const frame = document.querySelector('iframe[data-race]').contentWindow;
+            frame.dispatchEvent(new frame.Event('sehati-context-changed'));
+            return true;
+        """)
+        self.until('citizen',status+'.includes("Antrean ditutup")','stale tab cleanup reached its own scope only')
+        assert self.js('citizen', storage, replacement=None) == newer
+
+        self.go('citizen', page)
+        self.until('citizen','!document.querySelector("[data-sync-controls]").hidden','real session replaces competing test lease')
+        event = {'event_id':str(uuid.uuid4()),'visit_id':active,'device_id':self.setup['device'],
+                 'parameter':'temperature','unit':'°C','value':36.5,
+                 'quality':'VALID','measured_at':'2026-12-14T08:30:00+07:00','retry_attempt_id':attempt}
+        self.js('citizen','document.querySelector("[data-sync-event]").value = JSON.stringify(event); return true;',event=event)
+        self.click('citizen','[data-sync-save]')
+        self.until('citizen',status+'.includes("IndexedDB selesai")','payload persisted before send')
+        self.js('citizen', """
+            document.querySelector('[data-sync-token]').value = token;
+            const realFetch = window.fetch;
+            window.fetch = async (url, options) => {
+                const response = await realFetch(url, options);
+                if (!String(url).endsWith('/sync/events')) return response;
+                window.committed = response.ok;
+                throw new TypeError('Committed response lost');
+            };
+            return true;
+        """, token=self.setup['bearer'])
+        (self.root/'browser-clock').write_text('2')
+        self.click('citizen','[data-sync-send]')
+        self.until('citizen','window.committed && '+status+'.includes("belum diketahui")','commit with dropped response')
+        self.api('staff',f'kiosk-sessions/{ctx["context_id"]}/handover',{'reason':'SESSION_LOST'})
+        self.js('citizen',"window.dispatchEvent(new Event('online')); return true;")
+        self.until('citizen',status+'.includes("tanpa konfirmasi pengiriman")','handover discards local payload independently')
+        assert not self.js('citizen', storage, replacement=None).get('events')
+        self.click('citizen','[data-screening-logout] button')
+        self.until('citizen','location.pathname === "/warga/login"','logout ends previous history proof')
+        self.login('citizen','0000000000000001')
+        self.api('citizen',f'visits/{active}/sync?event='+event['event_id'],status=403)
+        self.reauthenticate()
+        self.go('citizen', page)
+        self.click('citizen','button[type=submit]',{'sync-receipt-id':event['event_id']},'[data-sync-receipt-form]')
+        receipt = 'document.querySelector("[data-sync-receipt-result]").textContent'
+        self.until('citizen',receipt+'.includes("SEHATI SYNCED")',
+                   'exact committed acknowledgement recovered after reauthentication')
+        first = self.api('citizen',f'visits/{active}/sync?event='+event['event_id'])['acknowledgement']
+        assert first['original_at'] != first['received_at']
+        text = self.js('citizen','return document.querySelector("[data-sync-receipt-result]").textContent;')
+        assert first['original_at'] in text and first['received_at'] in text
+        self.capture('exact-receipt')
+        self.click('citizen','button[type=submit]',{'sync-receipt-id':str(uuid.uuid4())},'[data-sync-receipt-form]')
+        self.until('citizen',receipt+'.includes("Tidak ada konfirmasi")','absent event has no acknowledgement')
+
     def run(self):
+        if self.tag == 'F7-LIFECYCLE-CORRECTIONS':
+            self.f7_lifecycle_corrections()
+            print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+            return
+        if self.tag == 'F7-HISTORY-SYNC-RME':
+            self.f7_history_sync()
+            print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)
+            return
         if self.tag in ('F6-P05-P07','F6-RX-CORRECTION'):
             self.doctor_workflow()
             print(self.tag + ' controls · ' + ', '.join(dict.fromkeys(self.steps)), flush=True)

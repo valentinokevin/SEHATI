@@ -198,6 +198,11 @@ abstract class PatientScenario extends TestCase
                     DB::table('assistance_requests')->whereIn('kiosk_session_id', $ids)->delete();
                     DB::table('kiosk_sessions')->whereIn('id', $ids)->delete();
                     $owned = DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->pluck('id');
+                    DB::table('audit_logs')->whereIn('actor_user_id', $this->users)->where('action', 'like', 'HISTORY_%')->delete();
+                    DB::table('audit_logs')->whereIn('correlation_id', $owned)->whereIn('action', [
+                        'SYNC_ACKNOWLEDGED', 'MOCK_RME_ACCEPTED', 'MOCK_RME_FAILED',
+                    ])->delete();
+                    DB::table('synchronization_records')->whereIn('visit_id', $owned)->delete();
                     $rx = DB::table('prescriptions')->whereIn('visit_id', $owned)->pluck('id');
                     DB::table('prescription_items')->whereIn('prescription_id', $rx)->delete();
                     DB::table('referrals')->whereIn('visit_id', $owned)->delete();
@@ -219,6 +224,7 @@ abstract class PatientScenario extends TestCase
                     DB::table('audit_logs')->where('resource_type', 'kiosk')->whereIn('resource_id', array_map('strval', $this->kiosks))->whereIn('actor_user_id', $this->users)->delete();
                     DB::table('visits')->whereIn('kiosk_id', $this->kiosks)->whereIn('patient_profile_id', $this->profiles)->delete();
                     $devices = DB::table('devices')->whereIn('kiosk_id', $this->kiosks)->pluck('id');
+                    DB::table('audit_logs')->whereIn('actor_device_id', $devices)->delete();
                     DB::table('personal_access_tokens')->whereIn('tokenable_id', $devices)->where('tokenable_type', Device::class)->delete();
                     DB::table('devices')->whereIn('id', $devices)->delete();
                     DB::table('doctor_profiles')->whereIn('user_id', $this->users)->delete();

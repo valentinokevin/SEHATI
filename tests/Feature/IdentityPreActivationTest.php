@@ -88,6 +88,10 @@ final class IdentityPreActivationTest extends TestCase
                     }
                     if($this->sessionIds)DB::table('sessions')->whereIn('id',$this->sessionIds)->where(function($q){$q->whereIn('user_id',$this->userIds)->orWhereNull('user_id');})->delete();
                     if($this->profileIds)DB::table('patient_profiles')->whereIn('id',$this->profileIds)->delete();
+                    // History reauthentication has its own correlation ID outside the kiosk fixture.
+                    DB::table('audit_logs')->whereIn('actor_user_id', $this->userIds)
+                        ->where('resource_type', 'history')
+                        ->whereIn('action', ['HISTORY_REAUTH_CONFIRMED', 'HISTORY_REAUTH_REJECTED'])->delete();
                     if($this->userIds)DB::table('users')->whereIn('id',$this->userIds)->delete();
                 });
             }

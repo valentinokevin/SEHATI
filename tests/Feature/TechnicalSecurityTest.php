@@ -82,14 +82,6 @@ final class TechnicalSecurityTest extends TestCase
         $response->assertForbidden()->assertJsonStructure(['message'])->assertJsonMissingPath('data');
         $this->assertSame(0, DB::table('measurements')->count());
     }
-    private function placeholder(TestResponse $response): void
-    {
-        // Report only a fixed server message classification, never a bearer or raw body.
-        $message = $response->json('message');
-        $known = ['Resource tidak diizinkan.','Akses perangkat tidak diizinkan.','Kredensial teknis tidak diizinkan.','Modul belum diimplementasikan.'];
-        $this->assertSame(501,$response->getStatusCode(),in_array($message,$known,true)?$message:'Unexpected placeholder response status.');
-        $response->assertJsonPath('implemented',false)->assertJsonPath('simulated',true);
-    }
     private function rejectIssue(callable $f, string $class): void
     {
         try { $f(); } catch (\Throwable $e) { $this->assertInstanceOf($class,$e); return; }
@@ -123,8 +115,8 @@ final class TechnicalSecurityTest extends TestCase
         $sensor=$this->issue($this->sensor); $gateway=$this->issue($this->gateway,[Tokens::MEASURE,Tokens::SYNC]);
         $this->denied($this->send(self::MEASURE,$this->measurement(),$sensor));
         $this->denied($this->send(self::MEASURE,$this->measurement(['device_id'=>$this->gateway->id,'parameter'=>'systolic','unit'=>'mmHg','value'=>148]),$gateway));
-        $this->placeholder($this->send(self::SYNC,$this->sync(),$gateway));
-        $this->placeholder($this->send(self::SYNC,$this->sync(['visit_id'=>$this->historical->id,'original_at'=>now()->subDay()->toIso8601String()]),$gateway));
+        $this->send(self::SYNC,$this->sync(),$gateway)->assertUnprocessable()->assertJsonMissingPath('data');
+        $this->send(self::SYNC,$this->sync(['visit_id'=>$this->historical->id,'original_at'=>now()->subDay()->toIso8601String()]),$gateway)->assertUnprocessable()->assertJsonMissingPath('data');
         foreach (['measurements','synchronization_records','ews_assessments','audit_logs'] as $table) $this->assertSame(0,DB::table($table)->count());
         $this->assertNotNull($sensor->accessToken->fresh()->last_used_at);
         $this->assertSame('IN_PROGRESS',$this->visit->fresh()->status->value);
@@ -240,7 +232,7 @@ final class TechnicalSecurityTest extends TestCase
         foreach ([['payload'=>'invalid'],['payload'=>['list']],['version'=>''],['original_at'=>'bad'],['event_id'=>'bad']] as $change) {
             $this->send(self::SYNC,$this->sync($change),$token)->assertUnprocessable();
         }
-        $this->placeholder($this->send(self::SYNC,$this->sync(),$token));
+        $this->send(self::SYNC,$this->sync(),$token)->assertUnprocessable()->assertJsonMissingPath('data');
         $this->assertSame(0,DB::table('synchronization_records')->count());
     }
     public function test_rate_limit_is_shared_per_device_not_per_token(): void
