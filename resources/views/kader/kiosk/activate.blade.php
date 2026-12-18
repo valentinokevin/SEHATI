@@ -285,7 +285,7 @@
                         </span>
 
                         <span class="activation-shift">
-                            Jadwal tugas belum terverifikasi
+                            Periksa jadwal melalui panel operasional
                         </span>
 
                     </div>
@@ -496,7 +496,7 @@
 
                     <span class="activation-diagnostic-count">
 
-                        0/6 Terverifikasi
+                        Preview perangkat
 
                     </span>
 
@@ -672,7 +672,87 @@
          LOGO & AKTIVASI SESI
          ===================================== --}}
 
-    <div class="kader-bottom-section">
+
+    <section class="kader-card mb-4" data-kiosk-operations>
+        <h2 class="kader-section-title">Operasional Kios SEHATI</h2>
+        <p>Lingkungan akademik. Gunakan akun dan data sintetis saja.</p>
+
+        <div class="mb-3">
+            <label for="operational-kiosk-id" class="form-label">
+                ID kios sesuai penugasan
+            </label>
+            <input id="operational-kiosk-id" name="kiosk_id"
+                   type="number" min="1" step="1"
+                   class="form-control" required>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="btn btn-outline-primary"
+                    data-kiosk-refresh>Muat Status Kios</button>
+            <button type="button" class="btn btn-primary"
+                    data-kiosk-activate disabled>Aktifkan Kios</button>
+            <button type="button" class="btn btn-outline-danger"
+                    data-kiosk-close disabled>Tutup Kios</button>
+        </div>
+
+        <p data-kiosk-details>Muat status kios terlebih dahulu.</p>
+
+        <h3 class="h6">Perangkat terdaftar di backend</h3>
+        <ul data-kiosk-devices></ul>
+        <p class="small text-muted">
+            Status tercatat bukan bukti koneksi sensor fisik secara langsung.
+        </p>
+
+        <hr>
+
+        <h3 class="h5">Serah Terima Identifikasi Warga</h3>
+        <p>Untuk Warga yang sudah memiliki akun.</p>
+
+        <form method="POST" data-kiosk-reservation-form>
+            <div class="mb-3">
+                <label for="participant-user-id" class="form-label">
+                    ID akun Warga sintetis
+                </label>
+                <input id="participant-user-id"
+                       name="participant_user_id"
+                       type="number" min="1" step="1"
+                       class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="identity-subject-ref" class="form-label">
+                    Kode subjek sintetis
+                </label>
+                <input id="identity-subject-ref" name="subject_ref"
+                       type="text" maxlength="64"
+                       autocomplete="off" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                    data-kiosk-reserve disabled>
+                Buat Konteks Identifikasi
+            </button>
+        </form>
+
+        <div data-kiosk-handoff hidden class="border rounded p-3 mt-3">
+            <h3 class="h6">Kode serah terima sementara</h3>
+            <p>ID konteks: <code data-handoff-context
+                class="text-break"></code></p>
+            <p>Kode serah terima: <code data-handoff-token
+                class="text-break"></code></p>
+            <p>Kedaluwarsa: <span data-handoff-expiry></span></p>
+            <p class="small">
+                Jangan simpan atau bagikan kode kepada pihak lain.
+            </p>
+            <button type="button" class="btn btn-outline-danger"
+                    data-kiosk-cancel disabled>Batalkan Konteks</button>
+        </div>
+
+        <p role="status" aria-live="polite"
+           data-kiosk-status class="mt-3"></p>
+    </section>
+
+<div class="kader-bottom-section">
 
         <img
             src="{{ asset('images/kader/logo-sehati.png') }}"
@@ -686,7 +766,7 @@
                 class="kader-btn kader-btn-primary activation-submit-btn"
                 disabled>
 
-                Aktifkan Sesi Kios &amp; Buka Skrining Warga
+                Aktivasi tersedia melalui panel operasional
 
                 <svg width="20"
                      height="20"
@@ -705,7 +785,7 @@
             </button>
 
             <small>
-                Aktivasi sesi belum terintegrasi.
+                Gunakan panel Operasional Kios SEHATI untuk aktivasi dan serah terima.
             </small>
 
         </div>

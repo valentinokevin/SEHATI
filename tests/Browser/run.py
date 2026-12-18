@@ -388,8 +388,77 @@ class UiScenario(Scenario):
     def existing(self):
         self.login('citizen','0000000000000001')
         self.reauthenticate()
-        handoff = self.api('staff','identity/contexts',{'kiosk_id':self.setup['kiosk'],'mode':'WARGA_SELF',
-            'subject_ref':'P01','participant_user_id':self.setup['citizen']},201)
+        self.go('staff', '/kader/kiosk/activate')
+        assert self.js('staff', '''
+            const root = document.querySelector('[data-kiosk-operations]');
+            root.querySelector('[name=kiosk_id]').value = kiosk;
+            root.querySelector('[data-kiosk-refresh]').click();
+            return true;
+        ''', kiosk=self.setup['kiosk'])
+        self.until('staff',
+            'document.querySelector("[data-kiosk-details]").textContent.includes("Kios: ACTIVE") && !document.querySelector("[data-kiosk-close]").disabled',
+            'K01 operational status')
+
+        self.js('staff', '''
+            window.confirm = () => true;
+            document.querySelector('[data-kiosk-close]').click();
+            return true;
+        ''')
+        self.until('staff',
+            'document.querySelector("[data-kiosk-details]").textContent.includes("Kios: INACTIVE") && !document.querySelector("[data-kiosk-activate]").disabled',
+            'K01 closure')
+
+        self.click('staff', '[data-kiosk-activate]')
+        self.until('staff',
+            'document.querySelector("[data-kiosk-details]").textContent.includes("Kios: ACTIVE") && !document.querySelector("[data-kiosk-reserve]").disabled',
+            'K01 activation')
+
+        assert self.js('staff', '''
+            const form = document.querySelector('[data-kiosk-reservation-form]');
+            form.elements.participant_user_id.value = citizen;
+            form.elements.subject_ref.value = 'P01';
+            form.requestSubmit();
+            return true;
+        ''', citizen=self.setup['citizen'])
+
+        self.until('staff',
+            '!document.querySelector("[data-kiosk-handoff]").hidden && document.querySelector("[data-handoff-context]").textContent.length === 36 && document.querySelector("[data-handoff-token]").textContent.length > 0',
+            'K01 rendered identity handoff')
+
+        self.until('staff',
+            '!document.querySelector("[data-kiosk-cancel]").disabled && !document.querySelector("[data-kiosk-refresh]").disabled',
+            'K01 reservation refresh completed')
+
+        self.js('staff', '''
+            window.confirm = () => true;
+            document.querySelector('[data-kiosk-cancel]').click();
+            return true;
+        ''')
+        self.until('staff',
+            'document.querySelector("[data-kiosk-handoff]").hidden && document.querySelector("[data-handoff-token]").textContent === "" && !document.querySelector("[data-kiosk-reserve]").disabled',
+            'K01 cancellation and handoff cleanup')
+
+        assert self.js('staff', '''
+            const form = document.querySelector('[data-kiosk-reservation-form]');
+            form.elements.participant_user_id.value = citizen;
+            form.elements.subject_ref.value = 'P01';
+            form.requestSubmit();
+            return true;
+        ''', citizen=self.setup['citizen'])
+
+        self.until('staff',
+            '!document.querySelector("[data-kiosk-handoff]").hidden && document.querySelector("[data-handoff-context]").textContent.length === 36 && document.querySelector("[data-handoff-token]").textContent.length > 0',
+            'K01 reservation after cancellation')
+
+        print('K01 cancellation, token cleanup and re-reservation: PASS', flush=True)
+
+        handoff = self.js('staff', '''
+            return {
+                context_id: document.querySelector('[data-handoff-context]').textContent,
+                handoff_token: document.querySelector('[data-handoff-token]').textContent
+            };
+        ''')
+        print('K01 operations, closure, activation and rendered identity handoff: PASS', flush=True)
         self.go('citizen','/warga/identity/identify')
         self.step('citizen','identify','button[type=submit]',{'context_id':handoff['context_id'],
             'handoff_token':handoff['handoff_token'],'accepted':True,'fixture_id':'P01_OK'})
@@ -397,6 +466,7 @@ class UiScenario(Scenario):
         self.step('citizen','identify','[data-confirm-profile]')
         self.until('citizen','location.pathname === "/warga/profile/confirm"','canonical patient confirmation and binding')
         return self.api('citizen','screening/context')
+
 
     def accept(self, ctx, answers, early):
         self.click('citizen','a[href$="/warga/screening/symptoms"]')

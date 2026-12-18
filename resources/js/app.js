@@ -26,3 +26,6 @@ document.querySelectorAll('[data-doctor-workflow]').forEach(root => installDocto
 import { installQueueCleanup, installSyncStatus } from './warga/sync-queue.js';
 installQueueCleanup(window, document);
 document.querySelectorAll('[data-sync-status]').forEach(root => installSyncStatus(root));
+
+import { installKioskOperations } from './kader/kiosk-operations.js';
+document.querySelectorAll('[data-kiosk-operations]').forEach(root => installKioskOperations(root));
